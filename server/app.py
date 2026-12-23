@@ -1,0 +1,328 @@
+"""Local HTTP server for the universe web page."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import mimetypes
+import signal
+import sys
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
+from urllib.parse import parse_qs, unquote, urlparse
+
+from . import notes as notes_mod
+from .config import DEFAULT_HOST, DEFAULT_PORT, VALID_RANGES, get_paths
+from .store import UniverseStore
+
+mimetypes.add_type("text/javascript", ".js")
+mimetypes.add_type("text/javascript", ".mjs")
+mimetypes.add_type("text/css", ".css")
+mimetypes.add_type("image/svg+xml", ".svg")
+
+
+class UniverseHTTPServer(ThreadingHTTPServer):
+    allow_reuse_address = True
+    daemon_threads = True
+    request_queue_size = 64
+
+    def __init__(self, server_address: tuple[str, int], store: UniverseStore):
+        self.store = store
+        self.web_dir = store.paths["web_dir"].resolve()
+        self.bound_port = server_address[1]
+        super().__init__(server_address, UniverseHandler)
+        self.bound_port = self.server_address[1]
+
+    def allowed_hosts(self) -> set[str]:
+        return {f"127.0.0.1:{self.bound_port}", f"localhost:{self.bound_port}"}
+
+
+class UniverseHandler(BaseHTTPRequestHandler):
+    server: UniverseHTTPServer
+
+    def log_message(self, format: str, *args: Any) -> None:
+        # Keep stdout/stderr quiet unless an unexpected server error happens.
+        pass
+
+    def _send_common_headers(self) -> None:
+        self.send_header("X-Universe-App", "1")
+        self.send_header("X-Content-Type-Options", "nosniff")
+
+    def _send_json(self, status: int, data: Any) -> None:
+        body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self._send_common_headers()
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _send_error_json(self, status: int, message: str) -> None:
+        self._send_json(status, {"error": message})
+
+    def _check_host(self) -> bool:
+        host = (self.headers.get("Host") or "").strip().lower()
+        if host not in self.server.allowed_hosts():
+            self._send_error_json(HTTPStatus.FORBIDDEN, "Host không được phép.")
+            return False
+        return True
+
+    def _check_mutation_headers(self) -> bool:
+        if self.headers.get("X-Universe") != "1":
+            self._send_error_json(HTTPStatus.FORBIDDEN, "Thiếu header X-Universe: 1.")
+            return False
+        ctype = (self.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
+        if ctype != "application/json":
+            self._send_error_json(HTTPStatus.FORBIDDEN, "Content-Type phải là application/json.")
+            return False
+        return True
+
+    def _read_json_body(self) -> dict[str, Any] | None:
+        raw_len = self.headers.get("Content-Length")
+        try:
+            length = int(raw_len) if raw_len is not None else 0
+        except ValueError:
+            self._send_error_json(HTTPStatus.BAD_REQUEST, "Content-Length không hợp lệ.")
+            return None
+        if length < 0 or length > 5 * 1024 * 1024:
+            self._send_error_json(HTTPStatus.BAD_REQUEST, "Nội dung yêu cầu quá lớn.")
+            return None
+        raw = self.rfile.read(length) if length > 0 else b""
+        if not raw:
+            self._send_error_json(HTTPStatus.BAD_REQUEST, "Thiếu dữ liệu JSON.")
+            return None
+        try:
+            obj = json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            self._send_error_json(HTTPStatus.BAD_REQUEST, "JSON không hợp lệ.")
+            return None
+        if not isinstance(obj, dict):
+            self._send_error_json(HTTPStatus.BAD_REQUEST, "Dữ liệu JSON phải là một đối tượng.")
+            return None
+        return obj
+
+    def _serve_static(self, req_path: str) -> None:
+        decoded = unquote(req_path)
+        if "\x00" in decoded:
+            self._send_error_json(HTTPStatus.FORBIDDEN, "Đường dẫn không hợp lệ.")
+            return
+        rel = decoded.lstrip("/")
+        if not rel or rel.endswith("/"):
+            rel = rel + "index.html"
+        # Explicit traversal check before and after resolve
+        if ".." in Path(rel).parts:
+            self._send_error_json(HTTPStatus.FORBIDDEN, "Đường dẫn không được phép.")
+            return
+        target = (self.server.web_dir / rel).resolve()
+        if not target.is_relative_to(self.server.web_dir):
+            self._send_error_json(HTTPStatus.FORBIDDEN, "Đường dẫn không được phép.")
+            return
+        if not target.exists() or not target.is_file():
+            self._send_error_json(HTTPStatus.NOT_FOUND, "Không tìm thấy tệp.")
+            return
+        mime, _ = mimetypes.guess_type(str(target))
+        if not mime:
+            mime = "application/octet-stream"
+        if mime.startswith("text/") or mime in ("application/json", "application/javascript"):
+            mime = f"{mime}; charset=utf-8"
+        try:
+            data = target.read_bytes()
+        except OSError:
+            self._send_error_json(HTTPStatus.INTERNAL_SERVER_ERROR, "Không đọc được tệp.")
+            return
+        self.send_response(HTTPStatus.OK)
+        self._send_common_headers()
+        self.send_header("Content-Type", mime)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-cache")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _parse_range(self, query: dict[str, list[str]]) -> str | None:
+        val = (query.get("range", ["7d"])[0] or "7d").strip()
+        if val not in VALID_RANGES:
+            self._send_error_json(HTTPStatus.BAD_REQUEST, "Giá trị range phải là 7d, 30d hoặc all.")
+            return None
+        return val
+
+    def do_GET(self) -> None:
+        if not self._check_host():
+            return
+        parsed = urlparse(self.path)
+        path = parsed.path
+        query = parse_qs(parsed.query)
+
+        if path.startswith("/api/"):
+            self.server.store.maybe_trigger_scan()
+            if path == "/api/universe":
+                rng = self._parse_range(query)
+                if rng is None:
+                    return
+                self._send_json(HTTPStatus.OK, self.server.store.get_universe(rng))
+                return
+            if path == "/api/stats":
+                rng = self._parse_range(query)
+                if rng is None:
+                    return
+                self._send_json(HTTPStatus.OK, self.server.store.get_stats(rng))
+                return
+            if path == "/api/trash":
+                self._send_json(HTTPStatus.OK, self.server.store.get_trash())
+                return
+            if path.startswith("/api/swarm/"):
+                swarm_id = unquote(path[len("/api/swarm/") :]).strip()
+                if not swarm_id:
+                    self._send_error_json(HTTPStatus.BAD_REQUEST, "Thiếu mã swarm.")
+                    return
+                detail = self.server.store.get_swarm(swarm_id)
+                if detail is None:
+                    self._send_error_json(HTTPStatus.NOT_FOUND, "Không tìm thấy bảng swarm.")
+                    return
+                self._send_json(HTTPStatus.OK, detail)
+                return
+            self._send_error_json(HTTPStatus.NOT_FOUND, "Không tìm thấy API.")
+            return
+
+        self._serve_static(path)
+
+    def do_POST(self) -> None:
+        if not self._check_host():
+            return
+        if not self._check_mutation_headers():
+            return
+        path = urlparse(self.path).path
+        payload = self._read_json_body()
+        if payload is None:
+            return
+
+        if path == "/api/notes":
+            try:
+                note = notes_mod.create_note(self.server.store.paths["ideas_dir"], payload)
+            except notes_mod.NoteError as exc:
+                if exc.payload is not None:
+                    self._send_json(exc.status, exc.payload)
+                else:
+                    self._send_error_json(exc.status, str(exc))
+                return
+            self._send_json(HTTPStatus.CREATED, note)
+            return
+
+        if path == "/api/destroy":
+            item_id = payload.get("id")
+            if not isinstance(item_id, str) or not item_id.strip():
+                self._send_error_json(HTTPStatus.BAD_REQUEST, "Thiếu mã đối tượng cần xóa.")
+                return
+            try:
+                self.server.store.destroy_item(item_id.strip())
+            except notes_mod.NoteError as exc:
+                if exc.payload is not None:
+                    self._send_json(exc.status, exc.payload)
+                else:
+                    self._send_error_json(exc.status, str(exc))
+                return
+            except ValueError as exc:
+                self._send_error_json(HTTPStatus.BAD_REQUEST, str(exc))
+                return
+            self._send_json(HTTPStatus.OK, {"ok": True})
+            return
+
+        if path == "/api/restore":
+            item_id = payload.get("id")
+            if not isinstance(item_id, str) or not item_id.strip():
+                self._send_error_json(HTTPStatus.BAD_REQUEST, "Thiếu mã đối tượng cần khôi phục.")
+                return
+            try:
+                self.server.store.restore_item(item_id.strip())
+            except notes_mod.NoteError as exc:
+                if exc.payload is not None:
+                    self._send_json(exc.status, exc.payload)
+                else:
+                    self._send_error_json(exc.status, str(exc))
+                return
+            except KeyError as exc:
+                self._send_error_json(HTTPStatus.NOT_FOUND, str(exc))
+                return
+            except ValueError as exc:
+                self._send_error_json(HTTPStatus.BAD_REQUEST, str(exc))
+                return
+            self._send_json(HTTPStatus.OK, {"ok": True})
+            return
+
+        self._send_error_json(HTTPStatus.NOT_FOUND, "Không tìm thấy API.")
+
+    def do_PUT(self) -> None:
+        if not self._check_host():
+            return
+        if not self._check_mutation_headers():
+            return
+        path = urlparse(self.path).path
+        if path.startswith("/api/notes/"):
+            stem = unquote(path[len("/api/notes/") :])
+            payload = self._read_json_body()
+            if payload is None:
+                return
+            try:
+                note = notes_mod.update_note(self.server.store.paths["ideas_dir"], stem, payload)
+            except notes_mod.NoteError as exc:
+                if exc.payload is not None:
+                    self._send_json(exc.status, exc.payload)
+                else:
+                    self._send_error_json(exc.status, str(exc))
+                return
+            self._send_json(HTTPStatus.OK, note)
+            return
+        self._send_error_json(HTTPStatus.NOT_FOUND, "Không tìm thấy API.")
+
+    def do_DELETE(self) -> None:
+        if not self._check_host():
+            return
+        if not self._check_mutation_headers():
+            return
+        self._send_error_json(HTTPStatus.METHOD_NOT_ALLOWED, "Phương thức không được hỗ trợ.")
+
+    def do_PATCH(self) -> None:
+        if not self._check_host():
+            return
+        if not self._check_mutation_headers():
+            return
+        self._send_error_json(HTTPStatus.METHOD_NOT_ALLOWED, "Phương thức không được hỗ trợ.")
+
+
+def create_server(host: str = DEFAULT_HOST, port: int = DEFAULT_PORT, paths: dict[str, Path] | None = None, start_scan: bool = True) -> UniverseHTTPServer:
+    if host != DEFAULT_HOST:
+        raise ValueError(f"Chỉ được phép lắng nghe trên {DEFAULT_HOST}.")
+    store = UniverseStore(paths=paths or get_paths())
+    server = UniverseHTTPServer((host, port), store)
+    if start_scan:
+        store.start_background_scan()
+    return server
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Universe local server")
+    parser.add_argument("--port", type=int, default=DEFAULT_PORT)
+    args = parser.parse_args(argv)
+
+    server = create_server(host=DEFAULT_HOST, port=args.port, start_scan=True)
+
+    def _handle_sigterm(signum: int, frame: Any) -> None:
+        raise KeyboardInterrupt
+
+    signal.signal(signal.SIGTERM, _handle_sigterm)
+
+    print(f"universe đang chạy tại http://{DEFAULT_HOST}:{server.bound_port}/", flush=True)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.store.stop()
+        server.server_close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

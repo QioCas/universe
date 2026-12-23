@@ -1,0 +1,10 @@
+# Personal: work logs of the AI team, local settings, data
+.swarm/
+config.local.json
+*.db
+*.db-*
+/state.json
+.env*
+
+__pycache__/
+*.pyc

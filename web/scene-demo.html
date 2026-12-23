@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>scene demo</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #03040a; overflow: hidden; }
+  #scene { position: fixed; inset: 0; }
+  #bar {
+    position: fixed; top: 12px; left: 12px; z-index: 20; display: flex; flex-wrap: wrap; gap: 6px;
+    align-items: center; max-width: calc(100vw - 24px);
+    font: 13px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  #bar button {
+    appearance: none; border: 1px solid rgba(140, 170, 255, 0.35); border-radius: 8px;
+    background: rgba(12, 18, 36, 0.82); color: #e6edff; padding: 7px 11px; cursor: pointer;
+    font: inherit;
+  }
+  #bar button:hover { background: rgba(28, 40, 76, 0.92); }
+  #status {
+    position: fixed; left: 12px; bottom: 12px; z-index: 20; max-width: calc(100vw - 24px);
+    font: 12px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: #9fb0d8;
+    background: rgba(6, 10, 22, 0.72); border-radius: 8px; padding: 6px 10px;
+    pointer-events: none; white-space: pre-wrap;
+  }
+  #errors {
+    position: fixed; right: 12px; top: 12px; z-index: 30; max-width: 46vw; max-height: 40vh;
+    overflow: auto; display: none; white-space: pre-wrap;
+    font: 12px/1.4 ui-monospace, monospace; color: #ffd7d7;
+    background: rgba(70, 10, 16, 0.92); border: 1px solid #ff6b6b; border-radius: 8px; padding: 8px 10px;
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "/vendor/three.module.js",
+    "three/addons/": "/vendor/addons/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="scene"></div>
+<div id="bar">
+  <button id="btn-focus" type="button">Focus ghi chú</button>
+  <button id="btn-overview" type="button">Về tổng quan</button>
+  <button id="btn-explode" type="button">Nổ hành tinh</button>
+  <button id="btn-add" type="button">Thêm hành tinh</button>
+  <button id="btn-pause" type="button">Tạm dừng</button>
+</div>
+<div id="status">Đang tải…</div>
+<div id="errors"></div>
+
+<script type="module">
+import { createScene } from './scene.js';
+
+const errorsEl = document.getElementById('errors');
+const statusEl = document.getElementById('status');
+const errorLines = [];
+function reportError(text) {
+  errorLines.push(String(text));
+  errorsEl.textContent = errorLines.join('\n');
+  errorsEl.style.display = 'block';
+  refreshStatus();
+}
+window.addEventListener('error', (e) => {
+  reportError('error: ' + (e.message || e.error || 'unknown'));
+});
+window.addEventListener('unhandledrejection', (e) => {
+  reportError('rejection: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
+});
+
+let selected = null;
+let hovered = null;
+let lastAction = '—';
+let paused = false;
+let added = false;
+let planetCount = 0;
+
+function refreshStatus() {
+  statusEl.textContent =
+    'Hành tinh: ' + planetCount +
+    ' · Đã chọn: ' + (selected ? selected.title : 'không có') +
+    ' · Hover: ' + (hovered ? hovered.title : 'không có') +
+    ' · Trạng thái: ' + (paused ? 'tạm dừng' : 'đang chạy') +
+    ' · Thao tác: ' + lastAction +
+    (errorLines.length ? ' · LỖI: ' + errorLines.length : '');
+}
+
+const data = await (await fetch('/mock/universe.json')).json();
+
+const scene = createScene(document.getElementById('scene'), {
+  onSelect(planet) {
+    selected = planet;
+    refreshStatus();
+  },
+  onHover(planet) {
+    hovered = planet;
+    refreshStatus();
+  },
+});
+window.__scene = scene;
+window.__data = data;
+scene.setData(data);
+planetCount = data.planets.length;
+refreshStatus();
+
+function extraPlanet() {
+  return {
+    id: 'claude:demo-added',
+    kind: 'session',
+    title: 'Phiên thêm để thử setData',
+    system: 'MON-A',
+    started: '2026-12-23T16:00:00+07:00',
+    last: '2026-12-23T17:10:00+07:00',
+    moons: [],
+    tool: 'claude',
+    cwd: '~/repos/school/MON-A',
+    model: 'claude-sonnet-5-6',
+    turns: 4,
+    tokens: { input: 1000, output: 5000, reasoning: 0, cache_read: 10000, cache_write: 500 },
+    steps: null,
+    weight: 0.2,
+    share: 0.02,
+    resume: 'claude --resume demo-added',
+  };
+}
+
+document.getElementById('btn-focus').addEventListener('click', () => {
+  lastAction = 'focus(note:fake-note-0)';
+  scene.focus('note:fake-note-0');
+  refreshStatus();
+});
+document.getElementById('btn-overview').addEventListener('click', () => {
+  lastAction = 'focus(null)';
+  scene.focus(null);
+  refreshStatus();
+});
+document.getElementById('btn-explode').addEventListener('click', () => {
+  const id = added ? 'claude:demo-added' : 'note:fake-note-0';
+  lastAction = 'explode(' + id + ')…';
+  refreshStatus();
+  scene.explode(id).then(() => {
+    if (id === 'claude:demo-added') {
+      added = false;
+      planetCount = data.planets.length;
+    } else {
+      planetCount = Math.max(0, planetCount - 1);
+    }
+    lastAction = 'explode(' + id + ') xong';
+    refreshStatus();
+  });
+});
+document.getElementById('btn-add').addEventListener('click', () => {
+  const extra = extraPlanet();
+  lastAction = 'setData thêm claude:demo-added';
+  scene.setData({
+    systems: data.systems,
+    planets: data.planets.concat([extra]),
+  });
+  added = true;
+  planetCount = data.planets.length + 1;
+  refreshStatus();
+});
+document.getElementById('btn-pause').addEventListener('click', () => {
+  paused = !paused;
+  scene.setPaused(paused);
+  document.getElementById('btn-pause').textContent = paused ? 'Tiếp tục' : 'Tạm dừng';
+  lastAction = paused ? 'setPaused(true)' : 'setPaused(false)';
+  refreshStatus();
+});
+</script>
+</body>
+</html>

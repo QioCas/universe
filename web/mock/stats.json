@@ -1,0 +1,1703 @@
+{
+ "range": "7d",
+ "days": [
+  {
+   "date": "2026-12-17",
+   "claude": {
+    "weight": 10.41188002207344,
+    "share": 0.1461259775332086,
+    "messages": 366,
+    "tokens": {
+     "input": 13150,
+     "output": 220567,
+     "reasoning": 0,
+     "cache_read": 12131185,
+     "cache_write": 661701
+    }
+   },
+   "opencode": {
+    "weight": 21.677683408110788,
+    "share": 0.1632222577158406,
+    "messages": 316,
+    "tokens": {
+     "input": 12296,
+     "output": 66978,
+     "reasoning": 0,
+     "cache_read": 3214944,
+     "cache_write": 334890
+    }
+   },
+   "agy": {
+    "sessions": 6,
+    "steps": 39
+   }
+  },
+  {
+   "date": "2026-12-18",
+   "claude": {
+    "weight": 11.460570393778749,
+    "share": 0.1608438676136002,
+    "messages": 458,
+    "tokens": {
+     "input": 9116,
+     "output": 198690,
+     "reasoning": 0,
+     "cache_read": 29604810,
+     "cache_write": 397380
+    }
+   },
+   "opencode": {
+    "weight": 9.13849343321909,
+    "share": 0.06880834553259105,
+    "messages": 72,
+    "tokens": {
+     "input": 9459,
+     "output": 219405,
+     "reasoning": 0,
+     "cache_read": 26548005,
+     "cache_write": 658215
+    }
+   },
+   "agy": {
+    "sessions": 3,
+    "steps": 136
+   }
+  },
+  {
+   "date": "2026-12-19",
+   "claude": {
+    "weight": 0,
+    "share": 0.0,
+    "messages": 0,
+    "tokens": {
+     "input": 0,
+     "output": 0,
+     "reasoning": 0,
+     "cache_read": 0,
+     "cache_write": 0
+    }
+   },
+   "opencode": {
+    "weight": 0,
+    "share": 0.0,
+    "messages": 0,
+    "tokens": {
+     "input": 0,
+     "output": 0,
+     "reasoning": 0,
+     "cache_read": 0,
+     "cache_write": 0
+    }
+   },
+   "agy": {
+    "sessions": 6,
+    "steps": 261
+   }
+  },
+  {
+   "date": "2026-12-20",
+   "claude": {
+    "weight": 10.152439806652232,
+    "share": 0.14248485268260738,
+    "messages": 402,
+    "tokens": {
+     "input": 14116,
+     "output": 206420,
+     "reasoning": 0,
+     "cache_read": 8876060,
+     "cache_write": 1032100
+    }
+   },
+   "opencode": {
+    "weight": 27.489292736322167,
+    "share": 0.2069808078180247,
+    "messages": 587,
+    "tokens": {
+     "input": 6766,
+     "output": 144576,
+     "reasoning": 0,
+     "cache_read": 19084032,
+     "cache_write": 289152
+    }
+   },
+   "agy": {
+    "sessions": 0,
+    "steps": 210
+   }
+  },
+  {
+   "date": "2026-12-21",
+   "claude": {
+    "weight": 14.074952265862432,
+    "share": 0.19753552232854288,
+    "messages": 161,
+    "tokens": {
+     "input": 9478,
+     "output": 169549,
+     "reasoning": 0,
+     "cache_read": 17293998,
+     "cache_write": 339098
+    }
+   },
+   "opencode": {
+    "weight": 27.445252059970304,
+    "share": 0.20664920326000286,
+    "messages": 583,
+    "tokens": {
+     "input": 5695,
+     "output": 33973,
+     "reasoning": 0,
+     "cache_read": 3397300,
+     "cache_write": 169865
+    }
+   },
+   "agy": {
+    "sessions": 5,
+    "steps": 144
+   }
+  },
+  {
+   "date": "2026-12-22",
+   "claude": {
+    "weight": 9.635384100798818,
+    "share": 0.1352282121626653,
+    "messages": 286,
+    "tokens": {
+     "input": 7920,
+     "output": 107085,
+     "reasoning": 0,
+     "cache_read": 8352630,
+     "cache_write": 535425
+    }
+   },
+   "opencode": {
+    "weight": 17.16232937125417,
+    "share": 0.1292238702310267,
+    "messages": 423,
+    "tokens": {
+     "input": 5583,
+     "output": 31989,
+     "reasoning": 0,
+     "cache_read": 3902658,
+     "cache_write": 95967
+    }
+   },
+   "agy": {
+    "sessions": 1,
+    "steps": 106
+   }
+  },
+  {
+   "date": "2026-12-23",
+   "claude": {
+    "weight": 15.51753898913292,
+    "share": 0.2177815676793756,
+    "messages": 529,
+    "tokens": {
+     "input": 7309,
+     "output": 144880,
+     "reasoning": 0,
+     "cache_read": 14053360,
+     "cache_write": 579520
+    }
+   },
+   "opencode": {
+    "weight": 29.897778295116037,
+    "share": 0.22511551544251407,
+    "messages": 480,
+    "tokens": {
+     "input": 4674,
+     "output": 112646,
+     "reasoning": 0,
+     "cache_read": 12391060,
+     "cache_write": 337938
+    }
+   },
+   "agy": {
+    "sessions": 3,
+    "steps": 46
+   }
+  }
+ ],
+ "sessions": [
+  {
+   "id": "claude:fake-031",
+   "tool": "claude",
+   "title": "Phiên thử claude số 32",
+   "system": "MON-C",
+   "last": "2026-12-17T12:36:00+07:00",
+   "turns": 26,
+   "weight": 18.5982878,
+   "share": 0.0516853649147284,
+   "tokens": {
+    "input": 986,
+    "output": 240237,
+    "reasoning": 0,
+    "cache_read": 32912469,
+    "cache_write": 1441422
+   }
+  },
+  {
+   "id": "claude:fake-003",
+   "tool": "claude",
+   "title": "Phiên thử claude số 4",
+   "system": "MON-A",
+   "last": "2026-12-22T07:07:00+07:00",
+   "turns": 152,
+   "weight": 18.453292,
+   "share": 0.05128241594895839,
+   "tokens": {
+    "input": 7415,
+    "output": 248968,
+    "reasoning": 0,
+    "cache_read": 29876160,
+    "cache_write": 1493808
+   }
+  },
+  {
+   "id": "claude:fake-039",
+   "tool": "claude",
+   "title": "Phiên thử claude số 40",
+   "system": "MON-D",
+   "last": "2026-12-22T08:11:00+07:00",
+   "turns": 114,
+   "weight": 15.11412,
+   "share": 0.04200272713088109,
+   "tokens": {
+    "input": 12831,
+    "output": 239092,
+    "reasoning": 0,
+    "cache_read": 33472880,
+    "cache_write": 717276
+   }
+  },
+  {
+   "id": "claude:fake-044",
+   "tool": "claude",
+   "title": "Phiên thử claude số 45",
+   "system": "MON-A",
+   "last": "2026-12-18T18:28:00+07:00",
+   "turns": 57,
+   "weight": 14.68974,
+   "share": 0.04082335861059653,
+   "tokens": {
+    "input": 6483,
+    "output": 229122,
+    "reasoning": 0,
+    "cache_read": 33222690,
+    "cache_write": 687366
+   }
+  },
+  {
+   "id": "claude:fake-008",
+   "tool": "claude",
+   "title": "Phiên thử claude số 9",
+   "system": "MON-D",
+   "last": "2026-12-18T20:10:00+07:00",
+   "turns": 79,
+   "weight": 14.304853,
+   "share": 0.03975374267283611,
+   "tokens": {
+    "input": 10393,
+    "output": 204345,
+    "reasoning": 0,
+    "cache_read": 20230155,
+    "cache_write": 1226070
+   }
+  },
+  {
+   "id": "claude:fake-012",
+   "tool": "claude",
+   "title": "Phiên thử claude số 13",
+   "system": "Lab",
+   "last": "2026-12-23T06:13:00+07:00",
+   "turns": 90,
+   "weight": 13.615015199999998,
+   "share": 0.037836656605108224,
+   "tokens": {
+    "input": 2643,
+    "output": 175768,
+    "reasoning": 0,
+    "cache_read": 24080216,
+    "cache_write": 1054608
+   }
+  },
+  {
+   "id": "claude:fake-034",
+   "tool": "claude",
+   "title": "Phiên thử claude số 35",
+   "system": "MON-B",
+   "last": "2026-12-20T23:33:00+07:00",
+   "turns": 129,
+   "weight": 13.3473938,
+   "share": 0.037092926329142156,
+   "tokens": {
+    "input": 13229,
+    "output": 215121,
+    "reasoning": 0,
+    "cache_read": 28826214,
+    "cache_write": 645363
+   }
+  },
+  {
+   "id": "claude:fake-038",
+   "tool": "claude",
+   "title": "Phiên thử claude số 39",
+   "system": "Khác",
+   "last": "2026-12-16T18:17:00+07:00",
+   "turns": 24,
+   "weight": 13.299731,
+   "share": 0.03696046955476867,
+   "tokens": {
+    "input": 162,
+    "output": 220915,
+    "reasoning": 0,
+    "cache_read": 22312415,
+    "cache_write": 883660
+   }
+  },
+  {
+   "id": "claude:fake-009",
+   "tool": "claude",
+   "title": "Phiên thử claude số 10",
+   "system": "MON-A",
+   "last": "2026-12-20T21:05:00+07:00",
+   "turns": 79,
+   "weight": 12.7214928,
+   "share": 0.03535352311453584,
+   "tokens": {
+    "input": 5990,
+    "output": 208841,
+    "reasoning": 0,
+    "cache_read": 26940489,
+    "cache_write": 626523
+   }
+  },
+  {
+   "id": "claude:fake-017",
+   "tool": "claude",
+   "title": "Phiên thử claude số 18",
+   "system": "Khác",
+   "last": "2026-12-22T05:36:00+07:00",
+   "turns": 23,
+   "weight": 12.264743,
+   "share": 0.03408419766148369,
+   "tokens": {
+    "input": 8213,
+    "output": 194157,
+    "reasoning": 0,
+    "cache_read": 17474130,
+    "cache_write": 970785
+   }
+  },
+  {
+   "id": "claude:fake-000",
+   "tool": "claude",
+   "title": "Phiên có tên rất dài để thử xem khung thông tin có bị tràn chữ hay không nhé",
+   "system": "MON-A",
+   "last": "2026-12-20T00:30:00+07:00",
+   "turns": 27,
+   "weight": 11.975868,
+   "share": 0.03328140280475811,
+   "tokens": {
+    "input": 5043,
+    "output": 249077,
+    "reasoning": 0,
+    "cache_read": 22416930,
+    "cache_write": 498154
+   }
+  },
+  {
+   "id": "claude:fake-019",
+   "tool": "claude",
+   "title": "Phiên thử claude số 20",
+   "system": "MON-B",
+   "last": "2026-12-20T12:54:00+07:00",
+   "turns": 24,
+   "weight": 11.573006,
+   "share": 0.03216183364311317,
+   "tokens": {
+    "input": 13708,
+    "output": 185777,
+    "reasoning": 0,
+    "cache_read": 15791045,
+    "cache_write": 928885
+   }
+  },
+  {
+   "id": "claude:fake-013",
+   "tool": "claude",
+   "title": "Phiên thử claude số 14",
+   "system": "MON-A",
+   "last": "2026-12-19T17:18:00+07:00",
+   "turns": 72,
+   "weight": 10.670098,
+   "share": 0.02965261720522002,
+   "tokens": {
+    "input": 16375,
+    "output": 156410,
+    "reasoning": 0,
+    "cache_read": 17830740,
+    "cache_write": 782050
+   }
+  },
+  {
+   "id": "claude:fake-033",
+   "tool": "claude",
+   "title": "Phiên thử claude số 34",
+   "system": "Lab",
+   "last": "2026-12-17T13:02:00+07:00",
+   "turns": 52,
+   "weight": 10.5942416,
+   "share": 0.029441809320253448,
+   "tokens": {
+    "input": 16572,
+    "output": 204824,
+    "reasoning": 0,
+    "cache_read": 16795568,
+    "cache_write": 614472
+   }
+  },
+  {
+   "id": "claude:fake-042",
+   "tool": "claude",
+   "title": "Phiên thử claude số 43",
+   "system": "MON-B",
+   "last": "2026-12-22T01:01:00+07:00",
+   "turns": 143,
+   "weight": 9.7337,
+   "share": 0.027050330755204886,
+   "tokens": {
+    "input": 19625,
+    "output": 160920,
+    "reasoning": 0,
+    "cache_read": 16092000,
+    "cache_write": 643680
+   }
+  },
+  {
+   "id": "claude:fake-026",
+   "tool": "claude",
+   "title": "Phiên thử claude số 27",
+   "system": "MON-A",
+   "last": "2026-12-21T23:37:00+07:00",
+   "turns": 56,
+   "weight": 9.5071072,
+   "share": 0.0264206205538685,
+   "tokens": {
+    "input": 3424,
+    "output": 141271,
+    "reasoning": 0,
+    "cache_read": 12149306,
+    "cache_write": 847626
+   }
+  },
+  {
+   "id": "claude:fake-010",
+   "tool": "claude",
+   "title": "Phiên thử claude số 11",
+   "system": "MON-C",
+   "last": "2026-12-17T17:31:00+07:00",
+   "turns": 21,
+   "weight": 9.3814156,
+   "share": 0.02607131871046353,
+   "tokens": {
+    "input": 11355,
+    "output": 130391,
+    "reasoning": 0,
+    "cache_read": 17342003,
+    "cache_write": 651955
+   }
+  },
+  {
+   "id": "claude:fake-035",
+   "tool": "claude",
+   "title": "Phiên thử claude số 36",
+   "system": "MON-D",
+   "last": "2026-12-19T15:50:00+07:00",
+   "turns": 52,
+   "weight": 9.346476800000001,
+   "share": 0.02597422242681087,
+   "tokens": {
+    "input": 1049,
+    "output": 192228,
+    "reasoning": 0,
+    "cache_read": 8265804,
+    "cache_write": 768912
+   }
+  },
+  {
+   "id": "claude:fake-022",
+   "tool": "claude",
+   "title": "Phiên thử claude số 23",
+   "system": "Lab",
+   "last": "2026-12-16T18:24:00+07:00",
+   "turns": 176,
+   "weight": 9.1647544,
+   "share": 0.025469208811676882,
+   "tokens": {
+    "input": 10540,
+    "output": 149062,
+    "reasoning": 0,
+    "cache_read": 8347472,
+    "cache_write": 894372
+   }
+  },
+  {
+   "id": "claude:fake-014",
+   "tool": "claude",
+   "title": "Phiên thử claude số 15",
+   "system": "repos",
+   "last": "2026-12-18T07:28:00+07:00",
+   "turns": 177,
+   "weight": 9.065171,
+   "share": 0.025192462671182737,
+   "tokens": {
+    "input": 2229,
+    "output": 183325,
+    "reasoning": 0,
+    "cache_read": 8616275,
+    "cache_write": 733300
+   }
+  },
+  {
+   "id": "claude:fake-007",
+   "tool": "claude",
+   "title": "Phiên thử claude số 8",
+   "system": "MON-D",
+   "last": "2026-12-22T23:47:00+07:00",
+   "turns": 139,
+   "weight": 8.742658,
+   "share": 0.02429618650458079,
+   "tokens": {
+    "input": 2053,
+    "output": 148545,
+    "reasoning": 0,
+    "cache_read": 17676855,
+    "cache_write": 445635
+   }
+  },
+  {
+   "id": "claude:fake-030",
+   "tool": "claude",
+   "title": "Phiên thử claude số 31",
+   "system": "MON-C",
+   "last": "2026-12-21T20:50:00+07:00",
+   "turns": 179,
+   "weight": 8.5956536,
+   "share": 0.023887655561314565,
+   "tokens": {
+    "input": 856,
+    "output": 135953,
+    "reasoning": 0,
+    "cache_read": 8972898,
+    "cache_write": 815718
+   }
+  },
+  {
+   "id": "claude:fake-001",
+   "tool": "claude",
+   "title": "Phiên thử claude số 2",
+   "system": "MON-A",
+   "last": "2026-12-19T13:04:00+07:00",
+   "turns": 114,
+   "weight": 8.566269199999999,
+   "share": 0.023805995171222075,
+   "tokens": {
+    "input": 2000,
+    "output": 153374,
+    "reasoning": 0,
+    "cache_read": 15950896,
+    "cache_write": 460122
+   }
+  },
+  {
+   "id": "claude:fake-016",
+   "tool": "claude",
+   "title": "Phiên thử claude số 17",
+   "system": "MON-B",
+   "last": "2026-12-21T19:02:00+07:00",
+   "turns": 76,
+   "weight": 8.1495928,
+   "share": 0.022648035254860567,
+   "tokens": {
+    "input": 3936,
+    "output": 160748,
+    "reasoning": 0,
+    "cache_read": 16557044,
+    "cache_write": 321496
+   }
+  },
+  {
+   "id": "claude:fake-023",
+   "tool": "claude",
+   "title": "Phiên thử claude số 24",
+   "system": "MON-D",
+   "last": "2026-12-23T02:11:00+07:00",
+   "turns": 29,
+   "weight": 7.652982,
+   "share": 0.02126793453297609,
+   "tokens": {
+    "input": 18426,
+    "output": 120306,
+    "reasoning": 0,
+    "cache_read": 10827540,
+    "cache_write": 601530
+   }
+  },
+  {
+   "id": "claude:fake-024",
+   "tool": "claude",
+   "title": "Phiên thử claude số 25",
+   "system": "MON-A",
+   "last": "2026-12-18T05:26:00+07:00",
+   "turns": 115,
+   "weight": 7.462134,
+   "share": 0.02073756052063039,
+   "tokens": {
+    "input": 13221,
+    "output": 166875,
+    "reasoning": 0,
+    "cache_read": 7843125,
+    "cache_write": 500625
+   }
+  },
+  {
+   "id": "claude:fake-018",
+   "tool": "claude",
+   "title": "Phiên thử claude số 19",
+   "system": "MON-B",
+   "last": "2026-12-21T19:30:00+07:00",
+   "turns": 143,
+   "weight": 7.390806,
+   "share": 0.020539337235332175,
+   "tokens": {
+    "input": 13261,
+    "output": 118351,
+    "reasoning": 0,
+    "cache_read": 13018610,
+    "cache_write": 473404
+   }
+  },
+  {
+   "id": "claude:fake-032",
+   "tool": "claude",
+   "title": "Phiên thử claude số 33",
+   "system": "Khác",
+   "last": "2026-12-20T17:37:00+07:00",
+   "turns": 139,
+   "weight": 7.1734507999999995,
+   "share": 0.019935298683562166,
+   "tokens": {
+    "input": 12116,
+    "output": 136494,
+    "reasoning": 0,
+    "cache_read": 8326134,
+    "cache_write": 545976
+   }
+  },
+  {
+   "id": "claude:fake-011",
+   "tool": "claude",
+   "title": "Phiên thử claude số 12",
+   "system": "MON-B",
+   "last": "2026-12-22T08:41:00+07:00",
+   "turns": 110,
+   "weight": 7.091764,
+   "share": 0.019708287890304287,
+   "tokens": {
+    "input": 13801,
+    "output": 134800,
+    "reasoning": 0,
+    "cache_read": 8222800,
+    "cache_write": 539200
+   }
+  },
+  {
+   "id": "claude:fake-027",
+   "tool": "claude",
+   "title": "Phiên thử claude số 28",
+   "system": "MON-C",
+   "last": "2026-12-16T17:15:00+07:00",
+   "turns": 96,
+   "weight": 6.3901772,
+   "share": 0.017758550894764483,
+   "tokens": {
+    "input": 4967,
+    "output": 99226,
+    "reasoning": 0,
+    "cache_read": 12006346,
+    "cache_write": 396904
+   }
+  },
+  {
+   "id": "claude:fake-036",
+   "tool": "claude",
+   "title": "Phiên thử claude số 37",
+   "system": "MON-C",
+   "last": "2026-12-16T19:41:00+07:00",
+   "turns": 59,
+   "weight": 6.291394599999999,
+   "share": 0.017484030208606175,
+   "tokens": {
+    "input": 14754,
+    "output": 90851,
+    "reasoning": 0,
+    "cache_read": 12991693,
+    "cache_write": 363404
+   }
+  },
+  {
+   "id": "claude:fake-015",
+   "tool": "claude",
+   "title": "Phiên thử claude số 16",
+   "system": "MON-A",
+   "last": "2026-12-18T15:14:00+07:00",
+   "turns": 93,
+   "weight": 4.939289,
+   "share": 0.01372647617509736,
+   "tokens": {
+    "input": 12741,
+    "output": 75205,
+    "reasoning": 0,
+    "cache_read": 9400625,
+    "cache_write": 300820
+   }
+  },
+  {
+   "id": "claude:fake-037",
+   "tool": "claude",
+   "title": "Phiên thử claude số 38",
+   "system": "MON-B",
+   "last": "2026-12-22T13:02:00+07:00",
+   "turns": 162,
+   "weight": 3.24551,
+   "share": 0.009019398478412629,
+   "tokens": {
+    "input": 15503,
+    "output": 60066,
+    "reasoning": 0,
+    "cache_read": 3904290,
+    "cache_write": 240264
+   }
+  },
+  {
+   "id": "claude:fake-021",
+   "tool": "claude",
+   "title": "Phiên thử claude số 22",
+   "system": "MON-D",
+   "last": "2026-12-21T15:08:00+07:00",
+   "turns": 97,
+   "weight": 3.024863,
+   "share": 0.008406211886454412,
+   "tokens": {
+    "input": 9338,
+    "output": 69477,
+    "reasoning": 0,
+    "cache_read": 2779080,
+    "cache_write": 208431
+   }
+  },
+  {
+   "id": "claude:fake-028",
+   "tool": "claude",
+   "title": "Phiên thử claude số 29",
+   "system": "MON-D",
+   "last": "2026-12-18T07:27:00+07:00",
+   "turns": 126,
+   "weight": 2.4625452,
+   "share": 0.00684350885682137,
+   "tokens": {
+    "input": 3879,
+    "output": 32802,
+    "reasoning": 0,
+    "cache_read": 4854696,
+    "cache_write": 164010
+   }
+  },
+  {
+   "id": "claude:fake-020",
+   "tool": "claude",
+   "title": "Phiên thử claude số 21",
+   "system": "MON-A",
+   "last": "2026-12-21T16:48:00+07:00",
+   "turns": 153,
+   "weight": 2.4384078,
+   "share": 0.006776430083737066,
+   "tokens": {
+    "input": 7700,
+    "output": 40261,
+    "reasoning": 0,
+    "cache_read": 4992364,
+    "cache_write": 120783
+   }
+  },
+  {
+   "id": "claude:fake-005",
+   "tool": "claude",
+   "title": "Phiên thử claude số 6",
+   "system": "MON-C",
+   "last": "2026-12-18T22:28:00+07:00",
+   "turns": 177,
+   "weight": 2.414583,
+   "share": 0.006710220038206938,
+   "tokens": {
+    "input": 17817,
+    "output": 38415,
+    "reasoning": 0,
+    "cache_read": 2112825,
+    "cache_write": 230490
+   }
+  },
+  {
+   "id": "claude:fake-041",
+   "tool": "claude",
+   "title": "Phiên thử claude số 42",
+   "system": "Lab",
+   "last": "2026-12-21T21:33:00+07:00",
+   "turns": 209,
+   "weight": 1.986242,
+   "share": 0.005519843744915054,
+   "tokens": {
+    "input": 4262,
+    "output": 45165,
+    "reasoning": 0,
+    "cache_read": 1942095,
+    "cache_write": 135495
+   }
+  },
+  {
+   "id": "claude:fake-006",
+   "tool": "claude",
+   "title": "Phiên thử claude số 7",
+   "system": "MON-C",
+   "last": "2026-12-21T15:34:00+07:00",
+   "turns": 143,
+   "weight": 1.667252,
+   "share": 0.004633358132290584,
+   "tokens": {
+    "input": 19157,
+    "output": 27615,
+    "reasoning": 0,
+    "cache_read": 3120495,
+    "cache_write": 82845
+   }
+  },
+  {
+   "id": "claude:fake-025",
+   "tool": "claude",
+   "title": "Phiên thử claude số 26",
+   "system": "MON-A",
+   "last": "2026-12-21T20:36:00+07:00",
+   "turns": 148,
+   "weight": 1.6099523999999998,
+   "share": 0.004474120316029456,
+   "tokens": {
+    "input": 11242,
+    "output": 29417,
+    "reasoning": 0,
+    "cache_read": 3412372,
+    "cache_write": 58834
+   }
+  },
+  {
+   "id": "claude:fake-040",
+   "tool": "claude",
+   "title": "Phiên thử claude số 41",
+   "system": "repos",
+   "last": "2026-12-19T22:08:00+07:00",
+   "turns": 188,
+   "weight": 1.564712,
+   "share": 0.0043483954854411115,
+   "tokens": {
+    "input": 13070,
+    "output": 23340,
+    "reasoning": 0,
+    "cache_read": 2310660,
+    "cache_write": 116700
+   }
+  },
+  {
+   "id": "claude:fake-029",
+   "tool": "claude",
+   "title": "Phiên thử claude số 30",
+   "system": "repos",
+   "last": "2026-12-20T03:46:00+07:00",
+   "turns": 125,
+   "weight": 1.1888564,
+   "share": 0.0033038781594298323,
+   "tokens": {
+    "input": 4822,
+    "output": 23114,
+    "reasoning": 0,
+    "cache_read": 1225042,
+    "cache_write": 92456
+   }
+  },
+  {
+   "id": "claude:fake-002",
+   "tool": "claude",
+   "title": "Phiên thử claude số 3",
+   "system": "MON-D",
+   "last": "2026-12-18T22:44:00+07:00",
+   "turns": 147,
+   "weight": 1.1704463999999999,
+   "share": 0.0032527160536321062,
+   "tokens": {
+    "input": 7986,
+    "output": 18912,
+    "reasoning": 0,
+    "cache_read": 964512,
+    "cache_write": 113472
+   }
+  },
+  {
+   "id": "claude:fake-004",
+   "tool": "claude",
+   "title": "Phiên thử claude số 5",
+   "system": "Khác",
+   "last": "2026-12-19T04:36:00+07:00",
+   "turns": 77,
+   "weight": 0.831717,
+   "share": 0.0023113738809216167,
+   "tokens": {
+    "input": 7344,
+    "output": 13599,
+    "reasoning": 0,
+    "cache_read": 611955,
+    "cache_write": 81594
+   }
+  },
+  {
+   "id": "claude:fake-043",
+   "tool": "claude",
+   "title": "Phiên thử claude số 44",
+   "system": "Lab",
+   "last": "2026-12-22T05:09:00+07:00",
+   "turns": 38,
+   "weight": 0.36486959999999996,
+   "share": 0.0010139868048654986,
+   "tokens": {
+    "input": 566,
+    "output": 6209,
+    "reasoning": 0,
+    "cache_read": 881678,
+    "cache_write": 12418
+   }
+  },
+  {
+   "id": "opencode:fake-003",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 4",
+   "system": "Lab",
+   "last": "2026-12-23T11:49:00+07:00",
+   "turns": 201,
+   "weight": 5.210432,
+   "share": 0.06174042332290434,
+   "tokens": {
+    "input": 14522,
+    "output": 229400,
+    "reasoning": 0,
+    "cache_read": 31886600,
+    "cache_write": 688200
+   }
+  },
+  {
+   "id": "opencode:fake-021",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 22",
+   "system": "MON-A",
+   "last": "2026-12-23T12:20:00+07:00",
+   "turns": 59,
+   "weight": 4.042320800000001,
+   "share": 0.0478990220770526,
+   "tokens": {
+    "input": 3002,
+    "output": 166914,
+    "reasoning": 0,
+    "cache_read": 23701788,
+    "cache_write": 667656
+   }
+  },
+  {
+   "id": "opencode:fake-012",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 13",
+   "system": "MON-B",
+   "last": "2026-12-21T22:45:00+07:00",
+   "turns": 59,
+   "weight": 3.912882,
+   "share": 0.04636525168979704,
+   "tokens": {
+    "input": 12099,
+    "output": 246885,
+    "reasoning": 0,
+    "cache_read": 14319330,
+    "cache_write": 987540
+   }
+  },
+  {
+   "id": "opencode:fake-028",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 29",
+   "system": "Lab",
+   "last": "2026-12-18T18:55:00+07:00",
+   "turns": 179,
+   "weight": 3.841625,
+   "share": 0.04552089994607978,
+   "tokens": {
+    "input": 16320,
+    "output": 172700,
+    "reasoning": 0,
+    "cache_read": 18824300,
+    "cache_write": 863500
+   }
+  },
+  {
+   "id": "opencode:fake-025",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 26",
+   "system": "Lab",
+   "last": "2026-12-17T15:54:00+07:00",
+   "turns": 48,
+   "weight": 3.7911031500000005,
+   "share": 0.04492224701172497,
+   "tokens": {
+    "input": 6845,
+    "output": 199697,
+    "reasoning": 0,
+    "cache_read": 15376669,
+    "cache_write": 998485
+   }
+  },
+  {
+   "id": "opencode:fake-036",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 37",
+   "system": "Lab",
+   "last": "2026-12-20T16:47:00+07:00",
+   "turns": 103,
+   "weight": 3.6650911500000003,
+   "share": 0.043429082102603066,
+   "tokens": {
+    "input": 3041,
+    "output": 214783,
+    "reasoning": 0,
+    "cache_read": 12457414,
+    "cache_write": 1073915
+   }
+  },
+  {
+   "id": "opencode:fake-031",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 32",
+   "system": "Lab",
+   "last": "2026-12-22T17:51:00+07:00",
+   "turns": 180,
+   "weight": 3.582274,
+   "share": 0.04244774967193388,
+   "tokens": {
+    "input": 12580,
+    "output": 174985,
+    "reasoning": 0,
+    "cache_read": 18198440,
+    "cache_write": 699940
+   }
+  },
+  {
+   "id": "opencode:fake-000",
+   "tool": "opencode",
+   "title": "Phiên có tên rất dài để thử xem khung thông tin có bị tràn chữ hay không nhé",
+   "system": "MON-C",
+   "last": "2026-12-20T08:56:00+07:00",
+   "turns": 142,
+   "weight": 3.4657522000000003,
+   "share": 0.041067037811891034,
+   "tokens": {
+    "input": 7981,
+    "output": 131976,
+    "reasoning": 0,
+    "cache_read": 18080712,
+    "cache_write": 791856
+   }
+  },
+  {
+   "id": "opencode:fake-017",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 18",
+   "system": "MON-C",
+   "last": "2026-12-21T02:31:00+07:00",
+   "turns": 202,
+   "weight": 3.458633,
+   "share": 0.04098267965853246,
+   "tokens": {
+    "input": 3533,
+    "output": 230340,
+    "reasoning": 0,
+    "cache_read": 11517000,
+    "cache_write": 921360
+   }
+  },
+  {
+   "id": "opencode:fake-009",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 10",
+   "system": "MON-C",
+   "last": "2026-12-18T06:23:00+07:00",
+   "turns": 54,
+   "weight": 3.4042966,
+   "share": 0.040338826646374795,
+   "tokens": {
+    "input": 8215,
+    "output": 133704,
+    "reasoning": 0,
+    "cache_read": 17247816,
+    "cache_write": 802224
+   }
+  },
+  {
+   "id": "opencode:fake-001",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 2",
+   "system": "MON-D",
+   "last": "2026-12-18T22:30:00+07:00",
+   "turns": 152,
+   "weight": 3.2277962999999996,
+   "share": 0.0382474063498198,
+   "tokens": {
+    "input": 4395,
+    "output": 219279,
+    "reasoning": 0,
+    "cache_read": 10306113,
+    "cache_write": 877116
+   }
+  },
+  {
+   "id": "opencode:fake-027",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 28",
+   "system": "MON-B",
+   "last": "2026-12-17T22:51:00+07:00",
+   "turns": 30,
+   "weight": 3.1612325,
+   "share": 0.037458666147475526,
+   "tokens": {
+    "input": 6308,
+    "output": 145054,
+    "reasoning": 0,
+    "cache_read": 15230670,
+    "cache_write": 725270
+   }
+  },
+  {
+   "id": "opencode:fake-007",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 8",
+   "system": "MON-D",
+   "last": "2026-12-18T13:27:00+07:00",
+   "turns": 159,
+   "weight": 3.1354966,
+   "share": 0.03715371151787937,
+   "tokens": {
+    "input": 1013,
+    "output": 147853,
+    "reasoning": 0,
+    "cache_read": 20255861,
+    "cache_write": 295706
+   }
+  },
+  {
+   "id": "opencode:fake-023",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 24",
+   "system": "repos",
+   "last": "2026-12-20T15:47:00+07:00",
+   "turns": 31,
+   "weight": 2.785109,
+   "share": 0.033001833372056436,
+   "tokens": {
+    "input": 4334,
+    "output": 163575,
+    "reasoning": 0,
+    "cache_read": 7360875,
+    "cache_write": 981450
+   }
+  },
+  {
+   "id": "opencode:fake-008",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 9",
+   "system": "MON-D",
+   "last": "2026-12-17T22:53:00+07:00",
+   "turns": 139,
+   "weight": 2.6485495,
+   "share": 0.03138368705736235,
+   "tokens": {
+    "input": 16882,
+    "output": 159495,
+    "reasoning": 0,
+    "cache_read": 10367175,
+    "cache_write": 637980
+   }
+  },
+  {
+   "id": "opencode:fake-035",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 36",
+   "system": "Khác",
+   "last": "2026-12-20T12:46:00+07:00",
+   "turns": 26,
+   "weight": 2.6016466,
+   "share": 0.03082791646078382,
+   "tokens": {
+    "input": 6685,
+    "output": 132396,
+    "reasoning": 0,
+    "cache_read": 9400116,
+    "cache_write": 794376
+   }
+  },
+  {
+   "id": "opencode:fake-033",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 34",
+   "system": "MON-B",
+   "last": "2026-12-20T17:03:00+07:00",
+   "turns": 82,
+   "weight": 2.028075,
+   "share": 0.024031444807378583,
+   "tokens": {
+    "input": 10878,
+    "output": 96057,
+    "reasoning": 0,
+    "cache_read": 10566270,
+    "cache_write": 384228
+   }
+  },
+  {
+   "id": "opencode:fake-002",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 3",
+   "system": "MON-B",
+   "last": "2026-12-17T19:49:00+07:00",
+   "turns": 133,
+   "weight": 2.0231945,
+   "share": 0.023973613875888172,
+   "tokens": {
+    "input": 16538,
+    "output": 110865,
+    "reasoning": 0,
+    "cache_read": 6208440,
+    "cache_write": 665190
+   }
+  },
+  {
+   "id": "opencode:fake-005",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 6",
+   "system": "MON-D",
+   "last": "2026-12-23T00:04:00+07:00",
+   "turns": 146,
+   "weight": 2.0135378,
+   "share": 0.02385918790393378,
+   "tokens": {
+    "input": 17085,
+    "output": 86054,
+    "reasoning": 0,
+    "cache_read": 9207778,
+    "cache_write": 516324
+   }
+  },
+  {
+   "id": "opencode:fake-016",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 17",
+   "system": "Lab",
+   "last": "2026-12-19T07:58:00+07:00",
+   "turns": 31,
+   "weight": 1.933305,
+   "share": 0.02290847843562445,
+   "tokens": {
+    "input": 17055,
+    "output": 87500,
+    "reasoning": 0,
+    "cache_read": 10412500,
+    "cache_write": 350000
+   }
+  },
+  {
+   "id": "opencode:fake-014",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 15",
+   "system": "MON-C",
+   "last": "2026-12-17T20:08:00+07:00",
+   "turns": 26,
+   "weight": 1.9327428,
+   "share": 0.022901816710456144,
+   "tokens": {
+    "input": 11212,
+    "output": 106456,
+    "reasoning": 0,
+    "cache_read": 9900408,
+    "cache_write": 319368
+   }
+  },
+  {
+   "id": "opencode:fake-011",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 12",
+   "system": "Khác",
+   "last": "2026-12-20T23:13:00+07:00",
+   "turns": 201,
+   "weight": 1.8876922000000003,
+   "share": 0.022367994732748572,
+   "tokens": {
+    "input": 2496,
+    "output": 112886,
+    "reasoning": 0,
+    "cache_read": 7563362,
+    "cache_write": 451544
+   }
+  },
+  {
+   "id": "opencode:fake-018",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 19",
+   "system": "Khác",
+   "last": "2026-12-21T15:21:00+07:00",
+   "turns": 69,
+   "weight": 1.83819175,
+   "share": 0.021781444761906563,
+   "tokens": {
+    "input": 4345,
+    "output": 71495,
+    "reasoning": 0,
+    "cache_read": 10295280,
+    "cache_write": 357475
+   }
+  },
+  {
+   "id": "opencode:fake-020",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 21",
+   "system": "MON-D",
+   "last": "2026-12-22T16:30:00+07:00",
+   "turns": 71,
+   "weight": 1.6946393,
+   "share": 0.020080436278917042,
+   "tokens": {
+    "input": 1985,
+    "output": 73754,
+    "reasoning": 0,
+    "cache_read": 10473068,
+    "cache_write": 221262
+   }
+  },
+  {
+   "id": "opencode:fake-037",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 38",
+   "system": "MON-A",
+   "last": "2026-12-23T10:47:00+07:00",
+   "turns": 138,
+   "weight": 1.6524315,
+   "share": 0.0195802997375461,
+   "tokens": {
+    "input": 10069,
+    "output": 79150,
+    "reasoning": 0,
+    "cache_read": 9498000,
+    "cache_write": 237450
+   }
+  },
+  {
+   "id": "opencode:fake-013",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 14",
+   "system": "MON-B",
+   "last": "2026-12-22T15:13:00+07:00",
+   "turns": 113,
+   "weight": 1.564816,
+   "share": 0.018542109802498884,
+   "tokens": {
+    "input": 16066,
+    "output": 105000,
+    "reasoning": 0,
+    "cache_read": 6300000,
+    "cache_write": 315000
+   }
+  },
+  {
+   "id": "opencode:fake-026",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 27",
+   "system": "MON-A",
+   "last": "2026-12-20T15:03:00+07:00",
+   "turns": 190,
+   "weight": 1.3466858000000002,
+   "share": 0.015957400725111485,
+   "tokens": {
+    "input": 695,
+    "output": 91564,
+    "reasoning": 0,
+    "cache_read": 6592608,
+    "cache_write": 183128
+   }
+  },
+  {
+   "id": "opencode:fake-034",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 35",
+   "system": "MON-D",
+   "last": "2026-12-21T05:26:00+07:00",
+   "turns": 124,
+   "weight": 1.323159,
+   "share": 0.01567862257553899,
+   "tokens": {
+    "input": 6095,
+    "output": 94076,
+    "reasoning": 0,
+    "cache_read": 3763040,
+    "cache_write": 376304
+   }
+  },
+  {
+   "id": "opencode:fake-022",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 23",
+   "system": "MON-C",
+   "last": "2026-12-22T22:44:00+07:00",
+   "turns": 109,
+   "weight": 1.2137722000000002,
+   "share": 0.014382456089163609,
+   "tokens": {
+    "input": 4087,
+    "output": 69924,
+    "reasoning": 0,
+    "cache_read": 6852552,
+    "cache_write": 139848
+   }
+  },
+  {
+   "id": "opencode:fake-024",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 25",
+   "system": "MON-C",
+   "last": "2026-12-21T20:50:00+07:00",
+   "turns": 81,
+   "weight": 1.0440227,
+   "share": 0.012371028631929475,
+   "tokens": {
+    "input": 1750,
+    "output": 69254,
+    "reasoning": 0,
+    "cache_read": 4363002,
+    "cache_write": 207762
+   }
+  },
+  {
+   "id": "opencode:fake-004",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 5",
+   "system": "repos",
+   "last": "2026-12-22T00:01:00+07:00",
+   "turns": 145,
+   "weight": 1.0347655,
+   "share": 0.012261336489937259,
+   "tokens": {
+    "input": 4738,
+    "output": 45779,
+    "reasoning": 0,
+    "cache_read": 4577900,
+    "cache_write": 274674
+   }
+  },
+  {
+   "id": "opencode:fake-006",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 7",
+   "system": "Khác",
+   "last": "2026-12-23T01:25:00+07:00",
+   "turns": 132,
+   "weight": 0.992483,
+   "share": 0.011760314799384402,
+   "tokens": {
+    "input": 6368,
+    "output": 65741,
+    "reasoning": 0,
+    "cache_read": 4930575,
+    "cache_write": 131482
+   }
+  },
+  {
+   "id": "opencode:fake-029",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 30",
+   "system": "MON-D",
+   "last": "2026-12-21T06:10:00+07:00",
+   "turns": 16,
+   "weight": 0.93820875,
+   "share": 0.01111719822660634,
+   "tokens": {
+    "input": 11329,
+    "output": 60779,
+    "reasoning": 0,
+    "cache_read": 3950635,
+    "cache_write": 182337
+   }
+  },
+  {
+   "id": "opencode:fake-019",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 20",
+   "system": "MON-D",
+   "last": "2026-12-19T02:04:00+07:00",
+   "turns": 86,
+   "weight": 0.932048,
+   "share": 0.011044197117871673,
+   "tokens": {
+    "input": 17683,
+    "output": 39755,
+    "reasoning": 0,
+    "cache_read": 4174275,
+    "cache_write": 238530
+   }
+  },
+  {
+   "id": "opencode:fake-010",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 11",
+   "system": "MON-D",
+   "last": "2026-12-18T14:43:00+07:00",
+   "turns": 21,
+   "weight": 0.625931,
+   "share": 0.007416898428178093,
+   "tokens": {
+    "input": 13752,
+    "output": 36548,
+    "reasoning": 0,
+    "cache_read": 2010140,
+    "cache_write": 182740
+   }
+  },
+  {
+   "id": "opencode:fake-032",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 33",
+   "system": "MON-C",
+   "last": "2026-12-20T08:54:00+07:00",
+   "turns": 3,
+   "weight": 0.20264790000000002,
+   "share": 0.0024012533186303143,
+   "tokens": {
+    "input": 15155,
+    "output": 12458,
+    "reasoning": 0,
+    "cache_read": 784854,
+    "cache_write": 37374
+   }
+  },
+  {
+   "id": "opencode:fake-015",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 16",
+   "system": "MON-D",
+   "last": "2026-12-19T13:00:00+07:00",
+   "turns": 7,
+   "weight": 0.13815475,
+   "share": 0.001637049048729552,
+   "tokens": {
+    "input": 11174,
+    "output": 5707,
+    "reasoning": 0,
+    "cache_read": 627770,
+    "cache_write": 28535
+   }
+  },
+  {
+   "id": "opencode:fake-030",
+   "tool": "opencode",
+   "title": "Phiên thử opencode số 31",
+   "system": "MON-D",
+   "last": "2026-12-22T05:29:00+07:00",
+   "turns": 17,
+   "weight": 0.097809,
+   "share": 0.0011589766577492903,
+   "tokens": {
+    "input": 2417,
+    "output": 4336,
+    "reasoning": 0,
+    "cache_read": 520320,
+    "cache_write": 17344
+   }
+  }
+ ],
+ "systems": [
+  {
+   "system": "MON-A",
+   "claude_share": 0.28633452050465374,
+   "opencode_share": 0.08343672253971018,
+   "sessions": 19
+  },
+  {
+   "system": "MON-B",
+   "claude_share": 0.16822014958636985,
+   "opencode_share": 0.1503710863230382,
+   "sessions": 14
+  },
+  {
+   "system": "MON-C",
+   "claude_share": 0.14823049846037467,
+   "opencode_share": 0.17444509886697784,
+   "sessions": 19
+  },
+  {
+   "system": "MON-D",
+   "claude_share": 0.17179725006499283,
+   "opencode_share": 0.19877737116258629,
+   "sessions": 23
+  },
+  {
+   "system": "Lab",
+   "claude_share": 0.0992815052868191,
+   "opencode_share": 0.26096888049087047,
+   "sessions": 16
+  },
+  {
+   "system": "repos",
+   "claude_share": 0.03284473631605368,
+   "opencode_share": 0.04526316986199369,
+   "sessions": 12
+  },
+  {
+   "system": "Khác",
+   "claude_share": 0.09329133978073614,
+   "opencode_share": 0.08673767075482336,
+   "sessions": 10
+  }
+ ],
+ "models": [
+  {
+   "tool": "claude",
+   "model": "claude-opus-5-6",
+   "weight": 80,
+   "share": 0.8,
+   "messages": 900
+  },
+  {
+   "tool": "claude",
+   "model": "claude-sonnet-5-6",
+   "weight": 20,
+   "share": 0.2,
+   "messages": 300
+  },
+  {
+   "tool": "opencode",
+   "model": "opencode/some-model-free",
+   "weight": 9,
+   "share": 1,
+   "messages": 700
+  }
+ ],
+ "unknown_models": []
+}

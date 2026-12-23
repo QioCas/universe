@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <!-- Notes may contain picture or media links: never contact other sites from here. -->
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'self'; img-src 'self' data: blob:; media-src 'self'; frame-src 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>universe</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three.module.js",
+      "three/addons/": "./vendor/addons/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Tới nội dung</a>
+  <header class="topbar">
+    <div class="brand" aria-label="universe">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">universe</span>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Các thẻ">
+      <button type="button" class="tab" role="tab" id="tab-universe" data-tab="universe" aria-controls="view-universe">Vũ trụ</button>
+      <button type="button" class="tab" role="tab" id="tab-stats" data-tab="stats" aria-controls="view-stats">Thống kê</button>
+      <button type="button" class="tab" role="tab" id="tab-swarm" data-tab="swarm" aria-controls="view-swarm">Swarm</button>
+      <button type="button" class="tab" role="tab" id="tab-notes" data-tab="notes" aria-controls="view-notes">Ghi chú</button>
+      <button type="button" class="tab" role="tab" id="tab-trash" data-tab="trash" aria-controls="view-trash">Thùng rác</button>
+    </nav>
+    <div class="topbar-right">
+      <div class="range-switch" role="group" aria-label="Khoảng thời gian" id="range-switch">
+        <button type="button" class="range-btn" data-range="7d">7 ngày</button>
+        <button type="button" class="range-btn" data-range="30d">30 ngày</button>
+        <button type="button" class="range-btn" data-range="all">Tất cả</button>
+      </div>
+      <button type="button" class="btn btn-primary" id="add-note-btn">+ Ghi chú</button>
+    </div>
+  </header>
+
+  <div class="scan-banner" id="scan-banner" role="status" hidden>Đang đọc log lần đầu…</div>
+
+  <main id="main" tabindex="-1">
+    <section class="view view-universe" id="view-universe" role="tabpanel" aria-labelledby="tab-universe">
+      <div class="scene-host" id="scene-host"></div>
+      <div class="scene-fallback" id="scene-fallback" hidden></div>
+      <div class="legend" id="legend" aria-label="Chú thích màu">
+        <span class="legend-title">Chú thích</span>
+        <span class="legend-item"><span class="dot dot-claude"></span>Claude</span>
+        <span class="legend-item"><span class="dot dot-opencode"></span>opencode</span>
+        <span class="legend-item"><span class="dot dot-agy"></span>agy</span>
+        <span class="legend-item"><span class="dot dot-swarm"></span>Swarm</span>
+        <span class="legend-item"><span class="dot dot-note"></span>Ghi chú</span>
+        <span class="legend-item"><span class="dot dot-star"></span>Sao: dự án</span>
+      </div>
+      <div class="hover-label" id="hover-label" hidden></div>
+      <aside class="side-panel" id="side-panel" aria-label="Chi tiết hành tinh" hidden></aside>
+    </section>
+
+    <section class="view view-page" id="view-stats" role="tabpanel" aria-labelledby="tab-stats" hidden></section>
+    <section class="view view-page" id="view-swarm" role="tabpanel" aria-labelledby="tab-swarm" hidden></section>
+    <section class="view view-page" id="view-notes" role="tabpanel" aria-labelledby="tab-notes" hidden></section>
+    <section class="view view-page" id="view-trash" role="tabpanel" aria-labelledby="tab-trash" hidden></section>
+  </main>
+
+  <div class="toasts" id="toast-region" role="status" aria-live="polite"></div>
+  <div class="modal-root" id="modal-root" hidden></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
