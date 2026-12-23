@@ -47,3 +47,7 @@ python3 -m unittest discover -s tests
 ```
 
 API và cách tính mức dùng: [CONTRACT.md](CONTRACT.md). Thư viện kèm theo trong `web/vendor/`: Three.js, marked, DOMPurify, giữ giấy phép riêng của từng thư viện.
+
+## Giấy phép
+
+[MIT](LICENSE). Các thư viện trong `web/vendor/` theo giấy phép riêng của chúng.
