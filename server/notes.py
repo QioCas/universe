@@ -6,12 +6,14 @@ import datetime as dt
 import hashlib
 import os
 import re
+import shutil
 import tempfile
 import threading
 import unicodedata
 from pathlib import Path
 from typing import Any
 
+from . import trash
 from .config import VALID_COLORS, format_iso, now_local, parse_timestamp
 
 CHECKBOX_RE = re.compile(r"^\s*-\s*\[([ xX])\]\s*(.*)$")
@@ -91,6 +93,15 @@ def _atomic_move_unique(src: Path, dst_dir: Path, desired_stem: str) -> Path:
     Preserves src's mtime.
     """
     dst_dir.mkdir(parents=True, exist_ok=True)
+    if src.stat().st_dev != dst_dir.stat().st_dev:  # a hard link cannot cross filesystems
+        near = dst_dir / f".{desired_stem}.{os.getpid()}.tmp"
+        shutil.copy2(src, near)
+        try:
+            candidate = _atomic_move_unique(near, dst_dir, desired_stem)
+        finally:
+            near.unlink(missing_ok=True)
+        src.unlink()
+        return candidate
     counter = 1
     while True:
         stem = desired_stem if counter == 1 else f"{desired_stem}-{counter}"
@@ -302,13 +313,13 @@ def _safe_note_path(base_dir: Path, stem: str) -> Path:
     the resolved file lies directly inside base_dir.
     """
     if not stem or "/" in stem or "\\" in stem or stem.startswith("."):
-        raise NoteError("Tên ghi chú không hợp lệ.", 400)
+        raise NoteError("The note name is not valid.", 400)
     if any(ord(ch) < 32 or ord(ch) == 127 for ch in stem):
-        raise NoteError("Tên ghi chú không hợp lệ.", 400)
+        raise NoteError("The note name is not valid.", 400)
     resolved_base = base_dir.resolve()
     candidate = (resolved_base / f"{stem}.md").resolve()
     if not candidate.is_relative_to(resolved_base) or candidate.parent != resolved_base:
-        raise NoteError("Đường dẫn ghi chú không hợp lệ.", 400)
+        raise NoteError("The note path is not valid.", 400)
     return candidate
 
 
@@ -325,7 +336,7 @@ def _read_note_file(path: Path, *, strict_utf8: bool = False) -> dict[str, Any]:
         try:
             raw = raw_bytes.decode("utf-8")
         except UnicodeDecodeError as exc:
-            raise NoteError("Tệp ghi chú không phải UTF-8 hợp lệ.", 400) from exc
+            raise NoteError("The note file is not valid UTF-8.", 400) from exc
     else:
         raw = raw_bytes.decode("utf-8", errors="replace")
 
@@ -386,55 +397,29 @@ def list_notes(ideas_dir: Path) -> list[dict[str, Any]]:
         return notes
 
 
-def list_trashed_notes(ideas_dir: Path, recorded_times: dict[str, str] | None = None) -> list[dict[str, Any]]:
-    with _NOTES_LOCK:
-        trash_dir = ideas_dir / ".trash"
-        if not trash_dir.exists() or not trash_dir.is_dir():
-            return []
-        items: list[dict[str, Any]] = []
-        for entry in sorted(trash_dir.iterdir()):
-            if not entry.is_file() or entry.suffix != ".md" or entry.name.startswith("."):
-                continue
-            try:
-                note = _read_note_file(entry, strict_utf8=False)
-                note_id = f"note:{entry.stem}"
-                destroyed_at = (recorded_times or {}).get(note_id) or _file_mtime_iso(entry)
-                items.append(
-                    {
-                        "id": note_id,
-                        "kind": "note",
-                        "title": note["title"],
-                        "destroyed_at": destroyed_at,
-                    }
-                )
-            except OSError:
-                continue
-        return items
-
-
 def create_note(ideas_dir: Path, payload: dict[str, Any]) -> dict[str, Any]:
     title = payload.get("title")
     if not isinstance(title, str) or not title.strip():
-        raise NoteError("Thiếu tiêu đề ghi chú.", 400)
+        raise NoteError("The note needs a title.", 400)
     title = title.strip()
 
     color = payload.get("color", "gold")
     if color is None:
         color = "gold"
     if not isinstance(color, str) or color not in VALID_COLORS:
-        raise NoteError("Màu ghi chú không hợp lệ.", 400)
+        raise NoteError("The note color is not valid.", 400)
 
     system = payload.get("system", None)
     if system is not None:
         if not isinstance(system, str):
-            raise NoteError("Hệ sao không hợp lệ.", 400)
+            raise NoteError("The project is not valid.", 400)
         system = system.strip() or None
 
     body = payload.get("body", "")
     if body is None:
         body = ""
     if not isinstance(body, str):
-        raise NoteError("Nội dung ghi chú không hợp lệ.", 400)
+        raise NoteError("The note text is not valid.", 400)
 
     done = bool(payload.get("done", False))
     now = format_iso(now_local())
@@ -457,13 +442,13 @@ def update_note(ideas_dir: Path, stem: str, payload: dict[str, Any]) -> dict[str
     with _NOTES_LOCK:
         path = _safe_note_path(ideas_dir, stem)
         if not path.exists() or not path.is_file():
-            raise NoteError("Không tìm thấy ghi chú.", 404)
+            raise NoteError("Note not found.", 404)
 
         raw_bytes = path.read_bytes()
         try:
             raw = raw_bytes.decode("utf-8")
         except UnicodeDecodeError as exc:
-            raise NoteError("Tệp ghi chú không phải UTF-8 hợp lệ, từ chối ghi đè.", 400) from exc
+            raise NoteError("The note file is not valid UTF-8, so it was not overwritten.", 400) from exc
 
         current_rev = _content_rev(raw_bytes)
         if "rev" in payload and payload["rev"] is not None:
@@ -471,9 +456,9 @@ def update_note(ideas_dir: Path, stem: str, payload: dict[str, Any]) -> dict[str
             if not isinstance(expected_rev, str) or expected_rev != current_rev:
                 current_note = _read_note_file(path, strict_utf8=False)
                 raise NoteError(
-                    "Ghi chú vừa được sửa ở nơi khác.",
+                    "This note was changed somewhere else.",
                     409,
-                    payload={"error": "Ghi chú vừa được sửa ở nơi khác.", "note": current_note},
+                    payload={"error": "This note was changed somewhere else.", "note": current_note},
                 )
 
         has_bom, has_fm, entries, body = _split_front_matter(raw)
@@ -484,28 +469,28 @@ def update_note(ideas_dir: Path, stem: str, payload: dict[str, Any]) -> dict[str
         if "title" in payload:
             t = payload["title"]
             if not isinstance(t, str) or not t.strip():
-                raise NoteError("Tiêu đề ghi chú không hợp lệ.", 400)
+                raise NoteError("The note title is not valid.", 400)
             updates["title"] = t.strip()
         if "color" in payload:
             c = payload["color"]
             if not isinstance(c, str) or c not in VALID_COLORS:
-                raise NoteError("Màu ghi chú không hợp lệ.", 400)
+                raise NoteError("The note color is not valid.", 400)
             updates["color"] = c
         if "system" in payload:
             s = payload["system"]
             if s is not None and not isinstance(s, str):
-                raise NoteError("Hệ sao không hợp lệ.", 400)
+                raise NoteError("The project is not valid.", 400)
             updates["system"] = s.strip() or None if isinstance(s, str) else None
         if "done" in payload:
             if not isinstance(payload["done"], bool):
-                raise NoteError("Trạng thái hoàn thành không hợp lệ.", 400)
+                raise NoteError("The done state is not valid.", 400)
             updates["done"] = payload["done"]
         if "body" in payload:
             b = payload["body"]
             if b is None:
                 b = ""
             if not isinstance(b, str):
-                raise NoteError("Nội dung ghi chú không hợp lệ.", 400)
+                raise NoteError("The note text is not valid.", 400)
             body = b
 
         updates["updated"] = format_iso(now_local())
@@ -551,35 +536,27 @@ def update_note(ideas_dir: Path, stem: str, payload: dict[str, Any]) -> dict[str
         return _read_note_file(path, strict_utf8=True)
 
 
-def destroy_note(ideas_dir: Path, stem: str) -> tuple[str, str]:
-    """
-    Move ideas/<stem>.md into ideas/.trash/ without overwriting any file.
-    Returns (trashed_note_id, title).
-    """
+def destroy_note(ideas_dir: Path, stem: str, trash_dir: Path) -> str:
+    """Move ideas/<stem>.md to the desktop trash; returns its file name there."""
     with _NOTES_LOCK:
         src = _safe_note_path(ideas_dir, stem)
-        if not src.exists() or not src.is_file():
-            raise NoteError("Không tìm thấy ghi chú.", 404)
+        if not src.is_file():
+            raise NoteError("Note not found.", 404)
         try:
-            title = _read_note_file(src, strict_utf8=False)["title"]
-        except OSError:
-            title = stem
-        trash_dir = ideas_dir / ".trash"
-        dst = _atomic_move_unique(src, trash_dir, stem)
-        return f"note:{dst.stem}", title
+            return trash.move_to_trash(src, trash_dir)
+        except OSError as exc:
+            raise NoteError("The note could not be moved to the computer's trash.", 500) from exc
 
 
-def restore_note(ideas_dir: Path, stem: str) -> str:
-    """
-    Move ideas/.trash/<stem>.md back into ideas/ without overwriting any file.
-    Returns the restored note id.
-    """
+def restore_note(ideas_dir: Path, stem: str, trash_dir: Path, trash_name: str) -> str:
+    """Move a trashed note back without overwriting any file; returns the restored note id."""
     with _NOTES_LOCK:
-        trash_dir = ideas_dir / ".trash"
-        if not trash_dir.exists():
-            raise NoteError("Không tìm thấy ghi chú trong thùng rác.", 404)
-        src = _safe_note_path(trash_dir, stem)
-        if not src.exists() or not src.is_file():
-            raise NoteError("Không tìm thấy ghi chú trong thùng rác.", 404)
-        dst = _atomic_move_unique(src, ideas_dir, stem)
+        src = trash.trashed_path(trash_name, trash_dir, _safe_note_path(ideas_dir, stem))
+        if src is None or not src.is_file():
+            raise NoteError("The note is no longer in the computer's trash.", 404)
+        try:
+            dst = _atomic_move_unique(src, ideas_dir, stem)
+        except OSError as exc:
+            raise NoteError("The note could not be restored. Get it back from the computer's trash.", 500) from exc
+        trash.forget(trash_name, trash_dir)
         return f"note:{dst.stem}"

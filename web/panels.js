@@ -1,17 +1,17 @@
-// panels.js — side panel, note editor/modal, notes list, swarm board, trash.
-import { marked } from './vendor/marked.esm.js';
-import DOMPurify from './vendor/purify.es.js';
+// panels.js — side panel, note editor/modal, notes list, swarm board.
+import {
+  TOOL_COLOR, buildAvatar, buildChat, buildComposer, closeConversation, conversationState, openConversation, placeConversation, renderMarkdown, swarmMessages,
+} from './chat.js';
+import { LOGOS } from './stats.js';
 
 const COLOR_OPTIONS = [
-  ['gold', 'Vàng'],
-  ['pink', 'Hồng'],
-  ['cyan', 'Xanh ngọc'],
-  ['lime', 'Xanh lá'],
-  ['orange', 'Cam'],
-  ['violet', 'Tím'],
+  ['gold', 'Gold'],
+  ['pink', 'Pink'],
+  ['cyan', 'Cyan'],
+  ['lime', 'Lime'],
+  ['orange', 'Orange'],
+  ['violet', 'Violet'],
 ];
-
-const KIND_LABEL = { session: 'Phiên', swarm: 'Swarm', note: 'Ghi chú' };
 
 const panel = {
   editing: false,
@@ -35,9 +35,11 @@ const modal = {
   token: 0,
 };
 
-const swarmTab = { openId: null };
+// kind: what the list shows; showList: what a narrow screen shows; planet: the open session as last seen
+const chatsTab = { openId: null, kind: 'all', showList: true, fromHome: false, focus: false, planet: null };
+const drafts = new Map(); // board id -> { text, to } of a message being written
+const outbox = new Map(); // board id -> { items: [{ text, to, at, after, error }], running } of messages not on the board yet
 const notesTab = { filter: 'all', confirmId: null, busyId: null, conflict: null };
-const trashTab = { busyId: null, error: null };
 
 let formCounter = 0;
 
@@ -66,61 +68,16 @@ function el(tag, attrs, children) {
   return node;
 }
 
-function renderMarkdown(text) {
-  const wrap = el('div', { class: 'md' });
-  const source = String(text == null ? '' : text);
-  try {
-    const raw = marked.parse(source, { gfm: true, breaks: false, async: false });
-    const clean = DOMPurify.sanitize(raw, {
-      USE_PROFILES: { html: true },
-      FORBID_TAGS: ['style', 'form', 'iframe', 'object', 'embed', 'script'],
-      FORBID_ATTR: ['style'],
-    });
-    wrap.innerHTML = clean; // sanitized by DOMPurify
-    for (const a of wrap.querySelectorAll('a')) {
-      a.setAttribute('rel', 'noopener noreferrer');
-      a.setAttribute('target', '_blank');
-    }
-    for (const inp of wrap.querySelectorAll('input')) {
-      inp.setAttribute('disabled', '');
-      inp.setAttribute('tabindex', '-1');
-    }
-  } catch (e) {
-    wrap.textContent = source;
-  }
-  return wrap;
-}
-
-function copyToClipboard(text) {
-  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-    return navigator.clipboard.writeText(text);
-  }
-  return new Promise((resolve, reject) => {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.top = '-1000px';
-    ta.style.opacity = '0';
-    document.body.append(ta);
-    ta.select();
-    let ok = false;
-    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-    ta.remove();
-    if (ok) resolve(); else reject(new Error('Không chép được.'));
-  });
-}
-
 const NEW_SYSTEM = '__new__';
 
 // The folder id `lab` is shown as `Lab` (see CONTRACT.md, Projects).
 function systemName(id) {
-  if (!id) return 'Khác';
+  if (!id) return 'Other';
   return id === 'lab' ? 'Lab' : String(id);
 }
 
 function projectName(note) {
-  return note.system ? systemName(note.system) : 'Ý tưởng tự do';
+  return note.system ? systemName(note.system) : 'No project';
 }
 
 function draftSignature(d) {
@@ -151,12 +108,12 @@ function isDirty(draft) {
 }
 
 function draftProblem(draft) {
-  if (!String(draft.title || '').trim()) return 'Hãy nhập tiêu đề.';
-  if (draft._newSystem && !draft.system) return 'Hãy nhập tên dự án mới.';
+  if (!String(draft.title || '').trim()) return 'Enter a title.';
+  if (draft._newSystem && !draft.system) return 'Enter a name for the new project.';
   return null;
 }
 
-const DISCARD_TEXT = 'Ghi chú có phần chưa lưu. Bỏ phần đó?';
+const DISCARD_TEXT = 'This note has unsaved changes. Discard them?';
 
 // True when nothing would be lost, or the owner agrees to lose it.
 export function confirmDiscardPanel() {
@@ -173,14 +130,14 @@ export function requestCloseModal(app) {
   closeModal(app);
 }
 
-// Esc first closes an open "Phá hủy" question.
+// Esc first closes an open "Destroy" question.
 export function cancelConfirm(app, tab) {
   if (tab === 'notes' && notesTab.confirmId && !notesTab.busyId) {
     notesTab.confirmId = null;
     renderNotesTab(app);
     return true;
   }
-  if (tab === 'universe' && panel.confirm && !panel.busy) {
+  if (tab === 'home' && panel.confirm && !panel.busy) {
     panel.confirm = false;
     renderSidePanel(app);
     return true;
@@ -192,13 +149,13 @@ export function cancelConfirm(app, tab) {
 const postScroll = {};
 function keepPostScroll(slot, id, node) {
   const saved = postScroll[slot] && postScroll[slot].id === id ? postScroll[slot] : null;
-  setTimeout(() => {
+  queueMicrotask(() => {
     node.scrollTop = saved && !saved.atEnd ? saved.top : node.scrollHeight;
     node.addEventListener('scroll', () => {
       if (!node.isConnected) return;
       postScroll[slot] = { id, top: node.scrollTop, atEnd: node.scrollTop + node.clientHeight >= node.scrollHeight - 24 };
     });
-  }, 0);
+  });
 }
 
 function buildConflictBox(buttons) {
@@ -210,7 +167,7 @@ function buildConflictBox(buttons) {
     onclick: b.onClick,
   })));
   return el('div', { class: 'confirm-box conflict-box', role: 'alert' }, [
-    el('p', { text: 'Ghi chú vừa được sửa ở nơi khác.' }),
+    el('p', { text: 'This note was changed somewhere else.' }),
     actions,
   ]);
 }
@@ -243,30 +200,30 @@ function buildNoteForm(app, draft) {
 
   const titleId = formId + '-title';
   const titleInput = el('input', {
-    type: 'text', id: titleId, value: draft.title, placeholder: 'Tiêu đề ngắn', maxlength: '200',
+    type: 'text', id: titleId, value: draft.title, placeholder: 'Short title', maxlength: '200',
     autocomplete: 'off',
   });
   titleInput.addEventListener('input', () => { draft.title = titleInput.value; });
   form.append(el('label', { class: 'field' }, [
-    el('span', { text: 'Tiêu đề' }),
+    el('span', { text: 'Title' }),
     titleInput,
   ]));
 
   const bodyId = formId + '-body';
   const bodyInput = el('textarea', {
-    id: bodyId, placeholder: 'Viết ý tưởng. Dùng - [ ] cho việc cần làm.', rows: '8',
+    id: bodyId, placeholder: 'Write your idea. Use - [ ] for a to-do.', rows: '8',
   });
   bodyInput.value = draft.body;
   bodyInput.addEventListener('input', () => { draft.body = bodyInput.value; });
   form.append(el('label', { class: 'field' }, [
-    el('span', { text: 'Nội dung (Markdown)' }),
+    el('span', { text: 'Text (Markdown)' }),
     bodyInput,
   ]));
 
   const colorField = el('fieldset', { class: 'field', style: 'border:0;padding:0;margin:0 0 12px;' }, [
-    el('span', { text: 'Màu', style: 'display:block;margin-bottom:5px;font-size:12.5px;color:var(--muted);' }),
+    el('span', { text: 'Color', style: 'display:block;margin-bottom:5px;font-size:12.5px;color:var(--muted);' }),
   ]);
-  const colorPicker = el('div', { class: 'color-picker', role: 'radiogroup', 'aria-label': 'Màu ghi chú' });
+  const colorPicker = el('div', { class: 'color-picker', role: 'radiogroup', 'aria-label': 'Note color' });
   for (const [value, label] of COLOR_OPTIONS) {
     const inputId = formId + '-color-' + value;
     const input = el('input', { type: 'radio', name: formId + '-color', id: inputId, value });
@@ -284,7 +241,7 @@ function buildNoteForm(app, draft) {
   form.append(colorField);
 
   const systemSelect = el('select', { id: formId + '-system' });
-  systemSelect.append(el('option', { value: '', text: 'Ý tưởng tự do' }));
+  systemSelect.append(el('option', { value: '', text: 'No project' }));
   const seen = new Set();
   for (const s of app.getSystems()) {
     if (!s || s.id == null || seen.has(s.id)) continue;
@@ -295,9 +252,9 @@ function buildNoteForm(app, draft) {
     systemSelect.append(el('option', { value: draft.system, text: systemName(draft.system) }));
   }
   // A note may name a project that has no session yet: it gets its own star.
-  systemSelect.append(el('option', { value: NEW_SYSTEM, text: '+ Dự án mới…' }));
+  systemSelect.append(el('option', { value: NEW_SYSTEM, text: '+ New project…' }));
   const newSystem = el('input', {
-    type: 'text', maxlength: '40', placeholder: 'Tên môn hoặc dự án mới, ví dụ MON-A', 'aria-label': 'Tên dự án mới',
+    type: 'text', maxlength: '40', placeholder: 'Name of the new project, for example MATH-1', 'aria-label': 'Name of the new project',
   });
   newSystem.hidden = !draft._newSystem;
   if (draft._newSystem) newSystem.value = draft.system || '';
@@ -315,7 +272,7 @@ function buildNoteForm(app, draft) {
     }
   });
   form.append(el('label', { class: 'field' }, [
-    el('span', { text: 'Dự án' }),
+    el('span', { text: 'Project' }),
     systemSelect,
   ]));
   form.append(newSystem);
@@ -340,7 +297,6 @@ export function resetPanel() {
   panel.saving = false;
   panel.error = null;
   panel.conflict = null;
-  panel.scroll = 0;
   panel.token += 1;
   const host = document.getElementById('side-panel');
   if (host) host.scrollTop = 0;
@@ -352,7 +308,7 @@ function rerenderPanel(app) {
 
 function buildPanelHeader(app, planet) {
   const close = el('button', {
-    type: 'button', class: 'panel-close', 'aria-label': 'Đóng bảng chi tiết', text: '×',
+    type: 'button', class: 'panel-close', 'aria-label': 'Close details', text: '×',
     onclick: () => app.closePanel(),
   });
   return el('div', { class: 'panel-head' }, [
@@ -361,10 +317,65 @@ function buildPanelHeader(app, planet) {
   ]);
 }
 
+function destroyQuestion(planet) {
+  if (planet.kind === 'note') return 'Destroy this note? Its file goes to the computer\'s trash.';
+  return planet.kind === 'swarm'
+    ? 'Destroy this swarm run? The folder of its board goes to the computer\'s trash.'
+    : 'Destroy this session? Its log goes to the computer\'s trash. The statistics stay.';
+}
+
+// The list of what was destroyed, each with a way back.
+export function openTrash(app) {
+  const list = el('ul', { class: 'trash-list' });
+  const problem = el('div', { class: 'error-text', role: 'alert', hidden: true });
+  const closeBtn = el('button', { type: 'button', class: 'btn btn-small', text: 'Close', onclick: () => dialog.close() });
+  const dialog = el('dialog', { class: 'modal trash-dialog', 'aria-labelledby': 'trash-title' }, [
+    el('div', { class: 'modal-head' }, [el('h2', { id: 'trash-title', text: 'Destroyed' }), closeBtn]),
+    el('p', { text: 'Empty the computer\'s trash to delete these for good.' }),
+    problem,
+    list,
+  ]);
+
+  async function act(button, run) {
+    for (const b of list.querySelectorAll('button')) b.disabled = true;
+    button.textContent = 'Working…';
+    const res = await run();
+    problem.hidden = res.ok;
+    problem.textContent = res.error || '';
+    draw();
+  }
+
+  function draw() {
+    const items = (app.state.trash && app.state.trash.items) || [];
+    if (!items.length) { dialog.close(); return; }
+    list.replaceChildren(...items.map((item) => {
+      const button = (text, run) => {
+        const b = el('button', { type: 'button', class: 'btn btn-small', text });
+        b.addEventListener('click', () => act(b, run));
+        return b;
+      };
+      const where = item.in_trash ? 'in the trash' : 'only hidden, not deleted';
+      return el('li', {}, [
+        el('div', { class: 'trash-what' }, [
+          el('strong', { text: item.title }),
+          el('span', { text: (item.kind === 'swarm' ? 'Swarm' : 'Session') + ' · ' + app.fmtWhen(item.destroyed_at) + ' · ' + where }),
+        ]),
+        ...(item.in_trash ? [] : [button('Move to trash', () => app.destroyPlanet(item.id))]),
+        button(item.in_trash ? 'Restore' : 'Show again', () => app.restorePlanet(item.id)),
+      ]);
+    }));
+  }
+
+  dialog.addEventListener('close', () => dialog.remove());
+  document.body.append(dialog);
+  dialog.showModal();
+  draw();
+}
+
 function buildDestroySection(app, parent, planet) {
   const actions = el('div', { class: 'panel-actions' });
   const destroyBtn = el('button', {
-    type: 'button', class: 'btn btn-danger', text: 'Phá hủy', disabled: panel.busy,
+    type: 'button', class: 'btn btn-danger', text: 'Destroy', disabled: panel.busy,
     onclick: () => { panel.confirm = true; panel.error = null; rerenderPanel(app); },
   });
   actions.append(el('span', { class: 'spacer' }), destroyBtn);
@@ -372,27 +383,28 @@ function buildDestroySection(app, parent, planet) {
 
   if (panel.confirm) {
     const cancel = el('button', {
-      type: 'button', class: 'btn btn-small', text: 'Hủy', disabled: panel.busy,
+      type: 'button', class: 'btn btn-small', text: 'Cancel', disabled: panel.busy,
       onclick: () => { panel.confirm = false; panel.error = null; rerenderPanel(app); },
     });
     const okBtn = el('button', {
       type: 'button', class: 'btn btn-danger-solid btn-small',
-      text: panel.busy ? 'Đang phá hủy…' : 'Phá hủy', disabled: panel.busy,
+      text: panel.busy ? 'Destroying…' : 'Destroy', disabled: panel.busy,
     });
     okBtn.addEventListener('click', async () => {
       panel.busy = true;
       panel.error = null;
       rerenderPanel(app);
+      const token = panel.token;
       const res = await app.destroyPlanet(planet.id);
-      if (res && !res.ok) {
+      if (res && !res.ok && token === panel.token) {
         panel.busy = false;
         panel.confirm = false;
-        panel.error = res.error || 'Không phá hủy được.';
+        panel.error = res.error || 'Could not destroy it.';
         rerenderPanel(app);
       }
     });
     const box = el('div', { class: 'confirm-box' }, [
-      el('p', { text: 'Phá hủy hành tinh này khỏi vũ trụ? Log gốc không bị xóa. Bạn có thể khôi phục trong Thùng rác.' }),
+      el('p', { text: destroyQuestion(planet) }),
       el('div', { class: 'confirm-actions' }, [cancel, okBtn]),
     ]);
     parent.append(box);
@@ -409,85 +421,55 @@ function buildSessionPanel(app, planet) {
   const tool = planet.tool || '';
   const badges = el('div', { class: 'badges' }, [
     buildBadge(app.toolName(tool), 'badge-tool-' + tool),
-    buildBadge('Phiên'),
+    buildBadge('Session'),
     buildBadge(systemName(planet.system)),
   ]);
   inner.append(badges);
 
   const shareLine = el('p', { class: 'share-line' });
-  if (tool === 'agy') {
-    shareLine.textContent = 'Số bước: ' + app.fmtNumber(planet.steps) + ' · agy không ghi token';
-  } else if (planet.share != null) {
+  if (planet.share != null) {
     shareLine.append(
-      'Chiếm ',
       el('strong', { text: app.fmtPercent(planet.share) }),
-      ' mức dùng ' + app.toolName(tool) + ' ' + app.rangePhrase()
+      ' of all ' + app.toolName(tool) + ' use ' + app.rangePhrase()
     );
   } else {
-    shareLine.textContent = app.toolName(tool) + ' không có tỷ lệ dùng trong khoảng này.';
+    shareLine.textContent = app.toolName(tool) + ' has no usage numbers in this range.';
   }
   inner.append(shareLine);
 
+  inner.append(el('div', { class: 'session-actions' }, [
+    el('button', { type: 'button', class: 'btn btn-primary', text: 'Open conversation', onclick: () => app.openChat(planet.id) }),
+    el('button', { type: 'button', class: 'btn', text: 'Continue in Orca', onclick: () => app.openInOrca(planet) }),
+  ]));
+
   const kv = el('dl', { class: 'kv' }, [
-    el('dt', { text: 'Công cụ' }), el('dd', { text: app.toolName(tool) }),
     el('dt', { text: 'Model' }), el('dd', { text: planet.model || '—' }),
-    el('dt', { text: 'Dự án' }), el('dd', { text: systemName(planet.system) }),
-    el('dt', { text: 'Thư mục' }), el('dd', { class: 'mono', text: planet.cwd || '—' }),
-    el('dt', { text: 'Bắt đầu' }), el('dd', { text: app.fmtDateTime(planet.started) }),
-    el('dt', { text: 'Dùng gần nhất' }), el('dd', { text: app.fmtDateTime(planet.last) }),
-    el('dt', { text: 'Số lượt' }), el('dd', { text: app.fmtNumber(planet.turns) }),
+    el('dt', { text: 'Project' }), el('dd', { text: systemName(planet.system) }),
+    el('dt', { text: 'Folder' }), el('dd', { class: 'mono', text: planet.cwd || '—' }),
+    el('dt', { text: 'Started' }), el('dd', { text: app.fmtDateTime(planet.started) }),
+    el('dt', { text: 'Last used' }), el('dd', { text: app.fmtDateTime(planet.last) }),
   ]);
+  if (planet.steps != null) kv.append(el('dt', { text: 'Steps' }), el('dd', { text: app.fmtShort(planet.steps) }));
   inner.append(kv);
 
   const tokenSection = el('div', { class: 'panel-section' }, [
-    el('h3', { text: 'Token' }),
+    el('h3', { text: 'Tokens' }),
   ]);
   if (planet.tokens) {
-    const t = planet.tokens;
-    const rows = [
-      ['Đầu vào', t.input],
-      ['Đầu ra', t.output],
-      ['Suy luận', t.reasoning],
-      ['Đọc cache', t.cache_read],
-      ['Ghi cache', t.cache_write],
-    ];
     const table = el('table', { class: 'token-table' });
     const tbody = el('tbody');
-    for (const [label, value] of rows) {
+    for (const [label, value] of app.tokenRows(planet.tokens)) {
       tbody.append(el('tr', null, [
         el('th', { scope: 'row', text: label }),
-        el('td', { text: app.fmtNumber(value) }),
+        el('td', { text: app.fmtShort(value), title: app.fmtNumber(value) }),
       ]));
     }
     table.append(tbody);
     tokenSection.append(table);
   } else {
-    tokenSection.append(el('p', { class: 'muted', style: 'margin:0;font-size:13px;', text: 'agy không ghi token.' }));
+    tokenSection.append(el('p', { class: 'muted', style: 'margin:0;font-size:13px;', text: 'This session has no token counts in this range.' }));
   }
   inner.append(tokenSection);
-
-  if (planet.resume) {
-    const resumeSection = el('div', { class: 'panel-section' }, [
-      el('h3', { text: 'Lệnh tiếp tục' }),
-    ]);
-    const copyBtn = el('button', { type: 'button', class: 'btn btn-small copy-btn', text: 'Chép' });
-    copyBtn.setAttribute('aria-label', 'Chép lệnh tiếp tục');
-    copyBtn.addEventListener('click', () => {
-      copyToClipboard(planet.resume).then(
-        () => {
-          copyBtn.textContent = 'Đã chép';
-          setTimeout(() => { if (copyBtn.isConnected) copyBtn.textContent = 'Chép'; }, 1600);
-        },
-        () => {
-          copyBtn.textContent = 'Không chép được';
-          setTimeout(() => { if (copyBtn.isConnected) copyBtn.textContent = 'Chép'; }, 2000);
-        }
-      );
-    });
-    const code = el('code', { class: 'resume-code', text: planet.resume });
-    resumeSection.append(el('div', { class: 'resume-box' }, [code, copyBtn]));
-    inner.append(resumeSection);
-  }
 
   buildDestroySection(app, inner, planet);
   return inner;
@@ -499,14 +481,17 @@ function buildSwarmPanel(app, planet) {
 
   inner.append(el('div', { class: 'badges' }, [
     buildBadge('Swarm'),
-    buildBadge('Cấp: ' + app.swarmLevelLabel(planet.level)),
+    buildBadge('Level: ' + app.swarmLevelLabel(planet.level)),
     buildBadge(systemName(planet.system)),
   ]));
 
+  inner.append(el('div', { class: 'session-actions' },
+    el('button', { type: 'button', class: 'btn btn-primary', text: 'Open conversation', onclick: () => app.openChat(planet.id) })));
+
   inner.append(el('dl', { class: 'kv' }, [
-    el('dt', { text: 'Bảng' }), el('dd', { class: 'mono', text: planet.board_path || '—' }),
-    el('dt', { text: 'Bắt đầu' }), el('dd', { text: app.fmtDateTime(planet.started) }),
-    el('dt', { text: 'Dùng gần nhất' }), el('dd', { text: app.fmtDateTime(planet.last) }),
+    el('dt', { text: 'Board' }), el('dd', { class: 'mono', text: planet.board_path || '—' }),
+    el('dt', { text: 'Started' }), el('dd', { text: app.fmtDateTime(planet.started) }),
+    el('dt', { text: 'Last used' }), el('dd', { text: app.fmtDateTime(planet.last) }),
   ]));
 
   let entry = app.getSwarmEntry(planet.id);
@@ -519,7 +504,7 @@ function buildSwarmPanel(app, planet) {
     (Array.isArray(planet.moons) ? planet.moons : []);
 
   const memberSection = el('div', { class: 'panel-section' }, [
-    el('h3', { text: 'Thành viên' }),
+    el('h3', { text: 'Members' }),
   ]);
   if (membersData.length) {
     const list = el('div', { class: 'member-list' });
@@ -535,20 +520,20 @@ function buildSwarmPanel(app, planet) {
     }
     memberSection.append(list);
   } else {
-    memberSection.append(el('p', { class: 'muted', style: 'margin:0;font-size:13px;', text: 'Chưa có thành viên.' }));
+    memberSection.append(el('p', { class: 'muted', style: 'margin:0;font-size:13px;', text: 'No members yet.' }));
   }
   inner.append(memberSection);
 
   const postSection = el('div', { class: 'panel-section' }, [
-    el('h3', { text: 'Bài đăng' }),
+    el('h3', { text: 'Messages' }),
   ]);
-  const postsScroller = el('div', { class: 'posts-scroll', tabindex: '0', 'aria-label': 'Bài đăng của bảng swarm' });
+  let postsScroller = null;
 
   if (!entry || (entry.loading && !entry.data)) {
-    postSection.append(el('p', { class: 'muted', style: 'margin:0;font-size:13px;', text: 'Đang tải bảng swarm…' }));
+    postSection.append(el('p', { class: 'muted', style: 'margin:0;font-size:13px;', text: 'Loading the board…' }));
   } else if (entry.error && !entry.data) {
     const retry = el('button', {
-      type: 'button', class: 'btn btn-small', text: 'Thử lại',
+      type: 'button', class: 'btn btn-small', text: 'Try again',
       onclick: () => {
         app.ensureSwarm(planet.id, { force: true });
         rerenderPanel(app);
@@ -557,36 +542,18 @@ function buildSwarmPanel(app, planet) {
     postSection.append(el('p', { class: 'error-text', role: 'alert', text: entry.error }), retry);
   } else if (entry.data) {
     if (entry.error) {
-      postSection.append(el('div', { class: 'error-text', text: 'Không làm mới được: ' + entry.error }));
+      postSection.append(el('div', { class: 'error-text', text: 'Could not refresh: ' + entry.error }));
     }
-    const posts = Array.isArray(entry.data.posts) ? entry.data.posts.slice() : [];
-    posts.sort((a, b) => (Number(a.seq) || 0) - (Number(b.seq) || 0));
-    if (!posts.length) {
-      postsScroller.append(el('p', { class: 'muted', style: 'margin:0;font-size:13px;', text: 'Chưa có bài đăng.' }));
-    } else {
-      for (const p of posts) {
-        const head = el('div', { class: 'post-head' }, [
-          el('span', { class: 'post-from', text: p.from || '—' }),
-        ]);
-        if (Array.isArray(p.to) && p.to.length) {
-          head.append(el('span', { class: 'post-to', text: '→ @' + p.to.join(', @') }));
-        }
-        head.append(
-          el('span', { text: '#' + (p.seq != null ? p.seq : '?') }),
-          el('span', { text: app.fmtDateTime(p.at) })
-        );
-        postsScroller.append(el('div', { class: 'post' }, [
-          head,
-          el('p', { class: 'post-text', text: p.text || '' }),
-        ]));
-      }
-    }
+    const posts = entry.data.posts || [];
+    postsScroller = posts.length
+      ? buildChat(app, swarmMessages(planet.id, posts, entry.data.members || []), { compact: true, label: 'Messages on the swarm board' })
+      : el('p', { class: 'muted', style: 'margin:0;font-size:13px;', text: 'No messages yet.' });
     postSection.append(postsScroller);
   }
   inner.append(postSection);
 
   buildDestroySection(app, inner, planet);
-  const posts = inner.querySelector('.posts-scroll');
+  const posts = inner.querySelector('.chat');
   if (posts) keepPostScroll('panel', planet.id, posts);
   return inner;
 }
@@ -628,22 +595,22 @@ function buildNotePanel(app, planet) {
       inner.append(el('div', { class: 'error-text', role: 'alert', text: panel.error }));
       if (!app.findPlanet(planet.id)) {
         inner.append(el('button', {
-          type: 'button', class: 'btn btn-small', text: 'Lưu thành ghi chú mới', disabled: panel.saving,
+          type: 'button', class: 'btn btn-small', text: 'Save as a new note', disabled: panel.saving,
           onclick: () => savePanelAsNew(app),
         }));
       }
     }
     if (panel.conflict) {
       inner.append(buildConflictBox([
-        { label: 'Tải bản mới', onClick: () => applyFreshConflict(app, planet), disabled: panel.saving },
+        { label: 'Load the new version', onClick: () => applyFreshConflict(app, planet), disabled: panel.saving },
         {
-          label: 'Vẫn lưu bản của tôi', primary: true, disabled: panel.saving,
+          label: 'Save mine anyway', primary: true, disabled: panel.saving,
           onClick: () => { if (panel.conflict) savePanelNote(app, planet, panel.conflict.current.rev); },
         },
       ]));
     }
     const cancel = el('button', {
-      type: 'button', class: 'btn', text: 'Hủy', disabled: panel.saving,
+      type: 'button', class: 'btn', text: 'Cancel', disabled: panel.saving,
       onclick: () => {
         if (!confirmDiscardPanel()) return;
         panel.editing = false; panel.draft = null; panel.error = null; panel.conflict = null;
@@ -652,7 +619,7 @@ function buildNotePanel(app, planet) {
       },
     });
     const save = el('button', {
-      type: 'submit', class: 'btn btn-primary', text: panel.saving ? 'Đang lưu…' : 'Lưu',
+      type: 'submit', class: 'btn btn-primary', text: panel.saving ? 'Saving…' : 'Save',
       disabled: panel.saving || !!panel.conflict,
       form: form.id,
     });
@@ -662,14 +629,14 @@ function buildNotePanel(app, planet) {
 
   inner.append(el('div', { class: 'badges' }, [
     buildBadge(projectName(planet), planet.system ? '' : 'badge-warn'),
-    planet.done ? buildBadge('Đã xong', 'badge-done') : buildBadge('Chưa xong'),
+    planet.done ? buildBadge('Done', 'badge-done') : buildBadge('Open'),
   ]));
 
-  const md = renderMarkdown(planet.body || '');
+  const md = renderMarkdown(planet.body || '', true);
   inner.append(el('div', { class: 'panel-section' }, md));
 
   const editBtn = el('button', {
-    type: 'button', class: 'btn btn-small', text: 'Sửa', dataset: { role: 'edit' },
+    type: 'button', class: 'btn btn-small', text: 'Edit', dataset: { role: 'edit' },
     onclick: () => {
       panel.editing = true;
       panel.draft = draftFromNote(planet);
@@ -680,7 +647,7 @@ function buildNotePanel(app, planet) {
     },
   });
   const doneBtn = el('button', {
-    type: 'button', class: 'btn btn-small', text: planet.done ? 'Bỏ đánh dấu xong' : 'Đánh dấu xong',
+    type: 'button', class: 'btn btn-small', text: planet.done ? 'Mark as open' : 'Mark as done',
     disabled: panel.busy,
   });
   doneBtn.addEventListener('click', async () => {
@@ -692,15 +659,16 @@ function buildNotePanel(app, planet) {
     const pending = { done: !planet.done };
     const patch = { ...pending };
     if (planet.rev !== undefined) patch.rev = planet.rev;
-    const res = await app.updateNote(planet.id, patch);
+    const res = await updateOpenNote(app, planet, patch);
+    if (!res) return;
     panel.busy = false;
     if (res && res.ok) {
       panel.conflict = null;
-      app.toast(planet.done ? 'Đã bỏ đánh dấu xong.' : 'Đã đánh dấu xong.', 'good');
+      app.toast(planet.done ? 'Marked as open.' : 'Marked as done.', 'good');
     } else if (res && res.conflict) {
       panel.conflict = { current: res.current, pending };
     } else if (res) {
-      panel.error = res.error || 'Không cập nhật được.';
+      panel.error = res.error || 'Could not update it.';
     }
     rerenderPanel(app);
   });
@@ -709,14 +677,23 @@ function buildNotePanel(app, planet) {
 
   if (panel.conflict && panel.conflict.pending) {
     inner.append(buildConflictBox([
-      { label: 'Tải bản mới', onClick: () => applyFreshConflict(app, planet), disabled: panel.busy },
-      { label: 'Vẫn lưu bản của tôi', primary: true, disabled: panel.busy, onClick: () => retryPanelDone(app, planet) },
+      { label: 'Load the new version', onClick: () => applyFreshConflict(app, planet), disabled: panel.busy },
+      { label: 'Save mine anyway', primary: true, disabled: panel.busy, onClick: () => retryPanelDone(app, planet) },
     ]));
   }
 
   // Destroy controls live below the note actions.
   buildDestroySection(app, inner, planet);
   return inner;
+}
+
+// Save, then say whether the same note is still open; if not, its result must not land on another one.
+async function updateOpenNote(app, planet, patch) {
+  const token = panel.token;
+  const res = await app.updateNote(planet.id, patch);
+  if (token === panel.token) return res;
+  if (res && res.conflict) app.toast('"' + planet.title + '" was changed somewhere else, so your change was not saved.', 'error');
+  return null;
 }
 
 async function retryPanelDone(app, planet) {
@@ -729,15 +706,16 @@ async function retryPanelDone(app, planet) {
   rerenderPanel(app);
   const patch = { ...pending };
   if (rev !== undefined) patch.rev = rev;
-  const res = await app.updateNote(planet.id, patch);
+  const res = await updateOpenNote(app, planet, patch);
+  if (!res) return;
   panel.busy = false;
   if (res && res.ok) {
     panel.conflict = null;
-    app.toast(pending.done ? 'Đã đánh dấu xong.' : 'Đã bỏ đánh dấu xong.', 'good');
+    app.toast(pending.done ? 'Marked as done.' : 'Marked as open.', 'good');
   } else if (res && res.conflict) {
     panel.conflict = { current: res.current, pending };
   } else if (res) {
-    panel.error = res.error || 'Không cập nhật được.';
+    panel.error = res.error || 'Could not update it.';
   }
   rerenderPanel(app);
 }
@@ -763,14 +741,15 @@ async function savePanelNote(app, planet, revOverride) {
   panel.saving = true;
   panel.error = null;
   rerenderPanel(app);
-  const res = await app.updateNote(planet.id, patch);
+  const res = await updateOpenNote(app, planet, patch);
+  if (!res) return;
   panel.saving = false;
   if (res && res.ok) {
     panel.editing = false;
     panel.draft = null;
     panel.error = null;
     panel.conflict = null;
-    app.toast('Đã lưu ghi chú.', 'good');
+    app.toast('Note saved.', 'good');
     rerenderPanel(app);
     focusEditButton(app);
   } else if (res && res.conflict) {
@@ -778,7 +757,7 @@ async function savePanelNote(app, planet, revOverride) {
     panel.error = null;
     rerenderPanel(app);
   } else {
-    panel.error = (res && res.error) || 'Không lưu được ghi chú.';
+    panel.error = (res && res.error) || 'Could not save the note.';
     rerenderPanel(app);
   }
 }
@@ -803,19 +782,24 @@ async function savePanelAsNew(app) {
     panel.editing = false;
     panel.draft = null;
     panel.error = null;
-    app.toast('Đã tạo ghi chú mới.', 'good');
+    app.toast('New note created.', 'good');
     app.selectPlanet(res.note.id, { focus: true });
   } else {
-    panel.error = (res && res.error) || 'Không tạo được ghi chú.';
+    panel.error = (res && res.error) || 'Could not create the note.';
     rerenderPanel(app);
   }
+}
+
+// What is typed after the text has been sent would be lost.
+function lockFields(root) {
+  for (const field of root.querySelectorAll('input, textarea, select')) field.disabled = true;
 }
 
 export function renderSidePanel(app) {
   app.keepFocus(app.els.sidePanel, () => renderSidePanelNow(app));
 }
 
-// After an edit ends, put the keyboard focus on "Sửa" unless the reader has moved elsewhere.
+// After an edit ends, put the keyboard focus on "Edit" unless the reader has moved elsewhere.
 function focusEditButton(app) {
   const host = app.els.sidePanel;
   const active = document.activeElement;
@@ -846,16 +830,30 @@ function renderSidePanelNow(app) {
   if (planet.kind === 'session') body = buildSessionPanel(app, planet);
   else if (planet.kind === 'swarm') body = buildSwarmPanel(app, planet);
   else if (planet.kind === 'note') body = buildNotePanel(app, planet);
-  else body = el('div', { class: 'panel-inner' }, [buildPanelHeader(app, planet), el('p', { text: 'Loại hành tinh không rõ.' })]);
+  else body = el('div', { class: 'panel-inner' }, [buildPanelHeader(app, planet), el('p', { text: 'Unknown kind of planet.' })]);
+  if (panel.saving) lockFields(body);
   host.replaceChildren(body);
   if (prevScroll > 0) host.scrollTop = prevScroll;
 }
 
 // ---------------------------------------------------------------------------
-// Swarm tab
+// Chats tab: swarm boards and the conversations of single sessions
 // ---------------------------------------------------------------------------
+const CHAT_KINDS = [['all', 'All'], ['session', 'Conversations'], ['swarm', 'Swarms']];
+
 export function getOpenBoardId() {
-  return swarmTab.openId;
+  return chatsTab.openId && chatsTab.openId.startsWith('swarm:') ? chatsTab.openId : null;
+}
+
+// From a planet: Esc goes back to it.
+export function openChat(id) {
+  Object.assign(chatsTab, { openId: id, showList: false, fromHome: true, focus: true });
+}
+
+export function leaveChat() {
+  const back = chatsTab.fromHome;
+  chatsTab.fromHome = false;
+  return back;
 }
 
 function boardFromId(app, id) {
@@ -870,193 +868,310 @@ function boardFromId(app, id) {
   };
 }
 
-function renderBoardList(app, inner) {
-  inner.append(el('div', { class: 'page-head' }, [
-    el('div', null, [
-      el('h1', { text: 'Swarm' }),
-      el('p', { class: 'sub', text: 'Các bảng làm việc của đội. Mở một bảng để đọc thành viên và bài đăng.' }),
-    ]),
-  ]));
+// Waiting for an answer: worth looking more often.
+export function isWaiting(app, id) {
+  const { data } = boardFromId(app, id);
+  const live = data && data.live;
+  return !!live && (live.working.length > 0 || (live.seq !== null && live.status !== 'seen'));
+}
 
-  if (app.state.loading.universe && !app.state.loaded.universe) {
-    inner.append(el('div', { class: 'loading', text: 'Đang tải danh sách bảng…' }));
-    return;
-  }
-  if (app.state.errors.universe && !app.state.universe) {
-    inner.append(el('div', { class: 'error-box', role: 'alert' }, [
-      el('div', { text: 'Không tải được danh sách bảng: ' + app.state.errors.universe }),
-      el('button', { type: 'button', class: 'btn btn-small', text: 'Thử lại', onclick: () => app.refresh() }),
-    ]));
-    return;
-  }
-  const boards = ((app.state.universe && app.state.universe.planets) || []).filter((p) => p.kind === 'swarm');
-  if (!boards.length) {
-    inner.append(el('div', { class: 'empty', text: 'Chưa có bảng swarm nào trong khoảng này.' }));
-    return;
-  }
-  const grid = el('div', { class: 'card-grid' });
-  for (const board of boards) {
-    const card = el('button', {
-      type: 'button', class: 'board-card',
+export function isLive(app, id) {
+  const { data } = boardFromId(app, id);
+  if (!data) return false;
+  if (liveNames(data.members || []).length) return true;
+  // A finished team whose boss may still be writing.
+  const last = (data.posts || []).at(-1);
+  return !!last && (last.from === 'user' || Date.now() - new Date(last.at) < 30 * 60 * 1000);
+}
+
+function chatsOf(app) {
+  return ((app.state.universe && app.state.universe.planets) || [])
+    .filter((p) => (chatsTab.kind === 'all' ? p.kind !== 'note' : p.kind === chatsTab.kind))
+    .sort((a, b) => new Date(b.last) - new Date(a.last));
+}
+
+function buildChatList(app, chats) {
+  return el('nav', { class: 'room-list', 'aria-label': 'Chats' }, [
+    el('div', { class: 'range-switch', role: 'group', 'aria-label': 'Kind of chat' }, CHAT_KINDS.map(([kind, label]) => el('button', {
+      type: 'button', class: 'range-btn', text: label, 'aria-pressed': chatsTab.kind === kind ? 'true' : 'false',
+      onclick: () => { chatsTab.kind = kind; renderChatsTab(app); },
+    }))),
+    chats.length ? el('ul', null, chats.map((chat) => el('li', null, el('button', {
+      type: 'button', class: 'room-pick', 'aria-current': chat.id === chatsTab.openId ? 'true' : null,
       onclick: () => {
-        swarmTab.openId = board.id;
-        app.ensureSwarm(board.id);
-        renderSwarmTab(app);
+        Object.assign(chatsTab, { openId: chat.id, showList: false, fromHome: false });
+        renderChatsTab(app);
       },
     }, [
-      el('span', { class: 'card-title', text: board.title || board.id }),
-      el('span', { class: 'card-meta' }, [
-        buildBadge('Cấp: ' + app.swarmLevelLabel(board.level)),
-        el('span', { text: systemName(board.system) }),
-        el('span', { text: (board.posts_count != null ? board.posts_count : 0) + ' bài' }),
-        el('span', { text: 'Dùng gần nhất: ' + app.fmtDateTime(board.last) }),
-      ]),
-      el('span', { class: 'card-desc mono', text: board.board_path || '' }),
-    ]);
-    grid.append(card);
-  }
-  inner.append(grid);
+      el('img', { src: './logos/' + (LOGOS[chat.tool] || 'swarm') + '.svg', alt: chat.kind === 'swarm' ? 'Swarm' : app.toolName(chat.tool), width: '18', height: '18' }),
+      el('span', { class: 'room-pick-title', text: chat.title || chat.id }),
+      liveNames(chat.moons || []).length ? el('span', { class: 'state-dot state-active', role: 'img', 'aria-label': 'working' }) : null,
+      el('span', { class: 'room-pick-meta', text: systemName(chat.system) + ' · ' + app.fmtWhen(chat.last), title: app.fmtDateTime(chat.last) }),
+    ])))) : el('p', { class: 'muted', text: 'No ' + (chatsTab.kind === 'swarm' ? 'swarms' : 'conversations') + ' in this time range.' }),
+  ]);
 }
 
-function renderBoardDetail(app, inner, id) {
-  const planet = app.findPlanet(id);
-  let entry = app.getSwarmEntry(id);
-  if (!entry) {
-    app.ensureSwarm(id);
-    entry = app.getSwarmEntry(id);
-  }
-
-  const back = el('button', {
-    type: 'button', class: 'btn btn-ghost', text: '← Danh sách bảng',
-    onclick: () => { swarmTab.openId = null; renderSwarmTab(app); },
-  });
-  const headBtns = [back];
-  if (planet) {
-    headBtns.push(el('button', {
-      type: 'button', class: 'btn btn-small', text: 'Xem trong vũ trụ',
-      onclick: () => app.selectPlanet(id, { focus: true }),
-    }));
-  }
-  inner.append(el('div', { class: 'page-head' }, [
-    back,
-    el('span', { class: 'spacer' }),
-    ...headBtns.slice(1),
-  ]));
-
-  const data = entry && entry.data;
-  const title = (data && data.title) || (planet && planet.title) || id;
-  const level = (data && data.level) || (planet && planet.level) || '';
-  const started = (data && data.started) || (planet && planet.started) || '';
-  const boardPath = (data && data.board_path) || (planet && planet.board_path) || '';
-  inner.append(el('div', { class: 'page-head' }, [
-    el('div', null, [
-      el('h1', { text: title }),
-      el('p', { class: 'sub', text: 'Cấp: ' + app.swarmLevelLabel(level) + ' · Bắt đầu: ' + app.fmtDateTime(started) + (boardPath ? ' · ' + boardPath : '') }),
+function buildMember(app, m, index) {
+  const state = m.state || 'idle';
+  return el('li', { class: 'chat-member' }, [
+    buildAvatar(app, m.name || '?', index),
+    el('span', { class: 'chat-member-text' }, [
+      el('span', { class: 'member-name', text: m.name || '—' }),
+      el('span', { class: 'member-model', text: [m.role, m.model].filter(Boolean).join(' · ') }),
     ]),
-  ]));
-
-  if (!planet) {
-    inner.append(el('div', { class: 'warn-box', text: 'Bảng này không còn trong vũ trụ hiện tại (có thể đã bị phá hủy hoặc ngoài khoảng đang chọn).' }));
-  }
-
-  const detail = el('div', { class: 'board-detail' });
-  const side = el('div', { class: 'board-side' });
-
-  const memberBox = el('div', { class: 'board-box' }, [el('h2', { text: 'Thành viên' })]);
-  const members = (data && data.members) || (planet && planet.moons) || [];
-  if (!members.length && entry && entry.loading) {
-    memberBox.append(el('p', { class: 'muted', text: 'Đang tải…' }));
-  } else if (!members.length) {
-    memberBox.append(el('p', { class: 'muted', text: 'Chưa có thành viên.' }));
-  } else {
-    const list = el('div', { class: 'member-list' });
-    for (const m of members) {
-      const state = m.state || 'idle';
-      list.append(el('div', { class: 'member' }, [
-        el('span', { class: 'state-dot state-' + state, 'aria-hidden': 'true' }),
-        el('span', { class: 'member-name', text: m.name || '—' }),
-        el('span', { class: 'member-role', text: m.role || '' }),
-        el('span', { class: 'state-label', text: app.swarmStateLabel(state) }),
-        el('span', { class: 'member-model', text: m.model || '' }),
-      ]));
-    }
-    memberBox.append(list);
-  }
-  side.append(memberBox);
-
-  const infoBox = el('div', { class: 'board-box' }, [
-    el('h2', { text: 'Thông tin' }),
-    el('dl', { class: 'kv' }, [
-      el('dt', { text: 'Mã' }), el('dd', { class: 'mono', text: id }),
-      el('dt', { text: 'Đường dẫn' }), el('dd', { class: 'mono', text: boardPath || '—' }),
-      el('dt', { text: 'Bài đăng' }), el('dd', { text: app.fmtNumber(entry && entry.data ? (entry.data.posts || []).length : (planet && planet.posts_count) || 0) }),
+    el('span', { class: 'state-label' }, [
+      el('span', { class: 'state-dot state-' + state, 'aria-hidden': 'true' }),
+      m.stateText || app.swarmStateLabel(state),
     ]),
   ]);
-  side.append(infoBox);
-  detail.append(side);
+}
 
-  const chatWrap = el('div', null);
-  if (!entry || (entry.loading && !data)) {
-    chatWrap.append(el('div', { class: 'loading', text: 'Đang tải bảng swarm…' }));
-  } else if (entry.error && !data) {
-    chatWrap.append(el('div', { class: 'error-box', role: 'alert' }, [
-      el('div', { text: 'Không tải được bảng swarm: ' + entry.error }),
+// Writing box of a board. Drafts outlive leaving the board.
+function buildBoardComposer(app, id, live) {
+  if (!drafts.has(id)) drafts.set(id, { text: '', to: 'boss' });
+  const draft = drafts.get(id);
+  const names = ['boss', ...live];
+  const gone = draft.to !== 'all' && !names.includes(draft.to) ? draft.to : null; // never sent to someone else
+
+  const to = el('select', { 'aria-label': 'Send to' }, [
+    ...names.map((n) => el('option', { value: n, text: 'To ' + n })),
+    live.length || draft.to === 'all' ? el('option', { value: 'all', text: 'To everyone' }) : null,
+    gone ? el('option', { value: gone, text: gone + ' has stopped' }) : null,
+  ]);
+  to.value = draft.to;
+  to.hidden = to.options.length === 1;
+  to.addEventListener('change', () => { draft.to = to.value; });
+
+  const form = buildComposer(app, draft, {
+    placeholder: live.length ? 'Write a message…' : 'Give the team more work…',
+    lead: to,
+    blocked: () => draft.to === gone,
+    send: (text) => sendMessage(app, id, { text, to: draft.to }),
+  });
+  Object.assign(form.dataset, { board: id, live: names.join() });
+  return form;
+}
+
+// Show the message at once, then send one after the other so that they keep their order.
+async function sendMessage(app, id, item) {
+  if (!outbox.has(id)) outbox.set(id, { items: [], running: false });
+  const box = outbox.get(id);
+  const { data } = boardFromId(app, id);
+  Object.assign(item, { at: new Date().toISOString(), error: null, after: Math.max(0, ...((data && data.posts) || []).map((p) => p.seq)) });
+  box.items = [...box.items.filter((i) => i !== item), item];
+  postScroll.tab = null; // show the end of the chat
+  renderChatsTab(app);
+  if (box.running) return;
+  box.running = true;
+  for (let next; (next = box.items.find((i) => !i.error));) {
+    next.error = await app.postToSwarm(id, '@' + next.to + ' ' + next.text);
+    if (!next.error) box.items = box.items.filter((i) => i !== next);
+    if (chatsTab.openId === id) renderChatsTab(app);
+  }
+  box.running = false;
+}
+
+function unsentMessages(app, id, posts) {
+  const box = outbox.get(id);
+  const rest = [];
+  for (const item of box ? box.items : []) {
+    // The board can show it before the server has answered.
+    const shown = posts.find((p) => p.own && p.seq > item.after && p.text === item.text);
+    if (shown && !item.error) { shown.status = 'Sending…'; continue; }
+    rest.push({
+      key: id + '#' + item.at, who: 'user', name: 'You', mine: true, own: true, at: item.at, text: item.text, to: [item.to],
+      status: item.error ? 'Not sent: ' + item.error : 'Sending…', failed: !!item.error,
+      actions: item.error ? [
+        { label: 'Try again', run: () => sendMessage(app, id, item) },
+        { label: 'Remove', run: () => { box.items = box.items.filter((i) => i !== item); renderChatsTab(app); } },
+      ] : [],
+    });
+  }
+  return rest;
+}
+
+function liveNames(members) {
+  return members.filter((m) => m.state === 'active' || m.state === 'starting').map((m) => m.name);
+}
+
+function buildBoardChat(app, id, data, members) {
+  const posts = data.posts || [];
+  const messages = swarmMessages(id, posts, members, data.live);
+  messages.push(...unsentMessages(app, id, messages));
+  if (!messages.length) return el('div', { class: 'empty', text: 'No messages yet.' });
+  const thinking = ((data.live && data.live.working) || []).map((name) => ({ name, color: members.findIndex((m) => m.name === name) }));
+  const chat = buildChat(app, messages, { label: 'Messages on the board', thinking });
+  keepPostScroll('tab', id, chat);
+  return chat;
+}
+
+function buildMemberList(app, members) {
+  return el('ul', null, members.map((m, i) => buildMember(app, m, i)));
+}
+
+// New messages must not take the writing box away while someone is typing in it.
+function updateOpenBoard(app, host, id) {
+  const composer = host.querySelector('.composer');
+  if (!composer || !composer.contains(document.activeElement) || composer.dataset.board !== id) return false;
+  const { planet, data } = boardFromId(app, id);
+  if (!data || !planet) return false;
+  const members = data.members || [];
+  if (composer.dataset.live !== ['boss', ...liveNames(members)].join()) return false;
+  host.querySelector('.room-main > .chat, .room-main > .empty').replaceWith(buildBoardChat(app, id, data, members));
+  host.querySelector('.room-side ul').replaceWith(buildMemberList(app, members));
+  replaceChatList(host, buildChatList(app, chatsOf(app)));
+  return true;
+}
+
+function replaceChatList(host, list) {
+  const old = host.querySelector('.room-list');
+  const top = old.scrollTop;
+  old.replaceWith(list);
+  list.scrollTop = top;
+}
+
+function buildRoomHead(app, { id, title, sub, planet, action }) {
+  return el('div', { class: 'room-head' }, [
+    el('button', {
+      type: 'button', class: 'panel-close room-back', 'aria-label': 'Back to the list', text: '←',
+      onclick: () => { chatsTab.showList = true; renderChatsTab(app); },
+    }),
+    el('div', { class: 'convo-title' }, [el('h2', { id: 'room-title', text: title }), el('p', { text: sub })]),
+    action,
+    planet ? el('button', {
+      type: 'button', class: 'btn btn-small room-home', text: 'Show in Home',
+      onclick: () => app.selectPlanet(id, { focus: true }),
+    }) : null,
+  ]);
+}
+
+const SESSION_STATE = {
+  working: ['active', 'working'], waiting: ['starting', 'waiting for your answer in Orca'], idle: ['idle', 'open'], closed: ['idle', 'closed'],
+};
+
+function buildSessionSide(app, planet) {
+  const [state, stateText] = SESSION_STATE[conversationState()] || ['idle', 'not known'];
+  const facts = [
+    ['Project', systemName(planet.system)],
+    ['Folder', planet.cwd || '—'],
+    ['Started', app.fmtDateTime(planet.started)],
+    ['Last used', app.fmtDateTime(planet.last)],
+    planet.steps == null ? null : ['Steps', app.fmtShort(planet.steps)],
+  ];
+  return el('aside', { class: 'room-side', 'aria-labelledby': 'room-members' }, [
+    el('h2', { id: 'room-members', text: 'Member' }),
+    el('ul', null, buildMember(app, { name: app.toolName(planet.tool), model: planet.model, state, stateText }, TOOL_COLOR[planet.tool])),
+    el('h2', { text: 'About this chat' }),
+    el('dl', { class: 'kv' }, facts.filter(Boolean).flatMap(([name, value]) => [el('dt', { text: name }), el('dd', { text: value })])),
+    planet.tokens ? el('h2', { text: 'Tokens' }) : null,
+    planet.tokens ? el('dl', { class: 'kv' }, app.tokenRows(planet.tokens).flatMap(([name, n]) => [
+      el('dt', { text: name }), el('dd', { text: app.fmtShort(n), title: app.fmtNumber(n) }),
+    ])) : null,
+  ]);
+}
+
+function renderSession(app, host, id) {
+  const open = host.querySelector('.room-main');
+  const known = open && open.dataset.session === id;
+  // Outside the chosen time range now: go on with what was known when it was opened.
+  const planet = app.findPlanet(id) || (known ? chatsTab.planet : null);
+  if (!planet) return false;
+  chatsTab.planet = planet;
+  const tool = app.toolName(planet.tool);
+  const head = buildRoomHead(app, {
+    id, planet: app.findPlanet(id), title: planet.title || id, sub: [tool, planet.model, app.fmtDateTime(planet.last)].filter(Boolean).join(' · '),
+    action: el('button', { type: 'button', class: 'btn btn-primary btn-small', text: 'Continue in Orca', onclick: () => app.openInOrca(planet) }),
+  });
+  if (known) {
+    // The messages and the writing box look after themselves.
+    open.querySelector('.room-head').replaceWith(head);
+    host.querySelector('.room-side').replaceWith(buildSessionSide(app, planet));
+    replaceChatList(host, buildChatList(app, chatsOf(app)));
+  } else {
+    const chat = openConversation(app, planet, () => {
+      const side = host.querySelector('.room-side');
+      if (side && chatsTab.openId === id) side.replaceWith(buildSessionSide(app, chatsTab.planet));
+    });
+    showRoom(app, host, [el('section', { class: 'room-main', 'aria-labelledby': 'room-title', dataset: { session: id } }, [head, ...chat]), buildSessionSide(app, planet)]);
+  }
+  placeConversation();
+  return true;
+}
+
+function showRoom(app, host, room) {
+  const before = host.querySelector('.room-list');
+  const top = before ? before.scrollTop : 0;
+  const list = buildChatList(app, chatsOf(app));
+  host.replaceChildren(list, ...room);
+  list.scrollTop = top;
+}
+
+function buildRoom(app, id) {
+  const { planet, data, title, level } = boardFromId(app, id);
+  if (!app.getSwarmEntry(id)) app.ensureSwarm(id);
+  const entry = app.getSwarmEntry(id);
+  const started = (data && data.started) || (planet && planet.started) || '';
+  const boardPath = (data && data.board_path) || (planet && planet.board_path) || '';
+  const members = (data && data.members) || (planet && planet.moons) || [];
+
+  const main = el('section', { class: 'room-main', 'aria-labelledby': 'room-title' }, buildRoomHead(app, {
+    id, planet, title, sub: 'Level ' + app.swarmLevelLabel(level) + ' · started ' + app.fmtDateTime(started),
+  }));
+  if (!planet) main.append(el('div', { class: 'warn-box', text: 'This board is outside the chosen time range or was destroyed.' }));
+  if (data) {
+    if (entry.error) main.append(el('div', { class: 'error-text', text: 'Could not refresh: ' + entry.error }));
+    main.append(buildBoardChat(app, id, data, members));
+    main.append(buildBoardComposer(app, id, liveNames(members)));
+  } else if (entry && entry.error) {
+    main.append(el('div', { class: 'error-box', role: 'alert' }, [
+      el('div', { text: 'Could not load the board: ' + entry.error }),
       el('button', {
-        type: 'button', class: 'btn btn-small', text: 'Thử lại',
-        onclick: () => { app.ensureSwarm(id, { force: true }); renderSwarmTab(app); },
+        type: 'button', class: 'btn btn-small', text: 'Try again',
+        onclick: () => { app.ensureSwarm(id, { force: true }); renderChatsTab(app); },
       }),
     ]));
-  } else if (data) {
-    if (entry.error) {
-      chatWrap.append(el('div', { class: 'error-text', text: 'Không làm mới được: ' + entry.error }));
-    }
-    const posts = Array.isArray(data.posts) ? data.posts.slice() : [];
-    posts.sort((a, b) => (Number(a.seq) || 0) - (Number(b.seq) || 0));
-    const chat = el('div', { class: 'chat', tabindex: '0', 'aria-label': 'Bài đăng trong bảng' });
-    if (!posts.length) {
-      chat.append(el('p', { class: 'muted', text: 'Chưa có bài đăng.' }));
-    } else {
-      for (const p of posts) {
-        const from = p.from || '—';
-        const initial = String(from).trim().slice(0, 1).toUpperCase() || '?';
-        const cls = 'chat-msg' + (from === 'boss' ? ' from-boss' : '');
-        const meta = el('div', { class: 'msg-meta' }, [
-          el('span', { class: 'msg-from', text: from }),
-          el('span', { text: '#' + (p.seq != null ? p.seq : '?') }),
-          el('span', { text: app.fmtDateTime(p.at) }),
-        ]);
-        if (Array.isArray(p.to) && p.to.length) {
-          meta.append(el('span', { class: 'msg-to', text: '→ @' + p.to.join(', @') }));
-        }
-        chat.append(el('div', { class: cls }, [
-          el('span', { class: 'msg-avatar', 'aria-hidden': 'true', text: initial }),
-          el('div', { class: 'msg-body' }, [
-            meta,
-            el('p', { class: 'msg-text', text: p.text || '' }),
-          ]),
-        ]));
-      }
-    }
-    chatWrap.append(chat);
-    keepPostScroll('tab', id, chat);
-  } else {
-    chatWrap.append(el('div', { class: 'empty', text: 'Không có dữ liệu bảng.' }));
+  } else main.append(el('div', { class: 'loading', text: 'Loading the board…' }));
+
+  const side = el('aside', { class: 'room-side', 'aria-labelledby': 'room-members' }, [
+    el('h2', { id: 'room-members', text: 'Members' }),
+    buildMemberList(app, members),
+    boardPath ? el('p', { class: 'room-path mono', text: boardPath }) : null,
+  ]);
+  return [main, side];
+}
+
+export function renderChatsTab(app) {
+  app.keepFocus(app.els.tabChats, () => renderChatsTabNow(app));
+  const box = chatsTab.focus && app.els.tabChats.querySelector('.composer textarea');
+  if (!box) return;
+  chatsTab.focus = false;
+  // On a touch screen this would open the keyboard over the conversation.
+  if (!window.matchMedia('(pointer: coarse)').matches) box.focus({ preventScroll: true });
+}
+
+function renderChatsTabNow(app) {
+  const host = app.els.tabChats;
+  const chats = chatsOf(app);
+  if (!chatsTab.openId && chats.length) chatsTab.openId = chats[0].id;
+  const id = chatsTab.openId;
+  host.classList.toggle('is-list', chatsTab.showList);
+  if (id && id === getOpenBoardId()) {
+    closeConversation();
+    if (!updateOpenBoard(app, host, id)) showRoom(app, host, buildRoom(app, id));
+    return;
   }
-  detail.append(chatWrap);
-  inner.append(detail);
-}
-
-export function renderSwarmTab(app) {
-  app.keepFocus(app.els.tabSwarm, () => renderSwarmTabNow(app));
-}
-
-function renderSwarmTabNow(app) {
-  const host = app.els.tabSwarm;
-  host.replaceChildren();
-  const inner = el('div', { class: 'page-inner' });
-  if (swarmTab.openId) renderBoardDetail(app, inner, swarmTab.openId);
-  else renderBoardList(app, inner);
-  host.append(inner);
+  if (id && renderSession(app, host, id)) return;
+  chatsTab.openId = null; // nothing to show, so look again next time
+  if (app.state.universe) {
+    showRoom(app, host, [el('section', { class: 'room-main' }, el('div', { class: 'empty', text: 'Choose a chat on the left.' }))]);
+    return;
+  }
+  host.replaceChildren(app.state.errors.universe
+    ? el('div', { class: 'error-box', role: 'alert' }, [
+      el('div', { text: 'Could not load the chats: ' + app.state.errors.universe }),
+      el('button', { type: 'button', class: 'btn btn-small', text: 'Try again', onclick: () => app.refresh() }),
+    ])
+    : el('div', { class: 'loading', text: 'Loading the chats…' }));
 }
 
 // ---------------------------------------------------------------------------
@@ -1070,8 +1185,8 @@ function buildNoteCard(app, note) {
   card.append(el('div', { class: 'card-title', text: note.title || note.id }));
   card.append(el('div', { class: 'card-meta' }, [
     buildBadge(projectName(note), note.system ? '' : 'badge-warn'),
-    note.done ? buildBadge('Đã xong', 'badge-done') : buildBadge('Chưa xong'),
-    el('span', { text: 'Sửa gần nhất: ' + app.fmtDateTime(note.last) }),
+    note.done ? buildBadge('Done', 'badge-done') : buildBadge('Open'),
+    el('span', { text: 'Last edited: ' + app.fmtDateTime(note.last) }),
   ]));
 
   const openItems = (note.moons || []).filter((m) => !m.done);
@@ -1079,20 +1194,20 @@ function buildNoteCard(app, note) {
   if (openItems.length) {
     card.append(buildChecklist(openItems, { onlyOpen: true }));
   } else if (allItems.length) {
-    card.append(el('div', { class: 'card-desc', text: 'Không còn việc mở.' }));
+    card.append(el('div', { class: 'card-desc', text: 'Nothing left to do.' }));
   }
   if (openItems.length) {
-    card.append(el('div', { class: 'card-desc', text: openItems.length + ' việc còn mở' }));
+    card.append(el('div', { class: 'card-desc', text: openItems.length + ' to do' }));
   }
 
   const busy = notesTab.busyId === note.id;
   const editBtn = el('button', {
-    type: 'button', class: 'btn btn-small', text: 'Sửa', dataset: { noteId: String(note.id) },
+    type: 'button', class: 'btn btn-small', text: 'Edit', dataset: { noteId: String(note.id) },
     onclick: () => app.openNoteModal(note.id),
   });
   const doneBtn = el('button', {
     type: 'button', class: 'btn btn-small',
-    text: note.done ? 'Bỏ đánh dấu xong' : 'Đánh dấu xong',
+    text: note.done ? 'Mark as open' : 'Mark as done',
     disabled: busy,
   });
   doneBtn.addEventListener('click', async () => {
@@ -1107,14 +1222,14 @@ function buildNoteCard(app, note) {
     notesTab.busyId = null;
     if (res && res.ok) {
       notesTab.conflict = null;
-      app.toast(note.done ? 'Đã bỏ đánh dấu xong.' : 'Đã đánh dấu xong.', 'good');
+      app.toast(note.done ? 'Marked as open.' : 'Marked as done.', 'good');
     } else if (res && res.conflict) {
       notesTab.conflict = { id: String(note.id), current: res.current, pending };
     }
     renderNotesTab(app);
   });
   const destroyBtn = el('button', {
-    type: 'button', class: 'btn btn-danger btn-small', text: 'Phá hủy', disabled: busy,
+    type: 'button', class: 'btn btn-danger btn-small', text: 'Destroy', disabled: busy,
     onclick: () => { notesTab.confirmId = note.id; renderNotesTab(app); },
   });
   card.append(el('div', { class: 'note-actions' }, [editBtn, doneBtn, destroyBtn]));
@@ -1123,7 +1238,7 @@ function buildNoteCard(app, note) {
     const conflict = notesTab.conflict;
     card.append(buildConflictBox([
       {
-        label: 'Tải bản mới',
+        label: 'Load the new version',
         disabled: busy,
         onClick: () => {
           notesTab.conflict = null;
@@ -1132,7 +1247,7 @@ function buildNoteCard(app, note) {
         },
       },
       {
-        label: 'Vẫn lưu bản của tôi',
+        label: 'Save mine anyway',
         primary: true,
         disabled: busy,
         onClick: async () => {
@@ -1147,7 +1262,7 @@ function buildNoteCard(app, note) {
           notesTab.busyId = null;
           if (res && res.ok) {
             notesTab.conflict = null;
-            app.toast(pending.done ? 'Đã đánh dấu xong.' : 'Đã bỏ đánh dấu xong.', 'good');
+            app.toast(pending.done ? 'Marked as done.' : 'Marked as open.', 'good');
           } else if (res && res.conflict) {
             notesTab.conflict = { id: String(note.id), current: res.current, pending };
           }
@@ -1159,12 +1274,12 @@ function buildNoteCard(app, note) {
 
   if (notesTab.confirmId === note.id) {
     const cancel = el('button', {
-      type: 'button', class: 'btn btn-small', text: 'Hủy', disabled: busy,
+      type: 'button', class: 'btn btn-small', text: 'Cancel', disabled: busy,
       onclick: () => { notesTab.confirmId = null; renderNotesTab(app); },
     });
     const okBtn = el('button', {
       type: 'button', class: 'btn btn-danger-solid btn-small',
-      text: busy ? 'Đang phá hủy…' : 'Phá hủy', disabled: busy,
+      text: busy ? 'Destroying…' : 'Destroy', disabled: busy,
     });
     okBtn.addEventListener('click', async () => {
       if (notesTab.busyId) return;
@@ -1176,7 +1291,7 @@ function buildNoteCard(app, note) {
       renderNotesTab(app);
     });
     card.append(el('div', { class: 'confirm-box' }, [
-      el('p', { text: 'Phá hủy ghi chú này? Log gốc không bị xóa. Bạn có thể khôi phục trong Thùng rác.' }),
+      el('p', { text: destroyQuestion(note) }),
       el('div', { class: 'confirm-actions' }, [cancel, okBtn]),
     ]));
   }
@@ -1193,24 +1308,24 @@ function renderNotesTabNow(app) {
   const inner = el('div', { class: 'page-inner' });
 
   const addBtn = el('button', {
-    type: 'button', class: 'btn btn-primary', text: '+ Ghi chú',
+    type: 'button', class: 'btn btn-primary', text: '+ Note',
     onclick: () => app.openNoteModal(null),
   });
   inner.append(el('div', { class: 'page-head' }, [
     el('div', null, [
-      el('h1', { text: 'Ghi chú' }),
-      el('p', { class: 'sub', text: 'Ý tưởng và việc cần làm. Mở Sửa để đổi nội dung, màu hoặc dự án.' }),
+      el('h1', { text: 'Notes' }),
+      el('p', { class: 'sub', text: 'Ideas and to-dos. Use Edit to change the text, color or project.' }),
     ]),
     el('span', { class: 'spacer' }),
     addBtn,
   ]));
 
   const filters = [
-    ['all', 'Tất cả'],
-    ['open', 'Chưa xong'],
-    ['done', 'Đã xong'],
+    ['all', 'All'],
+    ['open', 'Open'],
+    ['done', 'Done'],
   ];
-  const seg = el('div', { class: 'seg', role: 'group', 'aria-label': 'Lọc ghi chú' });
+  const seg = el('div', { class: 'seg', role: 'group', 'aria-label': 'Filter notes' });
   for (const [value, label] of filters) {
     seg.append(el('button', {
       type: 'button', text: label,
@@ -1221,14 +1336,14 @@ function renderNotesTabNow(app) {
   inner.append(el('div', { class: 'filters' }, [seg]));
 
   if (app.state.loading.universe && !app.state.loaded.universe) {
-    inner.append(el('div', { class: 'loading', text: 'Đang tải ghi chú…' }));
+    inner.append(el('div', { class: 'loading', text: 'Loading notes…' }));
     host.append(inner);
     return;
   }
   if (app.state.errors.universe && !app.state.universe) {
     inner.append(el('div', { class: 'error-box', role: 'alert' }, [
-      el('div', { text: 'Không tải được ghi chú: ' + app.state.errors.universe }),
-      el('button', { type: 'button', class: 'btn btn-small', text: 'Thử lại', onclick: () => app.refresh() }),
+      el('div', { text: 'Could not load the notes: ' + app.state.errors.universe }),
+      el('button', { type: 'button', class: 'btn btn-small', text: 'Try again', onclick: () => app.refresh() }),
     ]));
     host.append(inner);
     return;
@@ -1240,90 +1355,16 @@ function renderNotesTabNow(app) {
 
   if (!notes.length) {
     const msg = notesTab.filter === 'done'
-      ? 'Chưa có ghi chú nào đã xong.'
+      ? 'No finished notes yet.'
       : notesTab.filter === 'open'
-        ? 'Không còn ghi chú nào chưa xong.'
-        : 'Chưa có ghi chú nào. Bấm + Ghi chú để thêm ý tưởng.';
+        ? 'No open notes left.'
+        : 'No notes yet. Press + Note to add an idea.';
     inner.append(el('div', { class: 'empty', text: msg }));
   } else {
     const grid = el('div', { class: 'card-grid' });
     for (const note of notes) grid.append(buildNoteCard(app, note));
     inner.append(grid);
   }
-  host.append(inner);
-}
-
-// ---------------------------------------------------------------------------
-// Trash tab
-// ---------------------------------------------------------------------------
-export function renderTrashTab(app) {
-  app.keepFocus(app.els.tabTrash, () => renderTrashTabNow(app));
-}
-
-function renderTrashTabNow(app) {
-  const host = app.els.tabTrash;
-  host.replaceChildren();
-  const inner = el('div', { class: 'page-inner' });
-  inner.append(el('div', { class: 'page-head' }, [
-    el('div', null, [
-      el('h1', { text: 'Thùng rác' }),
-      el('p', { class: 'sub', text: 'Hành tinh đã phá hủy. Log gốc không bị xóa, có thể khôi phục bất cứ lúc nào.' }),
-    ]),
-  ]));
-
-  if (app.state.loading.trash && !app.state.loaded.trash) {
-    inner.append(el('div', { class: 'loading', text: 'Đang tải thùng rác…' }));
-    host.append(inner);
-    return;
-  }
-  if (app.state.errors.trash && !app.state.trash) {
-    inner.append(el('div', { class: 'error-box', role: 'alert' }, [
-      el('div', { text: 'Không tải được thùng rác: ' + app.state.errors.trash }),
-      el('button', { type: 'button', class: 'btn btn-small', text: 'Thử lại', onclick: () => app.refresh() }),
-    ]));
-    host.append(inner);
-    return;
-  }
-  if (app.state.errors.trash && app.state.trash) {
-    inner.append(el('div', { class: 'error-box', text: 'Không làm mới được: ' + app.state.errors.trash }));
-  }
-  if (trashTab.error) {
-    inner.append(el('div', { class: 'error-box', role: 'alert', text: trashTab.error }));
-  }
-
-  const items = (app.state.trash && app.state.trash.items) || [];
-  if (!items.length) {
-    inner.append(el('div', { class: 'empty', text: 'Thùng rác trống.' }));
-    host.append(inner);
-    return;
-  }
-  const list = el('div', { class: 'card-grid' });
-  for (const item of items) {
-    const busy = trashTab.busyId === item.id;
-    const restoreBtn = el('button', {
-      type: 'button', class: 'btn btn-small', text: busy ? 'Đang khôi phục…' : 'Khôi phục', disabled: busy,
-    });
-    restoreBtn.addEventListener('click', async () => {
-      if (trashTab.busyId) return;
-      trashTab.busyId = item.id;
-      trashTab.error = null;
-      renderTrashTab(app);
-      const res = await app.restorePlanet(item.id);
-      trashTab.busyId = null;
-      if (res && !res.ok) trashTab.error = res.error || 'Không khôi phục được.';
-      renderTrashTab(app);
-    });
-    list.append(el('div', { class: 'trash-item' }, [
-      el('div', { class: 'card-title', text: item.title || item.id }),
-      el('div', { class: 'card-meta' }, [
-        buildBadge(KIND_LABEL[item.kind] || String(item.kind || 'Khác')),
-        el('span', { text: 'Đã phá hủy: ' + app.fmtDateTime(item.destroyed_at) }),
-      ]),
-      el('div', { class: 'card-desc mono', text: item.id }),
-      el('div', { class: 'note-actions' }, [restoreBtn]),
-    ]));
-  }
-  inner.append(list);
   host.append(inner);
 }
 
@@ -1349,16 +1390,12 @@ export function closeModal(app) {
   const root = app.els.modalRoot;
   root.hidden = true;
   root.replaceChildren();
-  setPageInert(false);
+  app.setPageInert(false);
   const opener = modal.opener && modal.opener.isConnected ? modal.opener
     : Array.from(document.querySelectorAll('#view-notes [data-note-id]')).find((b) => b.dataset.noteId === modal.openerNoteId);
   modal.opener = null;
   modal.openerNoteId = null;
   (opener && opener.offsetParent ? opener : app.els.addNoteBtn).focus({ preventScroll: true });
-}
-
-function setPageInert(on) {
-  for (const node of document.querySelectorAll('.topbar, #main, .skip-link')) node.inert = on;
 }
 
 export function openNoteModal(app, noteId) {
@@ -1377,7 +1414,7 @@ export function openNoteModal(app, noteId) {
   }
   const planet = app.findPlanet(noteId);
   if (!planet || planet.kind !== 'note') {
-    app.toast('Không tìm thấy ghi chú này.', 'error');
+    app.toast('Note not found.', 'error');
     return;
   }
   modal.open = true;
@@ -1399,14 +1436,14 @@ function renderModal(app) {
   }
   root.hidden = false;
   root.replaceChildren();
-  setPageInert(true);
+  app.setPageInert(true);
 
   const backdrop = el('div', {
     class: 'modal-backdrop',
     onclick: () => { requestCloseModal(app); },
   });
   const isEdit = modal.noteId != null;
-  const heading = isEdit ? 'Sửa ghi chú' : 'Ghi chú mới';
+  const heading = isEdit ? 'Edit note' : 'New note';
   const formId = 'modal-note-form-' + (modal.token || 0);
 
   const form = buildNoteForm(app, modal.draft);
@@ -1421,7 +1458,7 @@ function renderModal(app) {
   if (modal.conflict) {
     body.append(buildConflictBox([
       {
-        label: 'Tải bản mới',
+        label: 'Load the new version',
         disabled: modal.busy,
         onClick: () => {
           if (!modal.conflict || modal.busy) return;
@@ -1434,7 +1471,7 @@ function renderModal(app) {
         },
       },
       {
-        label: 'Vẫn lưu bản của tôi',
+        label: 'Save mine anyway',
         primary: true,
         disabled: modal.busy,
         onClick: () => { if (modal.conflict) saveModal(app, modal.conflict.current.rev); },
@@ -1443,12 +1480,12 @@ function renderModal(app) {
   }
 
   const cancel = el('button', {
-    type: 'button', class: 'btn', text: 'Hủy', disabled: modal.busy,
+    type: 'button', class: 'btn', text: 'Cancel', disabled: modal.busy,
     onclick: () => requestCloseModal(app),
   });
   const save = el('button', {
     type: 'submit', form: formId, class: 'btn btn-primary',
-    text: modal.busy ? 'Đang lưu…' : (isEdit ? 'Lưu' : 'Tạo ghi chú'),
+    text: modal.busy ? 'Saving…' : (isEdit ? 'Save' : 'Create note'),
     disabled: modal.busy || !!modal.conflict,
   });
 
@@ -1458,7 +1495,7 @@ function renderModal(app) {
     el('div', { class: 'modal-head' }, [
       el('h2', { id: 'modal-title', text: heading }),
       el('button', {
-        type: 'button', class: 'panel-close', 'aria-label': 'Đóng', text: '×',
+        type: 'button', class: 'panel-close', 'aria-label': 'Close', text: '×',
         disabled: modal.busy,
         onclick: () => requestCloseModal(app),
       }),
@@ -1467,6 +1504,7 @@ function renderModal(app) {
     el('div', { class: 'modal-actions' }, [cancel, save]),
   ]);
 
+  if (modal.busy) lockFields(dialog);
   root.append(backdrop, dialog);
   const titleInput = dialog.querySelector('input[type="text"]');
   if (titleInput) titleInput.focus();
@@ -1499,8 +1537,8 @@ async function saveModal(app, revOverride) {
       const created = res.note;
       modal.busy = false;
       closeModal(app);
-      app.toast('Đã tạo ghi chú.', 'good');
-      if (created && app.state.tab === 'universe' && app.findPlanet(created.id)) {
+      app.toast('Note created.', 'good');
+      if (created && app.state.tab === 'home' && app.findPlanet(created.id)) {
         app.selectPlanet(created.id, { focus: true });
       }
       return;
@@ -1512,7 +1550,7 @@ async function saveModal(app, revOverride) {
     if (res && res.ok) {
       modal.busy = false;
       closeModal(app);
-      app.toast('Đã lưu ghi chú.', 'good');
+      app.toast('Note saved.', 'good');
       return;
     }
     if (res && res.conflict) {
@@ -1524,6 +1562,6 @@ async function saveModal(app, revOverride) {
     }
   }
   modal.busy = false;
-  modal.error = (res && res.error) || 'Không lưu được ghi chú.';
+  modal.error = (res && res.error) || 'Could not save the note.';
   renderModal(app);
 }

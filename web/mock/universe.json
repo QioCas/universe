@@ -3,10 +3,6 @@
  "range": "7d",
  "systems": [
   {
-   "id": "Khác",
-   "name": "Khác"
-  },
-  {
    "id": "Lab",
    "name": "Lab"
   },
@@ -31,6 +27,10 @@
    "name": "MON-Z"
   },
   {
+   "id": "Other",
+   "name": "Other"
+  },
+  {
    "id": "repos",
    "name": "repos"
   }
@@ -39,7 +39,7 @@
   {
    "id": "claude:fake-000",
    "kind": "session",
-   "title": "Phiên có tên rất dài để thử xem khung thông tin có bị tràn chữ hay không nhé",
+   "title": "A session with a very long name to check that the details panel does not overflow",
    "system": "MON-A",
    "started": "2026-12-19T19:51:00+07:00",
    "last": "2026-12-20T00:30:00+07:00",
@@ -57,13 +57,12 @@
    },
    "steps": null,
    "weight": 11.975868,
-   "share": 0.03328140280475811,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-000"
+   "share": 0.03328140280475811
   },
   {
    "id": "claude:fake-001",
    "kind": "session",
-   "title": "Phiên thử claude số 2",
+   "title": "Demo claude session 2",
    "system": "MON-A",
    "started": "2026-12-19T12:15:00+07:00",
    "last": "2026-12-19T13:04:00+07:00",
@@ -81,13 +80,12 @@
    },
    "steps": null,
    "weight": 8.566269199999999,
-   "share": 0.023805995171222075,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-001"
+   "share": 0.023805995171222075
   },
   {
    "id": "claude:fake-002",
    "kind": "session",
-   "title": "Phiên thử claude số 3",
+   "title": "Demo claude session 3",
    "system": "MON-D",
    "started": "2026-12-18T22:09:00+07:00",
    "last": "2026-12-18T22:44:00+07:00",
@@ -105,13 +103,12 @@
    },
    "steps": null,
    "weight": 1.1704463999999999,
-   "share": 0.0032527160536321062,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-002"
+   "share": 0.0032527160536321062
   },
   {
    "id": "claude:fake-003",
    "kind": "session",
-   "title": "Phiên thử claude số 4",
+   "title": "Demo claude session 4",
    "system": "MON-A",
    "started": "2026-12-22T02:07:00+07:00",
    "last": "2026-12-22T07:07:00+07:00",
@@ -129,14 +126,13 @@
    },
    "steps": null,
    "weight": 18.453292,
-   "share": 0.05128241594895839,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-003"
+   "share": 0.05128241594895839
   },
   {
    "id": "claude:fake-004",
    "kind": "session",
-   "title": "Phiên thử claude số 5",
-   "system": "Khác",
+   "title": "Demo claude session 5",
+   "system": "Other",
    "started": "2026-12-19T03:23:00+07:00",
    "last": "2026-12-19T04:36:00+07:00",
    "moons": [],
@@ -153,13 +149,12 @@
    },
    "steps": null,
    "weight": 0.831717,
-   "share": 0.0023113738809216167,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-004"
+   "share": 0.0023113738809216167
   },
   {
    "id": "claude:fake-005",
    "kind": "session",
-   "title": "Phiên thử claude số 6",
+   "title": "Demo claude session 6",
    "system": "MON-C",
    "started": "2026-12-18T17:37:00+07:00",
    "last": "2026-12-18T22:28:00+07:00",
@@ -177,13 +172,12 @@
    },
    "steps": null,
    "weight": 2.414583,
-   "share": 0.006710220038206938,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-005"
+   "share": 0.006710220038206938
   },
   {
    "id": "claude:fake-006",
    "kind": "session",
-   "title": "Phiên thử claude số 7",
+   "title": "Demo claude session 7",
    "system": "MON-C",
    "started": "2026-12-21T14:40:00+07:00",
    "last": "2026-12-21T15:34:00+07:00",
@@ -201,13 +195,12 @@
    },
    "steps": null,
    "weight": 1.667252,
-   "share": 0.004633358132290584,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-006"
+   "share": 0.004633358132290584
   },
   {
    "id": "claude:fake-007",
    "kind": "session",
-   "title": "Phiên thử claude số 8",
+   "title": "Demo claude session 8",
    "system": "MON-D",
    "started": "2026-12-22T17:54:00+07:00",
    "last": "2026-12-22T23:47:00+07:00",
@@ -225,13 +218,12 @@
    },
    "steps": null,
    "weight": 8.742658,
-   "share": 0.02429618650458079,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-007"
+   "share": 0.02429618650458079
   },
   {
    "id": "claude:fake-008",
    "kind": "session",
-   "title": "Phiên thử claude số 9",
+   "title": "Demo claude session 9",
    "system": "MON-D",
    "started": "2026-12-18T17:00:00+07:00",
    "last": "2026-12-18T20:10:00+07:00",
@@ -249,13 +241,12 @@
    },
    "steps": null,
    "weight": 14.304853,
-   "share": 0.03975374267283611,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-008"
+   "share": 0.03975374267283611
   },
   {
    "id": "claude:fake-009",
    "kind": "session",
-   "title": "Phiên thử claude số 10",
+   "title": "Demo claude session 10",
    "system": "MON-A",
    "started": "2026-12-20T16:06:00+07:00",
    "last": "2026-12-20T21:05:00+07:00",
@@ -273,13 +264,12 @@
    },
    "steps": null,
    "weight": 12.7214928,
-   "share": 0.03535352311453584,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-009"
+   "share": 0.03535352311453584
   },
   {
    "id": "claude:fake-010",
    "kind": "session",
-   "title": "Phiên thử claude số 11",
+   "title": "Demo claude session 11",
    "system": "MON-C",
    "started": "2026-12-17T12:15:00+07:00",
    "last": "2026-12-17T17:31:00+07:00",
@@ -297,13 +287,12 @@
    },
    "steps": null,
    "weight": 9.3814156,
-   "share": 0.02607131871046353,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-010"
+   "share": 0.02607131871046353
   },
   {
    "id": "claude:fake-011",
    "kind": "session",
-   "title": "Phiên thử claude số 12",
+   "title": "Demo claude session 12",
    "system": "MON-B",
    "started": "2026-12-22T04:26:00+07:00",
    "last": "2026-12-22T08:41:00+07:00",
@@ -321,13 +310,12 @@
    },
    "steps": null,
    "weight": 7.091764,
-   "share": 0.019708287890304287,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-011"
+   "share": 0.019708287890304287
   },
   {
    "id": "claude:fake-012",
    "kind": "session",
-   "title": "Phiên thử claude số 13",
+   "title": "Demo claude session 13",
    "system": "Lab",
    "started": "2026-12-23T03:28:00+07:00",
    "last": "2026-12-23T06:13:00+07:00",
@@ -345,13 +333,12 @@
    },
    "steps": null,
    "weight": 13.615015199999998,
-   "share": 0.037836656605108224,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-012"
+   "share": 0.037836656605108224
   },
   {
    "id": "claude:fake-013",
    "kind": "session",
-   "title": "Phiên thử claude số 14",
+   "title": "Demo claude session 14",
    "system": "MON-A",
    "started": "2026-12-19T16:26:00+07:00",
    "last": "2026-12-19T17:18:00+07:00",
@@ -369,13 +356,12 @@
    },
    "steps": null,
    "weight": 10.670098,
-   "share": 0.02965261720522002,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-013"
+   "share": 0.02965261720522002
   },
   {
    "id": "claude:fake-014",
    "kind": "session",
-   "title": "Phiên thử claude số 15",
+   "title": "Demo claude session 15",
    "system": "repos",
    "started": "2026-12-18T02:28:00+07:00",
    "last": "2026-12-18T07:28:00+07:00",
@@ -393,13 +379,12 @@
    },
    "steps": null,
    "weight": 9.065171,
-   "share": 0.025192462671182737,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-014"
+   "share": 0.025192462671182737
   },
   {
    "id": "claude:fake-015",
    "kind": "session",
-   "title": "Phiên thử claude số 16",
+   "title": "Demo claude session 16",
    "system": "MON-A",
    "started": "2026-12-18T11:13:00+07:00",
    "last": "2026-12-18T15:14:00+07:00",
@@ -417,13 +402,12 @@
    },
    "steps": null,
    "weight": 4.939289,
-   "share": 0.01372647617509736,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-015"
+   "share": 0.01372647617509736
   },
   {
    "id": "claude:fake-016",
    "kind": "session",
-   "title": "Phiên thử claude số 17",
+   "title": "Demo claude session 17",
    "system": "MON-B",
    "started": "2026-12-21T12:24:00+07:00",
    "last": "2026-12-21T19:02:00+07:00",
@@ -441,14 +425,13 @@
    },
    "steps": null,
    "weight": 8.1495928,
-   "share": 0.022648035254860567,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-016"
+   "share": 0.022648035254860567
   },
   {
    "id": "claude:fake-017",
    "kind": "session",
-   "title": "Phiên thử claude số 18",
-   "system": "Khác",
+   "title": "Demo claude session 18",
+   "system": "Other",
    "started": "2026-12-22T01:17:00+07:00",
    "last": "2026-12-22T05:36:00+07:00",
    "moons": [],
@@ -465,13 +448,12 @@
    },
    "steps": null,
    "weight": 12.264743,
-   "share": 0.03408419766148369,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-017"
+   "share": 0.03408419766148369
   },
   {
    "id": "claude:fake-018",
    "kind": "session",
-   "title": "Phiên thử claude số 19",
+   "title": "Demo claude session 19",
    "system": "MON-B",
    "started": "2026-12-21T15:45:00+07:00",
    "last": "2026-12-21T19:30:00+07:00",
@@ -489,13 +471,12 @@
    },
    "steps": null,
    "weight": 7.390806,
-   "share": 0.020539337235332175,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-018"
+   "share": 0.020539337235332175
   },
   {
    "id": "claude:fake-019",
    "kind": "session",
-   "title": "Phiên thử claude số 20",
+   "title": "Demo claude session 20",
    "system": "MON-B",
    "started": "2026-12-20T11:32:00+07:00",
    "last": "2026-12-20T12:54:00+07:00",
@@ -513,13 +494,12 @@
    },
    "steps": null,
    "weight": 11.573006,
-   "share": 0.03216183364311317,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-019"
+   "share": 0.03216183364311317
   },
   {
    "id": "claude:fake-020",
    "kind": "session",
-   "title": "Phiên thử claude số 21",
+   "title": "Demo claude session 21",
    "system": "MON-A",
    "started": "2026-12-21T12:35:00+07:00",
    "last": "2026-12-21T16:48:00+07:00",
@@ -537,13 +517,12 @@
    },
    "steps": null,
    "weight": 2.4384078,
-   "share": 0.006776430083737066,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-020"
+   "share": 0.006776430083737066
   },
   {
    "id": "claude:fake-021",
    "kind": "session",
-   "title": "Phiên thử claude số 22",
+   "title": "Demo claude session 22",
    "system": "MON-D",
    "started": "2026-12-21T10:30:00+07:00",
    "last": "2026-12-21T15:08:00+07:00",
@@ -561,13 +540,12 @@
    },
    "steps": null,
    "weight": 3.024863,
-   "share": 0.008406211886454412,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-021"
+   "share": 0.008406211886454412
   },
   {
    "id": "claude:fake-022",
    "kind": "session",
-   "title": "Phiên thử claude số 23",
+   "title": "Demo claude session 23",
    "system": "Lab",
    "started": "2026-12-16T12:44:00+07:00",
    "last": "2026-12-16T18:24:00+07:00",
@@ -585,13 +563,12 @@
    },
    "steps": null,
    "weight": 9.1647544,
-   "share": 0.025469208811676882,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-022"
+   "share": 0.025469208811676882
   },
   {
    "id": "claude:fake-023",
    "kind": "session",
-   "title": "Phiên thử claude số 24",
+   "title": "Demo claude session 24",
    "system": "MON-D",
    "started": "2026-12-22T22:45:00+07:00",
    "last": "2026-12-23T02:11:00+07:00",
@@ -609,13 +586,12 @@
    },
    "steps": null,
    "weight": 7.652982,
-   "share": 0.02126793453297609,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-023"
+   "share": 0.02126793453297609
   },
   {
    "id": "claude:fake-024",
    "kind": "session",
-   "title": "Phiên thử claude số 25",
+   "title": "Demo claude session 25",
    "system": "MON-A",
    "started": "2026-12-18T03:35:00+07:00",
    "last": "2026-12-18T05:26:00+07:00",
@@ -633,13 +609,12 @@
    },
    "steps": null,
    "weight": 7.462134,
-   "share": 0.02073756052063039,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-024"
+   "share": 0.02073756052063039
   },
   {
    "id": "claude:fake-025",
    "kind": "session",
-   "title": "Phiên thử claude số 26",
+   "title": "Demo claude session 26",
    "system": "MON-A",
    "started": "2026-12-21T20:31:00+07:00",
    "last": "2026-12-21T20:36:00+07:00",
@@ -657,13 +632,12 @@
    },
    "steps": null,
    "weight": 1.6099523999999998,
-   "share": 0.004474120316029456,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-025"
+   "share": 0.004474120316029456
   },
   {
    "id": "claude:fake-026",
    "kind": "session",
-   "title": "Phiên thử claude số 27",
+   "title": "Demo claude session 27",
    "system": "MON-A",
    "started": "2026-12-21T22:56:00+07:00",
    "last": "2026-12-21T23:37:00+07:00",
@@ -681,13 +655,12 @@
    },
    "steps": null,
    "weight": 9.5071072,
-   "share": 0.0264206205538685,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-026"
+   "share": 0.0264206205538685
   },
   {
    "id": "claude:fake-027",
    "kind": "session",
-   "title": "Phiên thử claude số 28",
+   "title": "Demo claude session 28",
    "system": "MON-C",
    "started": "2026-12-16T12:02:00+07:00",
    "last": "2026-12-16T17:15:00+07:00",
@@ -705,13 +678,12 @@
    },
    "steps": null,
    "weight": 6.3901772,
-   "share": 0.017758550894764483,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-027"
+   "share": 0.017758550894764483
   },
   {
    "id": "claude:fake-028",
    "kind": "session",
-   "title": "Phiên thử claude số 29",
+   "title": "Demo claude session 29",
    "system": "MON-D",
    "started": "2026-12-18T03:17:00+07:00",
    "last": "2026-12-18T07:27:00+07:00",
@@ -729,13 +701,12 @@
    },
    "steps": null,
    "weight": 2.4625452,
-   "share": 0.00684350885682137,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-028"
+   "share": 0.00684350885682137
   },
   {
    "id": "claude:fake-029",
    "kind": "session",
-   "title": "Phiên thử claude số 30",
+   "title": "Demo claude session 30",
    "system": "repos",
    "started": "2026-12-20T01:26:00+07:00",
    "last": "2026-12-20T03:46:00+07:00",
@@ -753,13 +724,12 @@
    },
    "steps": null,
    "weight": 1.1888564,
-   "share": 0.0033038781594298323,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-029"
+   "share": 0.0033038781594298323
   },
   {
    "id": "claude:fake-030",
    "kind": "session",
-   "title": "Phiên thử claude số 31",
+   "title": "Demo claude session 31",
    "system": "MON-C",
    "started": "2026-12-21T19:30:00+07:00",
    "last": "2026-12-21T20:50:00+07:00",
@@ -777,13 +747,12 @@
    },
    "steps": null,
    "weight": 8.5956536,
-   "share": 0.023887655561314565,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-030"
+   "share": 0.023887655561314565
   },
   {
    "id": "claude:fake-031",
    "kind": "session",
-   "title": "Phiên thử claude số 32",
+   "title": "Demo claude session 32",
    "system": "MON-C",
    "started": "2026-12-17T07:02:00+07:00",
    "last": "2026-12-17T12:36:00+07:00",
@@ -801,14 +770,13 @@
    },
    "steps": null,
    "weight": 18.5982878,
-   "share": 0.0516853649147284,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-031"
+   "share": 0.0516853649147284
   },
   {
    "id": "claude:fake-032",
    "kind": "session",
-   "title": "Phiên thử claude số 33",
-   "system": "Khác",
+   "title": "Demo claude session 33",
+   "system": "Other",
    "started": "2026-12-20T15:38:00+07:00",
    "last": "2026-12-20T17:37:00+07:00",
    "moons": [],
@@ -825,13 +793,12 @@
    },
    "steps": null,
    "weight": 7.1734507999999995,
-   "share": 0.019935298683562166,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-032"
+   "share": 0.019935298683562166
   },
   {
    "id": "claude:fake-033",
    "kind": "session",
-   "title": "Phiên thử claude số 34",
+   "title": "Demo claude session 34",
    "system": "Lab",
    "started": "2026-12-17T06:29:00+07:00",
    "last": "2026-12-17T13:02:00+07:00",
@@ -849,13 +816,12 @@
    },
    "steps": null,
    "weight": 10.5942416,
-   "share": 0.029441809320253448,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-033"
+   "share": 0.029441809320253448
   },
   {
    "id": "claude:fake-034",
    "kind": "session",
-   "title": "Phiên thử claude số 35",
+   "title": "Demo claude session 35",
    "system": "MON-B",
    "started": "2026-12-20T19:03:00+07:00",
    "last": "2026-12-20T23:33:00+07:00",
@@ -873,13 +839,12 @@
    },
    "steps": null,
    "weight": 13.3473938,
-   "share": 0.037092926329142156,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-034"
+   "share": 0.037092926329142156
   },
   {
    "id": "claude:fake-035",
    "kind": "session",
-   "title": "Phiên thử claude số 36",
+   "title": "Demo claude session 36",
    "system": "MON-D",
    "started": "2026-12-19T13:33:00+07:00",
    "last": "2026-12-19T15:50:00+07:00",
@@ -897,13 +862,12 @@
    },
    "steps": null,
    "weight": 9.346476800000001,
-   "share": 0.02597422242681087,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-035"
+   "share": 0.02597422242681087
   },
   {
    "id": "claude:fake-036",
    "kind": "session",
-   "title": "Phiên thử claude số 37",
+   "title": "Demo claude session 37",
    "system": "MON-C",
    "started": "2026-12-16T18:55:00+07:00",
    "last": "2026-12-16T19:41:00+07:00",
@@ -921,13 +885,12 @@
    },
    "steps": null,
    "weight": 6.291394599999999,
-   "share": 0.017484030208606175,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-036"
+   "share": 0.017484030208606175
   },
   {
    "id": "claude:fake-037",
    "kind": "session",
-   "title": "Phiên thử claude số 38",
+   "title": "Demo claude session 38",
    "system": "MON-B",
    "started": "2026-12-22T08:50:00+07:00",
    "last": "2026-12-22T13:02:00+07:00",
@@ -945,14 +908,13 @@
    },
    "steps": null,
    "weight": 3.24551,
-   "share": 0.009019398478412629,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-037"
+   "share": 0.009019398478412629
   },
   {
    "id": "claude:fake-038",
    "kind": "session",
-   "title": "Phiên thử claude số 39",
-   "system": "Khác",
+   "title": "Demo claude session 39",
+   "system": "Other",
    "started": "2026-12-16T12:43:00+07:00",
    "last": "2026-12-16T18:17:00+07:00",
    "moons": [],
@@ -969,13 +931,12 @@
    },
    "steps": null,
    "weight": 13.299731,
-   "share": 0.03696046955476867,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-038"
+   "share": 0.03696046955476867
   },
   {
    "id": "claude:fake-039",
    "kind": "session",
-   "title": "Phiên thử claude số 40",
+   "title": "Demo claude session 40",
    "system": "MON-D",
    "started": "2026-12-22T06:35:00+07:00",
    "last": "2026-12-22T08:11:00+07:00",
@@ -993,13 +954,12 @@
    },
    "steps": null,
    "weight": 15.11412,
-   "share": 0.04200272713088109,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-039"
+   "share": 0.04200272713088109
   },
   {
    "id": "claude:fake-040",
    "kind": "session",
-   "title": "Phiên thử claude số 41",
+   "title": "Demo claude session 41",
    "system": "repos",
    "started": "2026-12-19T21:20:00+07:00",
    "last": "2026-12-19T22:08:00+07:00",
@@ -1017,13 +977,12 @@
    },
    "steps": null,
    "weight": 1.564712,
-   "share": 0.0043483954854411115,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-040"
+   "share": 0.0043483954854411115
   },
   {
    "id": "claude:fake-041",
    "kind": "session",
-   "title": "Phiên thử claude số 42",
+   "title": "Demo claude session 42",
    "system": "Lab",
    "started": "2026-12-21T17:30:00+07:00",
    "last": "2026-12-21T21:33:00+07:00",
@@ -1041,13 +1000,12 @@
    },
    "steps": null,
    "weight": 1.986242,
-   "share": 0.005519843744915054,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-041"
+   "share": 0.005519843744915054
   },
   {
    "id": "claude:fake-042",
    "kind": "session",
-   "title": "Phiên thử claude số 43",
+   "title": "Demo claude session 43",
    "system": "MON-B",
    "started": "2026-12-21T20:16:00+07:00",
    "last": "2026-12-22T01:01:00+07:00",
@@ -1065,13 +1023,12 @@
    },
    "steps": null,
    "weight": 9.7337,
-   "share": 0.027050330755204886,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-042"
+   "share": 0.027050330755204886
   },
   {
    "id": "claude:fake-043",
    "kind": "session",
-   "title": "Phiên thử claude số 44",
+   "title": "Demo claude session 44",
    "system": "Lab",
    "started": "2026-12-21T22:41:00+07:00",
    "last": "2026-12-22T05:09:00+07:00",
@@ -1089,13 +1046,12 @@
    },
    "steps": null,
    "weight": 0.36486959999999996,
-   "share": 0.0010139868048654986,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-043"
+   "share": 0.0010139868048654986
   },
   {
    "id": "claude:fake-044",
    "kind": "session",
-   "title": "Phiên thử claude số 45",
+   "title": "Demo claude session 45",
    "system": "MON-A",
    "started": "2026-12-18T16:15:00+07:00",
    "last": "2026-12-18T18:28:00+07:00",
@@ -1113,13 +1069,12 @@
    },
    "steps": null,
    "weight": 14.68974,
-   "share": 0.04082335861059653,
-   "resume": "cd ~/repos/school/MON-A && claude --resume fake-044"
+   "share": 0.04082335861059653
   },
   {
    "id": "opencode:fake-000",
    "kind": "session",
-   "title": "Phiên có tên rất dài để thử xem khung thông tin có bị tràn chữ hay không nhé",
+   "title": "A session with a very long name to check that the details panel does not overflow",
    "system": "MON-C",
    "started": "2026-12-20T06:39:00+07:00",
    "last": "2026-12-20T08:56:00+07:00",
@@ -1137,13 +1092,12 @@
    },
    "steps": null,
    "weight": 3.4657522000000003,
-   "share": 0.041067037811891034,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-000"
+   "share": 0.041067037811891034
   },
   {
    "id": "opencode:fake-001",
    "kind": "session",
-   "title": "Phiên thử opencode số 2",
+   "title": "Demo opencode session 2",
    "system": "MON-D",
    "started": "2026-12-18T16:46:00+07:00",
    "last": "2026-12-18T22:30:00+07:00",
@@ -1161,13 +1115,12 @@
    },
    "steps": null,
    "weight": 3.2277962999999996,
-   "share": 0.0382474063498198,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-001"
+   "share": 0.0382474063498198
   },
   {
    "id": "opencode:fake-002",
    "kind": "session",
-   "title": "Phiên thử opencode số 3",
+   "title": "Demo opencode session 3",
    "system": "MON-B",
    "started": "2026-12-17T15:16:00+07:00",
    "last": "2026-12-17T19:49:00+07:00",
@@ -1185,13 +1138,12 @@
    },
    "steps": null,
    "weight": 2.0231945,
-   "share": 0.023973613875888172,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-002"
+   "share": 0.023973613875888172
   },
   {
    "id": "opencode:fake-003",
    "kind": "session",
-   "title": "Phiên thử opencode số 4",
+   "title": "Demo opencode session 4",
    "system": "Lab",
    "started": "2026-12-23T11:42:00+07:00",
    "last": "2026-12-23T11:49:00+07:00",
@@ -1209,13 +1161,12 @@
    },
    "steps": null,
    "weight": 5.210432,
-   "share": 0.06174042332290434,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-003"
+   "share": 0.06174042332290434
   },
   {
    "id": "opencode:fake-004",
    "kind": "session",
-   "title": "Phiên thử opencode số 5",
+   "title": "Demo opencode session 5",
    "system": "repos",
    "started": "2026-12-21T22:55:00+07:00",
    "last": "2026-12-22T00:01:00+07:00",
@@ -1233,13 +1184,12 @@
    },
    "steps": null,
    "weight": 1.0347655,
-   "share": 0.012261336489937259,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-004"
+   "share": 0.012261336489937259
   },
   {
    "id": "opencode:fake-005",
    "kind": "session",
-   "title": "Phiên thử opencode số 6",
+   "title": "Demo opencode session 6",
    "system": "MON-D",
    "started": "2026-12-22T23:05:00+07:00",
    "last": "2026-12-23T00:04:00+07:00",
@@ -1257,14 +1207,13 @@
    },
    "steps": null,
    "weight": 2.0135378,
-   "share": 0.02385918790393378,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-005"
+   "share": 0.02385918790393378
   },
   {
    "id": "opencode:fake-006",
    "kind": "session",
-   "title": "Phiên thử opencode số 7",
-   "system": "Khác",
+   "title": "Demo opencode session 7",
+   "system": "Other",
    "started": "2026-12-23T00:30:00+07:00",
    "last": "2026-12-23T01:25:00+07:00",
    "moons": [],
@@ -1281,13 +1230,12 @@
    },
    "steps": null,
    "weight": 0.992483,
-   "share": 0.011760314799384402,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-006"
+   "share": 0.011760314799384402
   },
   {
    "id": "opencode:fake-007",
    "kind": "session",
-   "title": "Phiên thử opencode số 8",
+   "title": "Demo opencode session 8",
    "system": "MON-D",
    "started": "2026-12-18T10:36:00+07:00",
    "last": "2026-12-18T13:27:00+07:00",
@@ -1305,13 +1253,12 @@
    },
    "steps": null,
    "weight": 3.1354966,
-   "share": 0.03715371151787937,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-007"
+   "share": 0.03715371151787937
   },
   {
    "id": "opencode:fake-008",
    "kind": "session",
-   "title": "Phiên thử opencode số 9",
+   "title": "Demo opencode session 9",
    "system": "MON-D",
    "started": "2026-12-17T18:28:00+07:00",
    "last": "2026-12-17T22:53:00+07:00",
@@ -1329,13 +1276,12 @@
    },
    "steps": null,
    "weight": 2.6485495,
-   "share": 0.03138368705736235,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-008"
+   "share": 0.03138368705736235
   },
   {
    "id": "opencode:fake-009",
    "kind": "session",
-   "title": "Phiên thử opencode số 10",
+   "title": "Demo opencode session 10",
    "system": "MON-C",
    "started": "2026-12-18T01:32:00+07:00",
    "last": "2026-12-18T06:23:00+07:00",
@@ -1353,13 +1299,12 @@
    },
    "steps": null,
    "weight": 3.4042966,
-   "share": 0.040338826646374795,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-009"
+   "share": 0.040338826646374795
   },
   {
    "id": "opencode:fake-010",
    "kind": "session",
-   "title": "Phiên thử opencode số 11",
+   "title": "Demo opencode session 11",
    "system": "MON-D",
    "started": "2026-12-18T11:57:00+07:00",
    "last": "2026-12-18T14:43:00+07:00",
@@ -1377,14 +1322,13 @@
    },
    "steps": null,
    "weight": 0.625931,
-   "share": 0.007416898428178093,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-010"
+   "share": 0.007416898428178093
   },
   {
    "id": "opencode:fake-011",
    "kind": "session",
-   "title": "Phiên thử opencode số 12",
-   "system": "Khác",
+   "title": "Demo opencode session 12",
+   "system": "Other",
    "started": "2026-12-20T22:06:00+07:00",
    "last": "2026-12-20T23:13:00+07:00",
    "moons": [],
@@ -1401,13 +1345,12 @@
    },
    "steps": null,
    "weight": 1.8876922000000003,
-   "share": 0.022367994732748572,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-011"
+   "share": 0.022367994732748572
   },
   {
    "id": "opencode:fake-012",
    "kind": "session",
-   "title": "Phiên thử opencode số 13",
+   "title": "Demo opencode session 13",
    "system": "MON-B",
    "started": "2026-12-21T18:41:00+07:00",
    "last": "2026-12-21T22:45:00+07:00",
@@ -1425,13 +1368,12 @@
    },
    "steps": null,
    "weight": 3.912882,
-   "share": 0.04636525168979704,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-012"
+   "share": 0.04636525168979704
   },
   {
    "id": "opencode:fake-013",
    "kind": "session",
-   "title": "Phiên thử opencode số 14",
+   "title": "Demo opencode session 14",
    "system": "MON-B",
    "started": "2026-12-22T09:07:00+07:00",
    "last": "2026-12-22T15:13:00+07:00",
@@ -1449,13 +1391,12 @@
    },
    "steps": null,
    "weight": 1.564816,
-   "share": 0.018542109802498884,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-013"
+   "share": 0.018542109802498884
   },
   {
    "id": "opencode:fake-014",
    "kind": "session",
-   "title": "Phiên thử opencode số 15",
+   "title": "Demo opencode session 15",
    "system": "MON-C",
    "started": "2026-12-17T17:20:00+07:00",
    "last": "2026-12-17T20:08:00+07:00",
@@ -1473,13 +1414,12 @@
    },
    "steps": null,
    "weight": 1.9327428,
-   "share": 0.022901816710456144,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-014"
+   "share": 0.022901816710456144
   },
   {
    "id": "opencode:fake-015",
    "kind": "session",
-   "title": "Phiên thử opencode số 16",
+   "title": "Demo opencode session 16",
    "system": "MON-D",
    "started": "2026-12-19T06:55:00+07:00",
    "last": "2026-12-19T13:00:00+07:00",
@@ -1497,13 +1437,12 @@
    },
    "steps": null,
    "weight": 0.13815475,
-   "share": 0.001637049048729552,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-015"
+   "share": 0.001637049048729552
   },
   {
    "id": "opencode:fake-016",
    "kind": "session",
-   "title": "Phiên thử opencode số 17",
+   "title": "Demo opencode session 17",
    "system": "Lab",
    "started": "2026-12-19T07:21:00+07:00",
    "last": "2026-12-19T07:58:00+07:00",
@@ -1521,13 +1460,12 @@
    },
    "steps": null,
    "weight": 1.933305,
-   "share": 0.02290847843562445,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-016"
+   "share": 0.02290847843562445
   },
   {
    "id": "opencode:fake-017",
    "kind": "session",
-   "title": "Phiên thử opencode số 18",
+   "title": "Demo opencode session 18",
    "system": "MON-C",
    "started": "2026-12-21T02:06:00+07:00",
    "last": "2026-12-21T02:31:00+07:00",
@@ -1545,14 +1483,13 @@
    },
    "steps": null,
    "weight": 3.458633,
-   "share": 0.04098267965853246,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-017"
+   "share": 0.04098267965853246
   },
   {
    "id": "opencode:fake-018",
    "kind": "session",
-   "title": "Phiên thử opencode số 19",
-   "system": "Khác",
+   "title": "Demo opencode session 19",
+   "system": "Other",
    "started": "2026-12-21T09:30:00+07:00",
    "last": "2026-12-21T15:21:00+07:00",
    "moons": [],
@@ -1569,13 +1506,12 @@
    },
    "steps": null,
    "weight": 1.83819175,
-   "share": 0.021781444761906563,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-018"
+   "share": 0.021781444761906563
   },
   {
    "id": "opencode:fake-019",
    "kind": "session",
-   "title": "Phiên thử opencode số 20",
+   "title": "Demo opencode session 20",
    "system": "MON-D",
    "started": "2026-12-18T20:01:00+07:00",
    "last": "2026-12-19T02:04:00+07:00",
@@ -1593,13 +1529,12 @@
    },
    "steps": null,
    "weight": 0.932048,
-   "share": 0.011044197117871673,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-019"
+   "share": 0.011044197117871673
   },
   {
    "id": "opencode:fake-020",
    "kind": "session",
-   "title": "Phiên thử opencode số 21",
+   "title": "Demo opencode session 21",
    "system": "MON-D",
    "started": "2026-12-22T15:48:00+07:00",
    "last": "2026-12-22T16:30:00+07:00",
@@ -1617,13 +1552,12 @@
    },
    "steps": null,
    "weight": 1.6946393,
-   "share": 0.020080436278917042,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-020"
+   "share": 0.020080436278917042
   },
   {
    "id": "opencode:fake-021",
    "kind": "session",
-   "title": "Phiên thử opencode số 22",
+   "title": "Demo opencode session 22",
    "system": "MON-A",
    "started": "2026-12-23T07:04:00+07:00",
    "last": "2026-12-23T12:20:00+07:00",
@@ -1641,13 +1575,12 @@
    },
    "steps": null,
    "weight": 4.042320800000001,
-   "share": 0.0478990220770526,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-021"
+   "share": 0.0478990220770526
   },
   {
    "id": "opencode:fake-022",
    "kind": "session",
-   "title": "Phiên thử opencode số 23",
+   "title": "Demo opencode session 23",
    "system": "MON-C",
    "started": "2026-12-22T17:56:00+07:00",
    "last": "2026-12-22T22:44:00+07:00",
@@ -1665,13 +1598,12 @@
    },
    "steps": null,
    "weight": 1.2137722000000002,
-   "share": 0.014382456089163609,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-022"
+   "share": 0.014382456089163609
   },
   {
    "id": "opencode:fake-023",
    "kind": "session",
-   "title": "Phiên thử opencode số 24",
+   "title": "Demo opencode session 24",
    "system": "repos",
    "started": "2026-12-20T13:40:00+07:00",
    "last": "2026-12-20T15:47:00+07:00",
@@ -1689,13 +1621,12 @@
    },
    "steps": null,
    "weight": 2.785109,
-   "share": 0.033001833372056436,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-023"
+   "share": 0.033001833372056436
   },
   {
    "id": "opencode:fake-024",
    "kind": "session",
-   "title": "Phiên thử opencode số 25",
+   "title": "Demo opencode session 25",
    "system": "MON-C",
    "started": "2026-12-21T15:24:00+07:00",
    "last": "2026-12-21T20:50:00+07:00",
@@ -1713,13 +1644,12 @@
    },
    "steps": null,
    "weight": 1.0440227,
-   "share": 0.012371028631929475,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-024"
+   "share": 0.012371028631929475
   },
   {
    "id": "opencode:fake-025",
    "kind": "session",
-   "title": "Phiên thử opencode số 26",
+   "title": "Demo opencode session 26",
    "system": "Lab",
    "started": "2026-12-17T10:05:00+07:00",
    "last": "2026-12-17T15:54:00+07:00",
@@ -1737,13 +1667,12 @@
    },
    "steps": null,
    "weight": 3.7911031500000005,
-   "share": 0.04492224701172497,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-025"
+   "share": 0.04492224701172497
   },
   {
    "id": "opencode:fake-026",
    "kind": "session",
-   "title": "Phiên thử opencode số 27",
+   "title": "Demo opencode session 27",
    "system": "MON-A",
    "started": "2026-12-20T14:49:00+07:00",
    "last": "2026-12-20T15:03:00+07:00",
@@ -1761,13 +1690,12 @@
    },
    "steps": null,
    "weight": 1.3466858000000002,
-   "share": 0.015957400725111485,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-026"
+   "share": 0.015957400725111485
   },
   {
    "id": "opencode:fake-027",
    "kind": "session",
-   "title": "Phiên thử opencode số 28",
+   "title": "Demo opencode session 28",
    "system": "MON-B",
    "started": "2026-12-17T18:58:00+07:00",
    "last": "2026-12-17T22:51:00+07:00",
@@ -1785,13 +1713,12 @@
    },
    "steps": null,
    "weight": 3.1612325,
-   "share": 0.037458666147475526,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-027"
+   "share": 0.037458666147475526
   },
   {
    "id": "opencode:fake-028",
    "kind": "session",
-   "title": "Phiên thử opencode số 29",
+   "title": "Demo opencode session 29",
    "system": "Lab",
    "started": "2026-12-18T16:13:00+07:00",
    "last": "2026-12-18T18:55:00+07:00",
@@ -1809,13 +1736,12 @@
    },
    "steps": null,
    "weight": 3.841625,
-   "share": 0.04552089994607978,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-028"
+   "share": 0.04552089994607978
   },
   {
    "id": "opencode:fake-029",
    "kind": "session",
-   "title": "Phiên thử opencode số 30",
+   "title": "Demo opencode session 30",
    "system": "MON-D",
    "started": "2026-12-21T03:08:00+07:00",
    "last": "2026-12-21T06:10:00+07:00",
@@ -1833,13 +1759,12 @@
    },
    "steps": null,
    "weight": 0.93820875,
-   "share": 0.01111719822660634,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-029"
+   "share": 0.01111719822660634
   },
   {
    "id": "opencode:fake-030",
    "kind": "session",
-   "title": "Phiên thử opencode số 31",
+   "title": "Demo opencode session 31",
    "system": "MON-D",
    "started": "2026-12-22T04:01:00+07:00",
    "last": "2026-12-22T05:29:00+07:00",
@@ -1857,13 +1782,12 @@
    },
    "steps": null,
    "weight": 0.097809,
-   "share": 0.0011589766577492903,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-030"
+   "share": 0.0011589766577492903
   },
   {
    "id": "opencode:fake-031",
    "kind": "session",
-   "title": "Phiên thử opencode số 32",
+   "title": "Demo opencode session 32",
    "system": "Lab",
    "started": "2026-12-22T15:42:00+07:00",
    "last": "2026-12-22T17:51:00+07:00",
@@ -1881,13 +1805,12 @@
    },
    "steps": null,
    "weight": 3.582274,
-   "share": 0.04244774967193388,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-031"
+   "share": 0.04244774967193388
   },
   {
    "id": "opencode:fake-032",
    "kind": "session",
-   "title": "Phiên thử opencode số 33",
+   "title": "Demo opencode session 33",
    "system": "MON-C",
    "started": "2026-12-20T05:01:00+07:00",
    "last": "2026-12-20T08:54:00+07:00",
@@ -1905,13 +1828,12 @@
    },
    "steps": null,
    "weight": 0.20264790000000002,
-   "share": 0.0024012533186303143,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-032"
+   "share": 0.0024012533186303143
   },
   {
    "id": "opencode:fake-033",
    "kind": "session",
-   "title": "Phiên thử opencode số 34",
+   "title": "Demo opencode session 34",
    "system": "MON-B",
    "started": "2026-12-20T16:41:00+07:00",
    "last": "2026-12-20T17:03:00+07:00",
@@ -1929,13 +1851,12 @@
    },
    "steps": null,
    "weight": 2.028075,
-   "share": 0.024031444807378583,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-033"
+   "share": 0.024031444807378583
   },
   {
    "id": "opencode:fake-034",
    "kind": "session",
-   "title": "Phiên thử opencode số 35",
+   "title": "Demo opencode session 35",
    "system": "MON-D",
    "started": "2026-12-21T04:39:00+07:00",
    "last": "2026-12-21T05:26:00+07:00",
@@ -1953,14 +1874,13 @@
    },
    "steps": null,
    "weight": 1.323159,
-   "share": 0.01567862257553899,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-034"
+   "share": 0.01567862257553899
   },
   {
    "id": "opencode:fake-035",
    "kind": "session",
-   "title": "Phiên thử opencode số 36",
-   "system": "Khác",
+   "title": "Demo opencode session 36",
+   "system": "Other",
    "started": "2026-12-20T12:39:00+07:00",
    "last": "2026-12-20T12:46:00+07:00",
    "moons": [],
@@ -1977,13 +1897,12 @@
    },
    "steps": null,
    "weight": 2.6016466,
-   "share": 0.03082791646078382,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-035"
+   "share": 0.03082791646078382
   },
   {
    "id": "opencode:fake-036",
    "kind": "session",
-   "title": "Phiên thử opencode số 37",
+   "title": "Demo opencode session 37",
    "system": "Lab",
    "started": "2026-12-20T16:21:00+07:00",
    "last": "2026-12-20T16:47:00+07:00",
@@ -2001,13 +1920,12 @@
    },
    "steps": null,
    "weight": 3.6650911500000003,
-   "share": 0.043429082102603066,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-036"
+   "share": 0.043429082102603066
   },
   {
    "id": "opencode:fake-037",
    "kind": "session",
-   "title": "Phiên thử opencode số 38",
+   "title": "Demo opencode session 38",
    "system": "MON-A",
    "started": "2026-12-23T05:43:00+07:00",
    "last": "2026-12-23T10:47:00+07:00",
@@ -2025,553 +1943,702 @@
    },
    "steps": null,
    "weight": 1.6524315,
-   "share": 0.0195802997375461,
-   "resume": "cd ~/repos/school/MON-A && opencode --resume fake-037"
+   "share": 0.0195802997375461
   },
   {
    "id": "agy:fake-000",
    "kind": "session",
-   "title": "Phiên có tên rất dài để thử xem khung thông tin có bị tràn chữ hay không nhé",
+   "title": "A session with a very long name to check that the details panel does not overflow",
    "system": "repos",
-   "started": "2026-12-21T16:21:00+07:00",
+   "started": "2026-12-21T18:14:00+07:00",
    "last": "2026-12-21T22:32:00+07:00",
    "moons": [],
    "tool": "agy",
    "cwd": "~/repos/school/MON-A",
    "model": "gemini-helium-high",
-   "turns": 203,
-   "tokens": null,
-   "steps": 104,
-   "weight": null,
-   "share": null,
-   "resume": "cd ~/repos/school/MON-A && agy --resume fake-000"
+   "turns": 41,
+   "tokens": {
+    "input": 19648,
+    "output": 172971,
+    "reasoning": 0,
+    "cache_read": 15394419,
+    "cache_write": 691884
+   },
+   "steps": 77,
+   "weight": 3.2887999000000003,
+   "share": 0.040454941565050515
   },
   {
    "id": "agy:fake-001",
    "kind": "session",
-   "title": "Phiên thử agy số 2",
+   "title": "Demo agy session 2",
    "system": "repos",
-   "started": "2026-12-19T19:34:00+07:00",
-   "last": "2026-12-19T23:52:00+07:00",
-   "moons": [],
-   "tool": "agy",
-   "cwd": "~/repos/school/MON-A",
-   "model": "gemini-helium-high",
-   "turns": 41,
-   "tokens": null,
-   "steps": 77,
-   "weight": null,
-   "share": null,
-   "resume": "cd ~/repos/school/MON-A && agy --resume fake-001"
-  },
-  {
-   "id": "agy:fake-002",
-   "kind": "session",
-   "title": "Phiên thử agy số 3",
-   "system": "MON-A",
-   "started": "2026-12-21T19:13:00+07:00",
+   "started": "2026-12-21T19:21:00+07:00",
    "last": "2026-12-22T01:24:00+07:00",
    "moons": [],
    "tool": "agy",
    "cwd": "~/repos/school/MON-A",
    "model": "gemini-helium-high",
-   "turns": 134,
-   "tokens": null,
-   "steps": 114,
-   "weight": null,
-   "share": null,
-   "resume": "cd ~/repos/school/MON-A && agy --resume fake-002"
-  },
-  {
-   "id": "agy:fake-003",
-   "kind": "session",
-   "title": "Phiên thử agy số 4",
-   "system": "MON-B",
-   "started": "2026-12-17T18:20:00+07:00",
-   "last": "2026-12-17T22:53:00+07:00",
-   "moons": [],
-   "tool": "agy",
-   "cwd": "~/repos/school/MON-A",
-   "model": "gemini-helium-high",
-   "turns": 195,
-   "tokens": null,
+   "turns": 210,
+   "tokens": {
+    "input": 16909,
+    "output": 12078,
+    "reasoning": 0,
+    "cache_read": 1449360,
+    "cache_write": 60390
+   },
    "steps": 134,
-   "weight": null,
-   "share": null,
-   "resume": "cd ~/repos/school/MON-A && agy --resume fake-003"
+   "weight": 0.2977225,
+   "share": 0.003662231423718041
   },
   {
-   "id": "agy:fake-004",
+   "id": "agy:fake-002",
    "kind": "session",
-   "title": "Phiên thử agy số 5",
-   "system": "Khác",
-   "started": "2026-12-17T05:29:00+07:00",
-   "last": "2026-12-17T05:42:00+07:00",
+   "title": "Demo agy session 3",
+   "system": "Lab",
+   "started": "2026-12-22T02:40:00+07:00",
+   "last": "2026-12-22T02:53:00+07:00",
    "moons": [],
    "tool": "agy",
    "cwd": "~/repos/school/MON-A",
    "model": "gemini-helium-high",
    "turns": 178,
-   "tokens": null,
+   "tokens": {
+    "input": 17262,
+    "output": 239121,
+    "reasoning": 0,
+    "cache_read": 32520456,
+    "cache_write": 1434726
+   },
    "steps": 63,
-   "weight": null,
-   "share": null,
-   "resume": "cd ~/repos/school/MON-A && agy --resume fake-004"
+   "weight": 6.2583201,
+   "share": 0.07698248043028737
   },
   {
-   "id": "agy:fake-005",
+   "id": "agy:fake-003",
    "kind": "session",
-   "title": "Phiên thử agy số 6",
+   "title": "Demo agy session 4",
    "system": "MON-A",
-   "started": "2026-12-22T17:15:00+07:00",
+   "started": "2026-12-22T14:24:00+07:00",
    "last": "2026-12-22T17:41:00+07:00",
    "moons": [],
    "tool": "agy",
    "cwd": "~/repos/school/MON-A",
    "model": "gemini-helium-high",
-   "turns": 37,
-   "tokens": null,
-   "steps": 97,
-   "weight": null,
-   "share": null,
-   "resume": "cd ~/repos/school/MON-A && agy --resume fake-005"
-  },
-  {
-   "id": "agy:fake-006",
-   "kind": "session",
-   "title": "Phiên thử agy số 7",
-   "system": "MON-D",
-   "started": "2026-12-22T08:21:00+07:00",
-   "last": "2026-12-22T12:17:00+07:00",
-   "moons": [],
-   "tool": "agy",
-   "cwd": "~/repos/school/MON-A",
-   "model": "gemini-helium-high",
-   "turns": 145,
-   "tokens": null,
+   "turns": 118,
+   "tokens": {
+    "input": 1471,
+    "output": 8768,
+    "reasoning": 0,
+    "cache_read": 499776,
+    "cache_write": 35072
+   },
    "steps": 17,
-   "weight": null,
-   "share": null,
-   "resume": "cd ~/repos/school/MON-A && agy --resume fake-006"
+   "weight": 0.13912860000000002,
+   "share": 0.0017113961183917838
   },
   {
-   "id": "agy:fake-007",
+   "id": "agy:fake-004",
    "kind": "session",
-   "title": "Phiên thử agy số 8",
-   "system": "repos",
-   "started": "2026-12-23T07:10:00+07:00",
+   "title": "Demo agy session 5",
+   "system": "MON-D",
+   "started": "2026-12-23T09:27:00+07:00",
    "last": "2026-12-23T11:47:00+07:00",
    "moons": [],
    "tool": "agy",
    "cwd": "~/repos/school/MON-A",
    "model": "gemini-helium-high",
-   "turns": 177,
-   "tokens": null,
-   "steps": 67,
-   "weight": null,
-   "share": null,
-   "resume": "cd ~/repos/school/MON-A && agy --resume fake-007"
+   "turns": 3,
+   "tokens": {
+    "input": 17514,
+    "output": 164761,
+    "reasoning": 0,
+    "cache_read": 20924647,
+    "cache_write": 494283
+   },
+   "steps": 121,
+   "weight": 3.5516374500000003,
+   "share": 0.04368805943468772
   },
   {
-   "id": "agy:fake-008",
+   "id": "agy:fake-005",
    "kind": "session",
-   "title": "Phiên thử agy số 9",
-   "system": "MON-C",
-   "started": "2026-12-18T03:13:00+07:00",
-   "last": "2026-12-18T03:19:00+07:00",
-   "moons": [],
-   "tool": "agy",
-   "cwd": "~/repos/school/MON-A",
-   "model": "gemini-helium-high",
-   "turns": 119,
-   "tokens": null,
-   "steps": 22,
-   "weight": null,
-   "share": null,
-   "resume": "cd ~/repos/school/MON-A && agy --resume fake-008"
-  },
-  {
-   "id": "agy:fake-009",
-   "kind": "session",
-   "title": "Phiên thử agy số 10",
-   "system": "Lab",
-   "started": "2026-12-17T22:43:00+07:00",
-   "last": "2026-12-17T23:35:00+07:00",
-   "moons": [],
-   "tool": "agy",
-   "cwd": "~/repos/school/MON-A",
-   "model": "gemini-helium-high",
-   "turns": 171,
-   "tokens": null,
-   "steps": 139,
-   "weight": null,
-   "share": null,
-   "resume": "cd ~/repos/school/MON-A && agy --resume fake-009"
-  },
-  {
-   "id": "agy:fake-010",
-   "kind": "session",
-   "title": "Phiên thử agy số 11",
+   "title": "Demo agy session 6",
    "system": "repos",
-   "started": "2026-12-22T16:31:00+07:00",
-   "last": "2026-12-22T22:53:00+07:00",
+   "started": "2026-12-22T17:13:00+07:00",
+   "last": "2026-12-22T21:47:00+07:00",
    "moons": [],
    "tool": "agy",
    "cwd": "~/repos/school/MON-A",
    "model": "gemini-helium-high",
-   "turns": 124,
-   "tokens": null,
-   "steps": 69,
-   "weight": null,
-   "share": null,
-   "resume": "cd ~/repos/school/MON-A && agy --resume fake-010"
+   "turns": 19,
+   "tokens": {
+    "input": 16581,
+    "output": 196753,
+    "reasoning": 0,
+    "cache_read": 21249324,
+    "cache_write": 393506
+   },
+   "steps": 126,
+   "weight": 3.6171609,
+   "share": 0.044494051718040224
   },
   {
-   "id": "agy:fake-011",
+   "id": "agy:fake-006",
    "kind": "session",
-   "title": "Phiên thử agy số 12",
-   "system": "Khác",
-   "started": "2026-12-22T18:16:00+07:00",
-   "last": "2026-12-22T20:36:00+07:00",
+   "title": "Demo agy session 7",
+   "system": "MON-B",
+   "started": "2026-12-20T13:46:00+07:00",
+   "last": "2026-12-20T20:04:00+07:00",
    "moons": [],
    "tool": "agy",
    "cwd": "~/repos/school/MON-A",
    "model": "gemini-helium-high",
-   "turns": 63,
-   "tokens": null,
+   "turns": 196,
+   "tokens": {
+    "input": 2539,
+    "output": 212731,
+    "reasoning": 0,
+    "cache_read": 31484188,
+    "cache_write": 850924
+   },
    "steps": 57,
-   "weight": null,
-   "share": null,
-   "resume": "cd ~/repos/school/MON-A && agy --resume fake-011"
+   "weight": 5.278267800000001,
+   "share": 0.0649270317156382
   },
   {
-   "id": "agy:fake-012",
+   "id": "agy:fake-007",
    "kind": "session",
-   "title": "Phiên thử agy số 13",
-   "system": "repos",
-   "started": "2026-12-20T20:18:00+07:00",
+   "title": "Demo agy session 8",
+   "system": "MON-A",
+   "started": "2026-12-20T21:45:00+07:00",
    "last": "2026-12-21T01:55:00+07:00",
    "moons": [],
    "tool": "agy",
    "cwd": "~/repos/school/MON-A",
    "model": "gemini-helium-high",
-   "turns": 120,
-   "tokens": null,
-   "steps": 131,
-   "weight": null,
-   "share": null,
-   "resume": "cd ~/repos/school/MON-A && agy --resume fake-012"
-  },
-  {
-   "id": "agy:fake-013",
-   "kind": "session",
-   "title": "Phiên thử agy số 14",
-   "system": "MON-A",
-   "started": "2026-12-19T04:18:00+07:00",
-   "last": "2026-12-19T08:28:00+07:00",
-   "moons": [],
-   "tool": "agy",
-   "cwd": "~/repos/school/MON-A",
-   "model": "gemini-helium-high",
    "turns": 178,
-   "tokens": null,
+   "tokens": {
+    "input": 15184,
+    "output": 194541,
+    "reasoning": 0,
+    "cache_read": 20037723,
+    "cache_write": 972705
+   },
    "steps": 78,
-   "weight": null,
-   "share": null,
-   "resume": "cd ~/repos/school/MON-A && agy --resume fake-013"
+   "weight": 4.207542549999999,
+   "share": 0.05175623119932398
   },
   {
-   "id": "agy:fake-014",
+   "id": "agy:fake-008",
    "kind": "session",
-   "title": "Phiên thử agy số 15",
-   "system": "Lab",
-   "started": "2026-12-22T22:42:00+07:00",
+   "title": "Demo agy session 9",
+   "system": "MON-B",
+   "started": "2026-12-23T01:16:00+07:00",
    "last": "2026-12-23T04:10:00+07:00",
    "moons": [],
    "tool": "agy",
    "cwd": "~/repos/school/MON-A",
    "model": "gemini-helium-high",
-   "turns": 167,
-   "tokens": null,
-   "steps": 55,
-   "weight": null,
-   "share": null,
-   "resume": "cd ~/repos/school/MON-A && agy --resume fake-014"
+   "turns": 68,
+   "tokens": {
+    "input": 6597,
+    "output": 162336,
+    "reasoning": 0,
+    "cache_read": 7954464,
+    "cache_write": 974016
+   },
+   "steps": 82,
+   "weight": 2.8312434,
+   "share": 0.034826620586869673
   },
   {
-   "id": "agy:fake-015",
+   "id": "agy:fake-009",
    "kind": "session",
-   "title": "Phiên thử agy số 16",
-   "system": "Lab",
-   "started": "2026-12-22T18:26:00+07:00",
-   "last": "2026-12-22T19:46:00+07:00",
+   "title": "Demo agy session 10",
+   "system": "MON-D",
+   "started": "2026-12-17T03:31:00+07:00",
+   "last": "2026-12-17T05:53:00+07:00",
    "moons": [],
    "tool": "agy",
    "cwd": "~/repos/school/MON-A",
    "model": "gemini-helium-high",
-   "turns": 87,
-   "tokens": null,
-   "steps": 70,
-   "weight": null,
-   "share": null,
-   "resume": "cd ~/repos/school/MON-A && agy --resume fake-015"
-  },
-  {
-   "id": "agy:fake-016",
-   "kind": "session",
-   "title": "Phiên thử agy số 17",
-   "system": "Lab",
-   "started": "2026-12-20T00:53:00+07:00",
-   "last": "2026-12-20T05:48:00+07:00",
-   "moons": [],
-   "tool": "agy",
-   "cwd": "~/repos/school/MON-A",
-   "model": "gemini-helium-high",
-   "turns": 37,
-   "tokens": null,
-   "steps": 8,
-   "weight": null,
-   "share": null,
-   "resume": "cd ~/repos/school/MON-A && agy --resume fake-016"
-  },
-  {
-   "id": "agy:fake-017",
-   "kind": "session",
-   "title": "Phiên thử agy số 18",
-   "system": "MON-A",
-   "started": "2026-12-18T00:59:00+07:00",
-   "last": "2026-12-18T05:12:00+07:00",
-   "moons": [],
-   "tool": "agy",
-   "cwd": "~/repos/school/MON-A",
-   "model": "gemini-helium-high",
-   "turns": 71,
-   "tokens": null,
+   "turns": 175,
+   "tokens": {
+    "input": 508,
+    "output": 35580,
+    "reasoning": 0,
+    "cache_read": 3593580,
+    "cache_write": 71160
+   },
    "steps": 30,
-   "weight": null,
-   "share": null,
-   "resume": "cd ~/repos/school/MON-A && agy --resume fake-017"
+   "weight": 0.626716,
+   "share": 0.007709121846507657
   },
   {
-   "id": "agy:fake-018",
+   "id": "agy:fake-010",
    "kind": "session",
-   "title": "Phiên thử agy số 19",
-   "system": "repos",
-   "started": "2026-12-21T01:14:00+07:00",
+   "title": "Demo agy session 11",
+   "system": "MON-C",
+   "started": "2026-12-21T01:27:00+07:00",
    "last": "2026-12-21T05:29:00+07:00",
    "moons": [],
    "tool": "agy",
    "cwd": "~/repos/school/MON-A",
    "model": "gemini-helium-high",
-   "turns": 77,
-   "tokens": null,
-   "steps": 137,
-   "weight": null,
-   "share": null,
-   "resume": "cd ~/repos/school/MON-A && agy --resume fake-018"
-  },
-  {
-   "id": "agy:fake-019",
-   "kind": "session",
-   "title": "Phiên thử agy số 20",
-   "system": "MON-D",
-   "started": "2026-12-20T06:54:00+07:00",
-   "last": "2026-12-20T10:57:00+07:00",
-   "moons": [],
-   "tool": "agy",
-   "cwd": "~/repos/school/MON-A",
-   "model": "gemini-helium-high",
    "turns": 122,
-   "tokens": null,
-   "steps": 35,
-   "weight": null,
-   "share": null,
-   "resume": "cd ~/repos/school/MON-A && agy --resume fake-019"
+   "tokens": {
+    "input": 16143,
+    "output": 177732,
+    "reasoning": 0,
+    "cache_read": 13685364,
+    "cache_write": 1066392
+   },
+   "steps": 124,
+   "weight": 3.6063294000000004,
+   "share": 0.04436081536651825
   },
   {
-   "id": "agy:fake-020",
+   "id": "agy:fake-011",
    "kind": "session",
-   "title": "Phiên thử agy số 21",
-   "system": "MON-B",
-   "started": "2026-12-17T08:15:00+07:00",
-   "last": "2026-12-17T10:59:00+07:00",
+   "title": "Demo agy session 12",
+   "system": "MON-A",
+   "started": "2026-12-22T04:27:00+07:00",
+   "last": "2026-12-22T08:34:00+07:00",
    "moons": [],
    "tool": "agy",
    "cwd": "~/repos/school/MON-A",
    "model": "gemini-helium-high",
-   "turns": 24,
-   "tokens": null,
-   "steps": 126,
-   "weight": null,
-   "share": null,
-   "resume": "cd ~/repos/school/MON-A && agy --resume fake-020"
+   "turns": 7,
+   "tokens": {
+    "input": 18092,
+    "output": 234868,
+    "reasoning": 0,
+    "cache_read": 15266420,
+    "cache_write": 939472
+   },
+   "steps": 79,
+   "weight": 3.893414,
+   "share": 0.04789219187781828
   },
   {
-   "id": "agy:fake-021",
+   "id": "agy:fake-012",
    "kind": "session",
-   "title": "Phiên thử agy số 22",
-   "system": "MON-C",
-   "started": "2026-12-23T08:10:00+07:00",
-   "last": "2026-12-23T12:09:00+07:00",
-   "moons": [],
-   "tool": "agy",
-   "cwd": "~/repos/school/MON-A",
-   "model": "gemini-helium-high",
-   "turns": 22,
-   "tokens": null,
-   "steps": 134,
-   "weight": null,
-   "share": null,
-   "resume": "cd ~/repos/school/MON-A && agy --resume fake-021"
-  },
-  {
-   "id": "agy:fake-022",
-   "kind": "session",
-   "title": "Phiên thử agy số 23",
-   "system": "MON-C",
-   "started": "2026-12-18T10:49:00+07:00",
-   "last": "2026-12-18T14:12:00+07:00",
+   "title": "Demo agy session 13",
+   "system": "MON-D",
+   "started": "2026-12-18T09:44:00+07:00",
+   "last": "2026-12-18T11:36:00+07:00",
    "moons": [],
    "tool": "agy",
    "cwd": "~/repos/school/MON-A",
    "model": "gemini-helium-high",
    "turns": 56,
-   "tokens": null,
-   "steps": 58,
-   "weight": null,
-   "share": null,
-   "resume": "cd ~/repos/school/MON-A && agy --resume fake-022"
+   "tokens": {
+    "input": 16700,
+    "output": 20644,
+    "reasoning": 0,
+    "cache_read": 2002468,
+    "cache_write": 82576
+   },
+   "steps": 24,
+   "weight": 0.42338680000000006,
+   "share": 0.005208005586905342
   },
   {
-   "id": "agy:fake-023",
+   "id": "agy:fake-013",
    "kind": "session",
-   "title": "Phiên thử agy số 24",
-   "system": "Lab",
-   "started": "2026-12-22T19:42:00+07:00",
-   "last": "2026-12-22T20:33:00+07:00",
-   "moons": [],
-   "tool": "agy",
-   "cwd": "~/repos/school/MON-A",
-   "model": "gemini-helium-high",
-   "turns": 39,
-   "tokens": null,
-   "steps": 139,
-   "weight": null,
-   "share": null,
-   "resume": "cd ~/repos/school/MON-A && agy --resume fake-023"
-  },
-  {
-   "id": "agy:fake-024",
-   "kind": "session",
-   "title": "Phiên thử agy số 25",
+   "title": "Demo agy session 14",
    "system": "MON-C",
-   "started": "2026-12-20T16:14:00+07:00",
-   "last": "2026-12-20T17:26:00+07:00",
+   "started": "2026-12-16T23:00:00+07:00",
+   "last": "2026-12-17T02:09:00+07:00",
    "moons": [],
    "tool": "agy",
    "cwd": "~/repos/school/MON-A",
    "model": "gemini-helium-high",
-   "turns": 157,
-   "tokens": null,
+   "turns": 36,
+   "tokens": {
+    "input": 4744,
+    "output": 24272,
+    "reasoning": 0,
+    "cache_read": 3276720,
+    "cache_write": 145632
+   },
    "steps": 135,
-   "weight": null,
-   "share": null,
-   "resume": "cd ~/repos/school/MON-A && agy --resume fake-024"
+   "weight": 0.635816,
+   "share": 0.007821059325051718
   },
   {
-   "id": "agy:fake-025",
+   "id": "agy:fake-014",
    "kind": "session",
-   "title": "Phiên thử agy số 26",
-   "system": "MON-A",
-   "started": "2026-12-20T06:30:00+07:00",
+   "title": "Demo agy session 15",
+   "system": "MON-B",
+   "started": "2026-12-20T08:16:00+07:00",
    "last": "2026-12-20T12:35:00+07:00",
    "moons": [],
    "tool": "agy",
    "cwd": "~/repos/school/MON-A",
    "model": "gemini-helium-high",
-   "turns": 96,
-   "tokens": null,
-   "steps": 64,
-   "weight": null,
-   "share": null,
-   "resume": "cd ~/repos/school/MON-A && agy --resume fake-025"
+   "turns": 127,
+   "tokens": {
+    "input": 3792,
+    "output": 233085,
+    "reasoning": 0,
+    "cache_read": 30301050,
+    "cache_write": 932340
+   },
+   "steps": 105,
+   "weight": 5.364747,
+   "share": 0.06599079694580386
+  },
+  {
+   "id": "agy:fake-015",
+   "kind": "session",
+   "title": "Demo agy session 16",
+   "system": "MON-D",
+   "started": "2026-12-23T07:30:00+07:00",
+   "last": "2026-12-23T10:09:00+07:00",
+   "moons": [],
+   "tool": "agy",
+   "cwd": "~/repos/school/MON-A",
+   "model": "gemini-helium-high",
+   "turns": 189,
+   "tokens": {
+    "input": 217,
+    "output": 42298,
+    "reasoning": 0,
+    "cache_read": 4314396,
+    "cache_write": 211490
+   },
+   "steps": 41,
+   "weight": 0.9075091000000001,
+   "share": 0.011163107737339563
+  },
+  {
+   "id": "agy:fake-016",
+   "kind": "session",
+   "title": "Demo agy session 17",
+   "system": "Other",
+   "started": "2026-12-18T20:23:00+07:00",
+   "last": "2026-12-18T23:17:00+07:00",
+   "moons": [],
+   "tool": "agy",
+   "cwd": "~/repos/school/MON-A",
+   "model": "gemini-helium-high",
+   "turns": 3,
+   "tokens": {
+    "input": 12424,
+    "output": 90767,
+    "reasoning": 0,
+    "cache_read": 7261360,
+    "cache_write": 181534
+   },
+   "steps": 88,
+   "weight": 1.4193125,
+   "share": 0.017458710166600815
+  },
+  {
+   "id": "agy:fake-017",
+   "kind": "session",
+   "title": "Demo agy session 18",
+   "system": "repos",
+   "started": "2026-12-19T20:22:00+07:00",
+   "last": "2026-12-19T20:33:00+07:00",
+   "moons": [],
+   "tool": "agy",
+   "cwd": "~/repos/school/MON-A",
+   "model": "gemini-helium-high",
+   "turns": 192,
+   "tokens": {
+    "input": 13150,
+    "output": 220567,
+    "reasoning": 0,
+    "cache_read": 12131185,
+    "cache_write": 661701
+   },
+   "steps": 79,
+   "weight": 3.15622975,
+   "share": 0.038824219771511174
+  },
+  {
+   "id": "agy:fake-018",
+   "kind": "session",
+   "title": "Demo agy session 19",
+   "system": "Other",
+   "started": "2026-12-20T14:41:00+07:00",
+   "last": "2026-12-20T19:47:00+07:00",
+   "moons": [],
+   "tool": "agy",
+   "cwd": "~/repos/school/MON-A",
+   "model": "gemini-helium-high",
+   "turns": 22,
+   "tokens": {
+    "input": 2229,
+    "output": 98175,
+    "reasoning": 0,
+    "cache_read": 8835750,
+    "cache_write": 490875
+   },
+   "steps": 97,
+   "weight": 1.99027275,
+   "share": 0.024481990467027922
+  },
+  {
+   "id": "agy:fake-019",
+   "kind": "session",
+   "title": "Demo agy session 20",
+   "system": "MON-C",
+   "started": "2026-12-18T19:05:00+07:00",
+   "last": "2026-12-18T20:02:00+07:00",
+   "moons": [],
+   "tool": "agy",
+   "cwd": "~/repos/school/MON-A",
+   "model": "gemini-helium-high",
+   "turns": 16,
+   "tokens": {
+    "input": 9116,
+    "output": 198690,
+    "reasoning": 0,
+    "cache_read": 29604810,
+    "cache_write": 397380
+   },
+   "steps": 78,
+   "weight": 4.459772,
+   "share": 0.05485886072103336
+  },
+  {
+   "id": "agy:fake-020",
+   "kind": "session",
+   "title": "Demo agy session 21",
+   "system": "MON-C",
+   "started": "2026-12-21T22:34:00+07:00",
+   "last": "2026-12-22T00:16:00+07:00",
+   "moons": [],
+   "tool": "agy",
+   "cwd": "~/repos/school/MON-A",
+   "model": "gemini-helium-high",
+   "turns": 200,
+   "tokens": {
+    "input": 8807,
+    "output": 65958,
+    "reasoning": 0,
+    "cache_read": 6266010,
+    "cache_write": 395748
+   },
+   "steps": 100,
+   "weight": 1.459883,
+   "share": 0.01795776065816915
+  },
+  {
+   "id": "agy:fake-021",
+   "kind": "session",
+   "title": "Demo agy session 22",
+   "system": "Lab",
+   "started": "2026-12-18T15:21:00+07:00",
+   "last": "2026-12-18T20:07:00+07:00",
+   "moons": [],
+   "tool": "agy",
+   "cwd": "~/repos/school/MON-A",
+   "model": "gemini-helium-high",
+   "turns": 55,
+   "tokens": {
+    "input": 1050,
+    "output": 232405,
+    "reasoning": 0,
+    "cache_read": 33233915,
+    "cache_write": 1162025
+   },
+   "steps": 25,
+   "weight": 5.93899775,
+   "share": 0.07305455310042319
+  },
+  {
+   "id": "agy:fake-022",
+   "kind": "session",
+   "title": "Demo agy session 23",
+   "system": "Other",
+   "started": "2026-12-23T02:10:00+07:00",
+   "last": "2026-12-23T03:25:00+07:00",
+   "moons": [],
+   "tool": "agy",
+   "cwd": "~/repos/school/MON-A",
+   "model": "gemini-helium-high",
+   "turns": 167,
+   "tokens": {
+    "input": 13563,
+    "output": 245302,
+    "reasoning": 0,
+    "cache_read": 23794294,
+    "cache_write": 1471812
+   },
+   "steps": 78,
+   "weight": 5.459267400000001,
+   "share": 0.06715347554437266
+  },
+  {
+   "id": "agy:fake-023",
+   "kind": "session",
+   "title": "Demo agy session 24",
+   "system": "MON-D",
+   "started": "2026-12-18T00:43:00+07:00",
+   "last": "2026-12-18T04:20:00+07:00",
+   "moons": [],
+   "tool": "agy",
+   "cwd": "~/repos/school/MON-A",
+   "model": "gemini-helium-high",
+   "turns": 90,
+   "tokens": {
+    "input": 18125,
+    "output": 13439,
+    "reasoning": 0,
+    "cache_read": 752584,
+    "cache_write": 40317
+   },
+   "steps": 77,
+   "weight": 0.21097465,
+   "share": 0.0025951615777709625
+  },
+  {
+   "id": "agy:fake-024",
+   "kind": "session",
+   "title": "Demo agy session 25",
+   "system": "MON-C",
+   "started": "2026-12-20T03:25:00+07:00",
+   "last": "2026-12-20T07:37:00+07:00",
+   "moons": [],
+   "tool": "agy",
+   "cwd": "~/repos/school/MON-A",
+   "model": "gemini-helium-high",
+   "turns": 145,
+   "tokens": {
+    "input": 8625,
+    "output": 67641,
+    "reasoning": 0,
+    "cache_read": 6155331,
+    "cache_write": 202923
+   },
+   "steps": 105,
+   "weight": 1.2160168500000001,
+   "share": 0.014958006599570499
+  },
+  {
+   "id": "agy:fake-025",
+   "kind": "session",
+   "title": "Demo agy session 26",
+   "system": "Lab",
+   "started": "2026-12-22T03:55:00+07:00",
+   "last": "2026-12-22T08:14:00+07:00",
+   "moons": [],
+   "tool": "agy",
+   "cwd": "~/repos/school/MON-A",
+   "model": "gemini-helium-high",
+   "turns": 143,
+   "tokens": {
+    "input": 5397,
+    "output": 44465,
+    "reasoning": 0,
+    "cache_read": 2178785,
+    "cache_write": 133395
+   },
+   "steps": 61,
+   "weight": 0.61234425,
+   "share": 0.007532337510544403
   },
   {
    "id": "agy:fake-026",
    "kind": "session",
-   "title": "Phiên thử agy số 27",
+   "title": "Demo agy session 27",
    "system": "MON-D",
-   "started": "2026-12-17T21:32:00+07:00",
-   "last": "2026-12-18T00:58:00+07:00",
+   "started": "2026-12-18T11:58:00+07:00",
+   "last": "2026-12-18T13:14:00+07:00",
    "moons": [],
    "tool": "agy",
    "cwd": "~/repos/school/MON-A",
    "model": "gemini-helium-high",
-   "turns": 9,
-   "tokens": null,
-   "steps": 45,
-   "weight": null,
-   "share": null,
-   "resume": "cd ~/repos/school/MON-A && agy --resume fake-026"
+   "turns": 143,
+   "tokens": {
+    "input": 11006,
+    "output": 238170,
+    "reasoning": 0,
+    "cache_read": 32629290,
+    "cache_write": 1190850
+   },
+   "steps": 54,
+   "weight": 5.9533475,
+   "share": 0.07323106681830643
   },
   {
    "id": "agy:fake-027",
    "kind": "session",
-   "title": "Phiên thử agy số 28",
-   "system": "MON-D",
-   "started": "2026-12-23T10:04:00+07:00",
-   "last": "2026-12-23T15:57:00+07:00",
+   "title": "Demo agy session 28",
+   "system": "MON-A",
+   "started": "2026-12-20T19:28:00+07:00",
+   "last": "2026-12-20T22:16:00+07:00",
    "moons": [],
    "tool": "agy",
    "cwd": "~/repos/school/MON-A",
    "model": "gemini-helium-high",
-   "turns": 118,
-   "tokens": null,
-   "steps": 108,
-   "weight": null,
-   "share": null,
-   "resume": "cd ~/repos/school/MON-A && agy --resume fake-027"
+   "turns": 64,
+   "tokens": {
+    "input": 5824,
+    "output": 24380,
+    "reasoning": 0,
+    "cache_read": 2023540,
+    "cache_write": 146280
+   },
+   "steps": 99,
+   "weight": 0.512928,
+   "share": 0.00630943593347781
   },
   {
    "id": "agy:fake-028",
    "kind": "session",
-   "title": "Phiên thử agy số 29",
+   "title": "Demo agy session 29",
    "system": "repos",
-   "started": "2026-12-20T05:11:00+07:00",
-   "last": "2026-12-20T06:28:00+07:00",
+   "started": "2026-12-20T14:47:00+07:00",
+   "last": "2026-12-20T18:23:00+07:00",
    "moons": [],
    "tool": "agy",
    "cwd": "~/repos/school/MON-A",
    "model": "gemini-helium-high",
-   "turns": 109,
-   "tokens": null,
-   "steps": 93,
-   "weight": null,
-   "share": null,
-   "resume": "cd ~/repos/school/MON-A && agy --resume fake-028"
+   "turns": 101,
+   "tokens": {
+    "input": 18765,
+    "output": 212768,
+    "reasoning": 0,
+    "cache_read": 13829920,
+    "cache_write": 425536
+   },
+   "steps": 110,
+   "weight": 2.997517,
+   "share": 0.036871922513511846
   },
   {
    "id": "agy:fake-029",
    "kind": "session",
-   "title": "Phiên thử agy số 30",
-   "system": "MON-C",
-   "started": "2026-12-19T09:07:00+07:00",
-   "last": "2026-12-19T10:13:00+07:00",
+   "title": "Demo agy session 30",
+   "system": "Other",
+   "started": "2026-12-17T17:12:00+07:00",
+   "last": "2026-12-17T17:48:00+07:00",
    "moons": [],
    "tool": "agy",
    "cwd": "~/repos/school/MON-A",
    "model": "gemini-helium-high",
-   "turns": 87,
-   "tokens": null,
-   "steps": 5,
-   "weight": null,
-   "share": null,
-   "resume": "cd ~/repos/school/MON-A && agy --resume fake-029"
+   "turns": 130,
+   "tokens": {
+    "input": 12449,
+    "output": 55651,
+    "reasoning": 0,
+    "cache_read": 4118174,
+    "cache_write": 222604
+   },
+   "steps": 76,
+   "weight": 0.9807764,
+   "share": 0.012064355739727615
   },
   {
    "id": "swarm:0123456789ab",
    "kind": "swarm",
-   "title": "Đội làm thử",
+   "title": "Demo team",
    "system": "repos",
    "started": "2026-12-23T15:00:00+07:00",
    "last": "2026-12-23T17:00:00+07:00",
@@ -2601,113 +2668,113 @@
      "state": "starting"
     }
    ],
-   "board_path": "~/repos/x/.swarm/2026-12-23-thu",
+   "board_path": "~/repos/x/.swarm/2026-12-23-demo",
    "level": "high",
-   "posts_count": 6
+   "posts_count": 7
   },
   {
    "id": "note:fake-note-0",
    "kind": "note",
-   "title": "Ý tưởng: app nhắc uống nước",
+   "title": "Idea: a drink-water reminder",
    "system": null,
    "started": "2026-12-22T17:00:00+07:00",
    "last": "2026-12-23T17:00:00+07:00",
    "moons": [
     {
-     "text": "Nghĩ tên",
+     "text": "Pick a name",
      "done": true
     },
     {
-     "text": "Vẽ màn hình",
+     "text": "Draw the screen",
      "done": false
     },
     {
-     "text": "Thử trên điện thoại",
+     "text": "Try it on a phone",
      "done": false
     }
    ],
    "color": "gold",
    "done": false,
-   "body": "Làm nhỏ thôi.\n\n- [x] Nghĩ tên\n- [ ] Vẽ màn hình\n- [ ] Thử trên điện thoại",
+   "body": "Keep it small.\n\n- [x] Pick a name\n- [ ] Draw the screen\n- [ ] Try it on a phone",
    "rev": "000000000000"
   },
   {
    "id": "note:fake-note-1",
    "kind": "note",
-   "title": "Ôn thi MON-A",
+   "title": "Study for MON-A",
    "system": "MON-A",
    "started": "2026-12-21T17:00:00+07:00",
    "last": "2026-12-23T16:00:00+07:00",
    "moons": [],
    "color": "pink",
    "done": false,
-   "body": "Đọc **chương 3** trước.\n\n| Buổi | Việc |\n|---|---|\n| 1 | Đọc |\n| 2 | Làm bài |",
+   "body": "Read **chapter 3** first.\n\n| Day | Work |\n|---|---|\n| 1 | Read |\n| 2 | Exercises |",
    "rev": "000000000001"
   },
   {
    "id": "note:fake-note-2",
    "kind": "note",
-   "title": "Đọc paper về contrastive",
+   "title": "Read the contrastive paper",
    "system": "Lab",
    "started": "2026-12-20T17:00:00+07:00",
    "last": "2026-12-23T15:00:00+07:00",
    "moons": [
     {
-     "text": "Đọc phần method",
+     "text": "Read the method section",
      "done": false
     },
     {
-     "text": "Ghi chú",
+     "text": "Take notes",
      "done": false
     }
    ],
    "color": "cyan",
    "done": false,
-   "body": "- [ ] Đọc phần method\n- [ ] Ghi chú",
+   "body": "- [ ] Read the method section\n- [ ] Take notes",
    "rev": "000000000002"
   },
   {
    "id": "note:fake-note-3",
    "kind": "note",
-   "title": "Môn mới chưa có phiên",
+   "title": "New course without a session",
    "system": "MON-Z",
    "started": "2026-12-19T17:00:00+07:00",
    "last": "2026-12-23T14:00:00+07:00",
    "moons": [],
    "color": "lime",
    "done": false,
-   "body": "Chỉ có ghi chú, chưa mở phiên nào.",
+   "body": "Only a note so far.",
    "rev": "000000000003"
   },
   {
    "id": "note:fake-note-4",
    "kind": "note",
-   "title": "Việc đã xong",
+   "title": "Finished work",
    "system": "MON-B",
    "started": "2026-12-18T17:00:00+07:00",
    "last": "2026-12-23T13:00:00+07:00",
    "moons": [
     {
-     "text": "Xong",
+     "text": "Done",
      "done": true
     }
    ],
    "color": "violet",
    "done": true,
-   "body": "- [x] Xong",
+   "body": "- [x] Done",
    "rev": "000000000004"
   },
   {
    "id": "note:fake-note-5",
    "kind": "note",
-   "title": "Thử chèn mã <img src=x onerror=alert(1)>",
+   "title": "Code injection <img src=x onerror=alert(1)>",
    "system": null,
    "started": "2026-12-17T17:00:00+07:00",
    "last": "2026-12-23T12:00:00+07:00",
    "moons": [],
    "color": "orange",
    "done": false,
-   "body": "<script>alert(1)</script> không được chạy",
+   "body": "<script>alert(1)</script> must not run",
    "rev": "000000000005"
   }
  ]

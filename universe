@@ -51,8 +51,8 @@ def _open_browser(url: str) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Mở trang universe cục bộ")
-    parser.add_argument("--no-browser", action="store_true", help="Không tự mở trình duyệt")
+    parser = argparse.ArgumentParser(description="Open the local universe page")
+    parser.add_argument("--no-browser", action="store_true", help="Do not open the browser")
     args = parser.parse_args()
 
     if _is_our_server_running():
@@ -63,7 +63,7 @@ def main() -> int:
     try:
         server = create_server(host=DEFAULT_HOST, port=DEFAULT_PORT, start_scan=True)
     except OSError as exc:
-        print(f"Không mở được cổng {DEFAULT_PORT}: {exc}", file=sys.stderr)
+        print(f"Cannot open port {DEFAULT_PORT}: {exc}", file=sys.stderr)
         return 1
 
     def _handle_sigterm(signum: int, frame: object) -> None:
@@ -77,7 +77,7 @@ def main() -> int:
             _open_browser(URL)
         threading.Thread(target=_delayed_open, daemon=True).start()
 
-    print(f"universe đang chạy tại {URL} (Ctrl+C để dừng)", flush=True)
+    print(f"universe is running at {URL} (Ctrl+C to stop)", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

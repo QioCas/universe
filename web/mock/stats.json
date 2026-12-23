@@ -1,1702 +1,7000 @@
 {
- "range": "7d",
+ "today": "2026-12-23",
+ "week": {
+  "claude": {
+   "percent": 42,
+   "resets": "2026-12-26T20:00:00+07:00",
+   "seen": "2026-12-23T17:00:00+07:00",
+   "week_tokens": 195998442
+  },
+  "agy": {
+   "percent": 8,
+   "resets": "2026-12-28T20:00:00+07:00",
+   "seen": "2026-12-23T17:00:00+07:00",
+   "week_tokens": 193127272
+  }
+ },
  "days": [
   {
-   "date": "2026-12-17",
-   "claude": {
-    "weight": 10.41188002207344,
-    "share": 0.1461259775332086,
-    "messages": 366,
-    "tokens": {
-     "input": 13150,
-     "output": 220567,
-     "reasoning": 0,
-     "cache_read": 12131185,
-     "cache_write": 661701
+   "date": "2026-06-06",
+   "units": 8.023454350000002,
+   "tools": {
+    "claude": {
+     "units": 2.5352904,
+     "tokens": {
+      "input": 23689,
+      "output": 130267,
+      "reasoning": 0,
+      "cache_read": 11778389,
+      "cache_write": 545942
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 0.46541790000000005,
+       "tokens": 1924278,
+       "used": 0.009817822939633366
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 2.0698725,
+       "tokens": 10554009,
+       "used": 0.05384741272586238
+      }
+     ],
+     "used": 0.06366523566549574
+    },
+    "agy": {
+     "units": 5.488163950000001,
+     "tokens": {
+      "input": 16422,
+      "output": 335140,
+      "reasoning": 0,
+      "cache_read": 25379557,
+      "cache_write": 1006469
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 2.9231227000000004,
+       "tokens": 13162357,
+       "used": 0.06815379756412653
+      },
+      {
+       "model": "gemini-flash",
+       "units": 2.56504125,
+       "tokens": 13575231,
+       "used": 0.07029163131346877
+      }
+     ],
+     "used": 0.13844542887759528
     }
-   },
-   "opencode": {
-    "weight": 21.677683408110788,
-    "share": 0.1632222577158406,
-    "messages": 316,
-    "tokens": {
-     "input": 12296,
-     "output": 66978,
-     "reasoning": 0,
-     "cache_read": 3214944,
-     "cache_write": 334890
+   }
+  },
+  {
+   "date": "2026-06-08",
+   "units": 11.89536485,
+   "tools": {
+    "opencode": {
+     "units": 3.2052003,
+     "tokens": {
+      "input": 3673,
+      "output": 205886,
+      "reasoning": 0,
+      "cache_read": 14000248,
+      "cache_write": 617658
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 3.2052003,
+       "tokens": 14827465,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "agy": {
+     "units": 5.1792586,
+     "tokens": {
+      "input": 32301,
+      "output": 287869,
+      "reasoning": 0,
+      "cache_read": 17509101,
+      "cache_write": 1565362
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 0.8345686000000001,
+       "tokens": 5277406,
+       "used": 0.027326052635383364
+      },
+      {
+       "model": "gemini-flash",
+       "units": 4.34469,
+       "tokens": 14117227,
+       "used": 0.0730980500775675
+      }
+     ],
+     "used": 0.10042410271295087
+    },
+    "claude": {
+     "units": 3.5109059499999997,
+     "tokens": {
+      "input": 20152,
+      "output": 265817,
+      "reasoning": 0,
+      "cache_read": 10878952,
+      "cache_write": 859019
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 2.60556975,
+       "tokens": 8988351,
+       "used": 0.04585929820809494
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 0.9053361999999999,
+       "tokens": 3035589,
+       "used": 0.015487822091973568
+      }
+     ],
+     "used": 0.06134712030006851
     }
-   },
-   "agy": {
-    "sessions": 6,
-    "steps": 39
+   }
+  },
+  {
+   "date": "2026-06-09",
+   "units": 8.8429752,
+   "tools": {
+    "opencode": {
+     "units": 0.5437654000000001,
+     "tokens": {
+      "input": 2405,
+      "output": 26668,
+      "reasoning": 0,
+      "cache_read": 2080104,
+      "cache_write": 160008
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 0.5437654000000001,
+       "tokens": 2269185,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "agy": {
+     "units": 6.23790075,
+     "tokens": {
+      "input": 26626,
+      "output": 316931,
+      "reasoning": 0,
+      "cache_read": 25595660,
+      "cache_write": 1653643
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 4.39539395,
+       "tokens": 17375210,
+       "used": 0.08996766650336158
+      },
+      {
+       "model": "gemini-flash",
+       "units": 1.8425068,
+       "tokens": 10217650,
+       "used": 0.05290630315536171
+      }
+     ],
+     "used": 0.1428739696587233
+    },
+    "claude": {
+     "units": 2.0613090499999998,
+     "tokens": {
+      "input": 9671,
+      "output": 122268,
+      "reasoning": 0,
+      "cache_read": 9806668,
+      "cache_write": 367705
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 0.019182800000000003,
+       "tokens": 102255,
+       "used": 0.0005217133307620884
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 2.04212625,
+       "tokens": 10204057,
+       "used": 0.05206192914533474
+      }
+     ],
+     "used": 0.05258364247609683
+    }
+   }
+  },
+  {
+   "date": "2026-06-10",
+   "units": 1.5233405,
+   "tools": {
+    "agy": {
+     "units": 1.5233405,
+     "tokens": {
+      "input": 1872,
+      "output": 80462,
+      "reasoning": 0,
+      "cache_read": 6979760,
+      "cache_write": 336946
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 1.2560478,
+       "tokens": 6341367,
+       "used": 0.03283517099542523
+      },
+      {
+       "model": "gemini-flash",
+       "units": 0.2672927,
+       "tokens": 1057673,
+       "used": 0.005476559519776161
+      }
+     ],
+     "used": 0.0383117305152014
+    }
+   }
+  },
+  {
+   "date": "2026-06-11",
+   "units": 11.72613495,
+   "tools": {
+    "opencode": {
+     "units": 1.0667101499999998,
+     "tokens": {
+      "input": 14004,
+      "output": 60327,
+      "reasoning": 0,
+      "cache_read": 5248449,
+      "cache_write": 180981
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 1.0667101499999998,
+       "tokens": 5503761,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "claude": {
+     "units": 6.7378049,
+     "tokens": {
+      "input": 15097,
+      "output": 318728,
+      "reasoning": 0,
+      "cache_read": 32992954,
+      "cache_write": 1463818
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 2.9741408,
+       "tokens": 17397365,
+       "used": 0.08876277189999296
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 3.7636641,
+       "tokens": 17393232,
+       "used": 0.08874168499767973
+      }
+     ],
+     "used": 0.1775044568976727
+    },
+    "agy": {
+     "units": 3.9216199,
+     "tokens": {
+      "input": 16964,
+      "output": 246883,
+      "reasoning": 0,
+      "cache_read": 16787734,
+      "cache_write": 793174
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 1.271426,
+       "tokens": 7721496,
+       "used": 0.03998138595361094
+      },
+      {
+       "model": "gemini-flash",
+       "units": 2.6501939,
+       "tokens": 10123259,
+       "used": 0.05241755291816062
+      }
+     ],
+     "used": 0.09239893887177156
+    }
+   }
+  },
+  {
+   "date": "2026-06-12",
+   "units": 3.6612106,
+   "tools": {
+    "opencode": {
+     "units": 3.6612106,
+     "tokens": {
+      "input": 6454,
+      "output": 201364,
+      "reasoning": 0,
+      "cache_read": 13894116,
+      "cache_write": 1006820
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 3.6612106,
+       "tokens": 15108754,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-06-14",
+   "units": 8.390074600000002,
+   "tools": {
+    "claude": {
+     "units": 5.142698000000001,
+     "tokens": {
+      "input": 8185,
+      "output": 270454,
+      "reasoning": 0,
+      "cache_read": 23667080,
+      "cache_write": 1132428
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 2.9038576500000004,
+       "tokens": 11885679,
+       "used": 0.06064170142740216
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 2.2388403500000003,
+       "tokens": 13192468,
+       "used": 0.06730904524230862
+      }
+     ],
+     "used": 0.12795074666971076
+    },
+    "opencode": {
+     "units": 3.2473766,
+     "tokens": {
+      "input": 12992,
+      "output": 242276,
+      "reasoning": 0,
+      "cache_read": 11144696,
+      "cache_write": 726828
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 3.2473766,
+       "tokens": 12126792,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-06-16",
+   "units": 8.11021015,
+   "tools": {
+    "claude": {
+     "units": 3.62869495,
+     "tokens": {
+      "input": 16797,
+      "output": 241540,
+      "reasoning": 0,
+      "cache_read": 14373467,
+      "cache_write": 773481
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 0.9755497,
+       "tokens": 4996810,
+       "used": 0.02549413122375738
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 2.65314525,
+       "tokens": 10408475,
+       "used": 0.05310488641537263
+      }
+     ],
+     "used": 0.07859901763913
+    },
+    "agy": {
+     "units": 4.4815152000000005,
+     "tokens": {
+      "input": 21770,
+      "output": 283149,
+      "reasoning": 0,
+      "cache_read": 14109827,
+      "cache_write": 1306414
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 1.6402372000000003,
+       "tokens": 6089978,
+       "used": 0.031533495693969106
+      },
+      {
+       "model": "gemini-flash",
+       "units": 2.841278,
+       "tokens": 9631182,
+       "used": 0.04986961137213185
+      }
+     ],
+     "used": 0.08140310706610095
+    }
+   }
+  },
+  {
+   "date": "2026-06-17",
+   "units": 4.0263016,
+   "tools": {
+    "opencode": {
+     "units": 1.4978828,
+     "tokens": {
+      "input": 5646,
+      "output": 116581,
+      "reasoning": 0,
+      "cache_read": 6178793,
+      "cache_write": 233162
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 1.4978828,
+       "tokens": 6534182,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "agy": {
+     "units": 2.5284188,
+     "tokens": {
+      "input": 13421,
+      "output": 131858,
+      "reasoning": 0,
+      "cache_read": 13348528,
+      "cache_write": 416684
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 0.325918,
+       "tokens": 1170318,
+       "used": 0.006059827738880918
+      },
+      {
+       "model": "gemini-flash",
+       "units": 2.2025007999999997,
+       "tokens": 12740173,
+       "used": 0.0659677572621644
+      }
+     ],
+     "used": 0.07202758500104532
+    }
+   }
+  },
+  {
+   "date": "2026-06-18",
+   "units": 4.101008950000001,
+   "tools": {
+    "opencode": {
+     "units": 0.238562,
+     "tokens": {
+      "input": 15614,
+      "output": 13512,
+      "reasoning": 0,
+      "cache_read": 878280,
+      "cache_write": 54048
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 0.238562,
+       "tokens": 961454,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "claude": {
+     "units": 3.8624469500000003,
+     "tokens": {
+      "input": 30374,
+      "output": 238643,
+      "reasoning": 0,
+      "cache_read": 13255367,
+      "cache_write": 1050657
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 2.3526762000000003,
+       "tokens": 9851227,
+       "used": 0.050261761774616553
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 1.50977075,
+       "tokens": 4723814,
+       "used": 0.024101283417344715
+      }
+     ],
+     "used": 0.07436304519196127
+    }
+   }
+  },
+  {
+   "date": "2026-06-20",
+   "units": 5.9104915,
+   "tools": {
+    "claude": {
+     "units": 1.5690207999999999,
+     "tokens": {
+      "input": 21793,
+      "output": 77711,
+      "reasoning": 0,
+      "cache_read": 9643953,
+      "cache_write": 155422
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 0.13505879999999998,
+       "tokens": 511842,
+       "used": 0.002611459533948744
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 1.433962,
+       "tokens": 9387037,
+       "used": 0.04789342662223815
+      }
+     ],
+     "used": 0.050504886156186896
+    },
+    "opencode": {
+     "units": 4.3414707,
+     "tokens": {
+      "input": 19944,
+      "output": 236149,
+      "reasoning": 0,
+      "cache_read": 19600367,
+      "cache_write": 944596
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 4.3414707,
+       "tokens": 20801056,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-06-22",
+   "units": 17.06940195,
+   "tools": {
+    "claude": {
+     "units": 7.881468999999999,
+     "tokens": {
+      "input": 28746,
+      "output": 432635,
+      "reasoning": 0,
+      "cache_read": 46079605,
+      "cache_write": 865270
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 3.725195,
+       "tokens": 19682411,
+       "used": 0.10042126253228074
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 4.156274,
+       "tokens": 27723845,
+       "used": 0.14144931315321374
+      }
+     ],
+     "used": 0.24187057568549447
+    },
+    "opencode": {
+     "units": 0.1229179,
+     "tokens": {
+      "input": 7763,
+      "output": 6958,
+      "reasoning": 0,
+      "cache_read": 368774,
+      "cache_write": 34790
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 0.1229179,
+       "tokens": 418285,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "agy": {
+     "units": 9.06501505,
+     "tokens": {
+      "input": 23687,
+      "output": 395823,
+      "reasoning": 0,
+      "cache_read": 45883193,
+      "cache_write": 1979115
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 4.748138300000001,
+       "tokens": 27301751,
+       "used": 0.14136662687390936
+      },
+      {
+       "model": "gemini-flash",
+       "units": 4.31687675,
+       "tokens": 20980067,
+       "used": 0.10863337312609066
+      }
+     ],
+     "used": 0.25
+    }
+   }
+  },
+  {
+   "date": "2026-06-24",
+   "units": 3.3672123999999997,
+   "tools": {
+    "agy": {
+     "units": 3.3672123999999997,
+     "tokens": {
+      "input": 15628,
+      "output": 166642,
+      "reasoning": 0,
+      "cache_read": 17853044,
+      "cache_write": 586456
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 1.6433483999999998,
+       "tokens": 9698610,
+       "used": 0.050218749012309355
+      },
+      {
+       "model": "gemini-flash",
+       "units": 1.723864,
+       "tokens": 8923160,
+       "used": 0.046203521168154855
+      }
+     ],
+     "used": 0.0964222701804642
+    }
+   }
+  },
+  {
+   "date": "2026-06-25",
+   "units": 12.30336335,
+   "tools": {
+    "claude": {
+     "units": 4.0362478,
+     "tokens": {
+      "input": 6549,
+      "output": 215533,
+      "reasoning": 0,
+      "cache_read": 15829913,
+      "cache_write": 1095234
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 3.6379794000000003,
+       "tokens": 15248568,
+       "used": 0.07779943475264972
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 0.3982684,
+       "tokens": 1898661,
+       "used": 0.00968712292110975
+      }
+     ],
+     "used": 0.08748655767375947
+    },
+    "agy": {
+     "units": 5.94713705,
+     "tokens": {
+      "input": 14321,
+      "output": 375564,
+      "reasoning": 0,
+      "cache_read": 19979673,
+      "cache_write": 1645623
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 2.48385475,
+       "tokens": 9472996,
+       "used": 0.04905053492393348
+      },
+      {
+       "model": "gemini-flash",
+       "units": 3.4632823,
+       "tokens": 12542185,
+       "used": 0.06494258874013402
+      }
+     ],
+     "used": 0.1139931236640675
+    },
+    "opencode": {
+     "units": 2.3199785,
+     "tokens": {
+      "input": 2855,
+      "output": 164335,
+      "reasoning": 0,
+      "cache_read": 10846110,
+      "cache_write": 328670
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 2.3199785,
+       "tokens": 11341970,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-06-26",
+   "units": 16.1921933,
+   "tools": {
+    "opencode": {
+     "units": 0.8042271000000001,
+     "tokens": {
+      "input": 13759,
+      "output": 35447,
+      "reasoning": 0,
+      "cache_read": 3473806,
+      "cache_write": 212682
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 0.8042271000000001,
+       "tokens": 3735694,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "claude": {
+     "units": 11.4229868,
+     "tokens": {
+      "input": 11868,
+      "output": 456871,
+      "reasoning": 0,
+      "cache_read": 62568113,
+      "cache_write": 2295962
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 6.098012,
+       "tokens": 33269736,
+       "used": 0.16974490031915662
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 5.324974800000001,
+       "tokens": 32063078,
+       "used": 0.16358843301417672
+      }
+     ],
+     "used": 0.3333333333333333
+    },
+    "agy": {
+     "units": 3.9649794,
+     "tokens": {
+      "input": 17679,
+      "output": 175985,
+      "reasoning": 0,
+      "cache_read": 21874504,
+      "cache_write": 703940
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 1.6546506,
+       "tokens": 9089976,
+       "used": 0.047067283174796776
+      },
+      {
+       "model": "gemini-flash",
+       "units": 2.3103287999999997,
+       "tokens": 13682132,
+       "used": 0.07084515748764887
+      }
+     ],
+     "used": 0.11791244066244565
+    }
+   }
+  },
+  {
+   "date": "2026-07-01",
+   "units": 10.51784585,
+   "tools": {
+    "claude": {
+     "units": 4.8064426000000005,
+     "tokens": {
+      "input": 16027,
+      "output": 242995,
+      "reasoning": 0,
+      "cache_read": 24458181,
+      "cache_write": 903698
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 2.0551152000000004,
+       "tokens": 8153652,
+       "used": 0.04160059598841097
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 2.7513274000000005,
+       "tokens": 17467249,
+       "used": 0.08911932575464043
+      }
+     ],
+     "used": 0.13071992174305141
+    },
+    "opencode": {
+     "units": 2.0604945,
+     "tokens": {
+      "input": 15301,
+      "output": 171865,
+      "reasoning": 0,
+      "cache_read": 7562060,
+      "cache_write": 343730
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 2.0604945,
+       "tokens": 8092956,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "agy": {
+     "units": 3.6509087500000006,
+     "tokens": {
+      "input": 30446,
+      "output": 222723,
+      "reasoning": 0,
+      "cache_read": 19478190,
+      "cache_write": 447223
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 0.056794550000000006,
+       "tokens": 278653,
+       "used": 0.0014428464561959948
+      },
+      {
+       "model": "gemini-flash",
+       "units": 3.5941142000000004,
+       "tokens": 19899929,
+       "used": 0.10304049135018073
+      }
+     ],
+     "used": 0.10448333780637672
+    }
+   }
+  },
+  {
+   "date": "2026-07-02",
+   "units": 1.4334265,
+   "tools": {
+    "claude": {
+     "units": 1.4334265,
+     "tokens": {
+      "input": 8872,
+      "output": 65307,
+      "reasoning": 0,
+      "cache_read": 6082170,
+      "cache_write": 391842
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 0.3391079,
+       "tokens": 1704818,
+       "used": 0.008698120161587814
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 1.0943186,
+       "tokens": 4843373,
+       "used": 0.024711283164179438
+      }
+     ],
+     "used": 0.03340940332576725
+    }
+   }
+  },
+  {
+   "date": "2026-07-03",
+   "units": 7.593889,
+   "tools": {
+    "agy": {
+     "units": 6.2891698,
+     "tokens": {
+      "input": 11865,
+      "output": 390406,
+      "reasoning": 0,
+      "cache_read": 23304548,
+      "cache_write": 1595856
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 3.6272528,
+       "tokens": 12225967,
+       "used": 0.06330523324535957
+      },
+      {
+       "model": "gemini-flash",
+       "units": 2.661917,
+       "tokens": 13076708,
+       "used": 0.06771031281382155
+      }
+     ],
+     "used": 0.13101554605918111
+    },
+    "opencode": {
+     "units": 1.3047192,
+     "tokens": {
+      "input": 11241,
+      "output": 97254,
+      "reasoning": 0,
+      "cache_read": 5640732,
+      "cache_write": 194508
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 1.3047192,
+       "tokens": 5943735,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-07-06",
+   "units": 11.4008252,
+   "tools": {
+    "claude": {
+     "units": 3.204262,
+     "tokens": {
+      "input": 14936,
+      "output": 190255,
+      "reasoning": 0,
+      "cache_read": 12233385,
+      "cache_write": 811770
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 2.039205,
+       "tokens": 7559333,
+       "used": 0.03856833208908875
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 1.165057,
+       "tokens": 5691013,
+       "used": 0.029036011418907094
+      }
+     ],
+     "used": 0.06760434350799585
+    },
+    "agy": {
+     "units": 4.9645092,
+     "tokens": {
+      "input": 29814,
+      "output": 226264,
+      "reasoning": 0,
+      "cache_read": 23892252,
+      "cache_write": 1131320
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 4.6683255,
+       "tokens": 24269388,
+       "used": 0.1256652556040868
+      },
+      {
+       "model": "gemini-flash",
+       "units": 0.2961837,
+       "tokens": 1010262,
+       "used": 0.005231068556697679
+      }
+     ],
+     "used": 0.1308963241607845
+    },
+    "opencode": {
+     "units": 3.232054,
+     "tokens": {
+      "input": 18126,
+      "output": 174670,
+      "reasoning": 0,
+      "cache_read": 10305530,
+      "cache_write": 1048020
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 3.232054,
+       "tokens": 11546346,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-07-09",
+   "units": 7.15778555,
+   "tools": {
+    "opencode": {
+     "units": 2.248536,
+     "tokens": {
+      "input": 1782,
+      "output": 110135,
+      "reasoning": 0,
+      "cache_read": 8700665,
+      "cache_write": 660810
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 2.248536,
+       "tokens": 9473392,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "agy": {
+     "units": 4.90924955,
+     "tokens": {
+      "input": 23824,
+      "output": 237629,
+      "reasoning": 0,
+      "cache_read": 22255343,
+      "cache_write": 1177397
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 4.78464425,
+       "tokens": 23005049,
+       "used": 0.11911859346307134
+      },
+      {
+       "model": "gemini-flash",
+       "units": 0.1246053,
+       "tokens": 689144,
+       "used": 0.0035683411921232956
+      }
+     ],
+     "used": 0.12268693465519463
+    }
+   }
+  },
+  {
+   "date": "2026-07-10",
+   "units": 11.5096858,
+   "tools": {
+    "claude": {
+     "units": 6.600001100000001,
+     "tokens": {
+      "input": 8295,
+      "output": 330067,
+      "reasoning": 0,
+      "cache_read": 30379336,
+      "cache_write": 1522750
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 1.9388097,
+       "tokens": 11103291,
+       "used": 0.05664989418640379
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 4.661191400000001,
+       "tokens": 21137157,
+       "used": 0.10784349500084292
+      }
+     ],
+     "used": 0.1644933891872467
+    },
+    "agy": {
+     "units": 4.9096847,
+     "tokens": {
+      "input": 12637,
+      "output": 266702,
+      "reasoning": 0,
+      "cache_read": 24333852,
+      "cache_write": 904122
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 4.3162075,
+       "tokens": 23679111,
+       "used": 0.12260884107553696
+      },
+      {
+       "model": "gemini-flash",
+       "units": 0.5934771999999999,
+       "tokens": 1838202,
+       "used": 0.009518086083668184
+      }
+     ],
+     "used": 0.13212692715920515
+    }
+   }
+  },
+  {
+   "date": "2026-07-12",
+   "units": 5.3609193500000005,
+   "tools": {
+    "claude": {
+     "units": 4.60341175,
+     "tokens": {
+      "input": 26013,
+      "output": 285676,
+      "reasoning": 0,
+      "cache_read": 17334425,
+      "cache_write": 1132461
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 2.89552525,
+       "tokens": 12617855,
+       "used": 0.06437732295851617
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 1.7078865,
+       "tokens": 6160720,
+       "used": 0.031432494754218505
+      }
+     ],
+     "used": 0.09580981771273468
+    },
+    "opencode": {
+     "units": 0.7575076,
+     "tokens": {
+      "input": 2298,
+      "output": 45632,
+      "reasoning": 0,
+      "cache_read": 2418496,
+      "cache_write": 228160
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 0.7575076,
+       "tokens": 2694586,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-07-13",
+   "units": 0.680905,
+   "tools": {
+    "opencode": {
+     "units": 0.680905,
+     "tokens": {
+      "input": 1525,
+      "output": 33800,
+      "reasoning": 0,
+      "cache_read": 3413800,
+      "cache_write": 135200
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 0.680905,
+       "tokens": 3584325,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-07-15",
+   "units": 10.638110600000001,
+   "tools": {
+    "claude": {
+     "units": 8.094841500000001,
+     "tokens": {
+      "input": 13902,
+      "output": 330204,
+      "reasoning": 0,
+      "cache_read": 43661445,
+      "cache_write": 1651020
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 3.9071555499999997,
+       "tokens": 21064501,
+       "used": 0.1074727981766304
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 4.1876859500000005,
+       "tokens": 24592070,
+       "used": 0.1254707422623288
+      }
+     ],
+     "used": 0.2329435404389592
+    },
+    "agy": {
+     "units": 2.5432691,
+     "tokens": {
+      "input": 35697,
+      "output": 153953,
+      "reasoning": 0,
+      "cache_read": 9577121,
+      "cache_write": 624076
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 0.7082216000000001,
+       "tokens": 3418037,
+       "used": 0.01769836525211209
+      },
+      {
+       "model": "gemini-flash",
+       "units": 1.8350475,
+       "tokens": 6972810,
+       "used": 0.03610474029789019
+      }
+     ],
+     "used": 0.053803105550002284
+    }
+   }
+  },
+  {
+   "date": "2026-07-16",
+   "units": 8.231020000000001,
+   "tools": {
+    "claude": {
+     "units": 8.231020000000001,
+     "tokens": {
+      "input": 7759,
+      "output": 412075,
+      "reasoning": 0,
+      "cache_read": 36259535,
+      "cache_write": 2029546
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 3.247001,
+       "tokens": 9918806,
+       "used": 0.05060655533170003
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 4.984019,
+       "tokens": 28790109,
+       "used": 0.1468894788459594
+      }
+     ],
+     "used": 0.19749603417765943
+    }
+   }
+  },
+  {
+   "date": "2026-07-18",
+   "units": 10.98968195,
+   "tools": {
+    "agy": {
+     "units": 3.8032930499999997,
+     "tokens": {
+      "input": 31331,
+      "output": 184024,
+      "reasoning": 0,
+      "cache_read": 15734058,
+      "cache_write": 1022749
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 1.51278925,
+       "tokens": 6286606,
+       "used": 0.032551622227646855
+      },
+      {
+       "model": "gemini-flash",
+       "units": 2.2905037999999998,
+       "tokens": 10685556,
+       "used": 0.055329088892220255
+      }
+     ],
+     "used": 0.08788071111986712
+    },
+    "opencode": {
+     "units": 1.3574357,
+     "tokens": {
+      "input": 5957,
+      "output": 115511,
+      "reasoning": 0,
+      "cache_read": 4851462,
+      "cache_write": 231022
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 1.3574357,
+       "tokens": 5203952,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "claude": {
+     "units": 5.8289532,
+     "tokens": {
+      "input": 31256,
+      "output": 280568,
+      "reasoning": 0,
+      "cache_read": 33427272,
+      "cache_write": 841704
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 3.0530677,
+       "tokens": 16788453,
+       "used": 0.0856560533271994
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 2.7758855,
+       "tokens": 17792347,
+       "used": 0.09077800220473181
+      }
+     ],
+     "used": 0.17643405553193123
+    }
+   }
+  },
+  {
+   "date": "2026-07-19",
+   "units": 4.14614475,
+   "tools": {
+    "claude": {
+     "units": 1.2590563000000001,
+     "tokens": {
+      "input": 26431,
+      "output": 58915,
+      "reasoning": 0,
+      "cache_read": 5818703,
+      "cache_write": 284944
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 0.6801725,
+       "tokens": 3439149,
+       "used": 0.017546818050727157
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 0.5788838000000001,
+       "tokens": 2749844,
+       "used": 0.014029927850140768
+      }
+     ],
+     "used": 0.031576745900867925
+    },
+    "agy": {
+     "units": 2.8870884500000003,
+     "tokens": {
+      "input": 11815,
+      "output": 195011,
+      "reasoning": 0,
+      "cache_read": 10858347,
+      "cache_write": 651507
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 2.29173725,
+       "tokens": 8471232,
+       "used": 0.04386346843857454
+      },
+      {
+       "model": "gemini-flash",
+       "units": 0.5953512,
+       "tokens": 3245448,
+       "used": 0.01680471104049976
+      }
+     ],
+     "used": 0.0606681794790743
+    }
+   }
+  },
+  {
+   "date": "2026-07-21",
+   "units": 6.16459505,
+   "tools": {
+    "agy": {
+     "units": 1.1869382000000002,
+     "tokens": {
+      "input": 6687,
+      "output": 58757,
+      "reasoning": 0,
+      "cache_read": 6111262,
+      "cache_write": 220272
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 0.14467040000000003,
+       "tokens": 895013,
+       "used": 0.004634317001070672
+      },
+      {
+       "model": "gemini-flash",
+       "units": 1.0422678,
+       "tokens": 5501965,
+       "used": 0.02848880400485334
+      }
+     ],
+     "used": 0.03312312100592401
+    },
+    "claude": {
+     "units": 4.97765685,
+     "tokens": {
+      "input": 17108,
+      "output": 230971,
+      "reasoning": 0,
+      "cache_read": 29173351,
+      "cache_write": 710687
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 4.57858565,
+       "tokens": 27934317,
+       "used": 0.14252315842388175
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 0.3990712,
+       "tokens": 2197800,
+       "used": 0.011213354440848056
+      }
+     ],
+     "used": 0.1537365128647298
+    }
+   }
+  },
+  {
+   "date": "2026-07-23",
+   "units": 6.105856200000001,
+   "tools": {
+    "opencode": {
+     "units": 1.2837661,
+     "tokens": {
+      "input": 16556,
+      "output": 67226,
+      "reasoning": 0,
+      "cache_read": 6789826,
+      "cache_write": 201678
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 1.2837661,
+       "tokens": 7075286,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "claude": {
+     "units": 4.8220901000000005,
+     "tokens": {
+      "input": 19268,
+      "output": 218591,
+      "reasoning": 0,
+      "cache_read": 23845946,
+      "cache_write": 1060218
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 3.7936567,
+       "tokens": 19478588,
+       "used": 0.09938134100065958
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 1.0284334,
+       "tokens": 5665435,
+       "used": 0.028905510381557014
+      }
+     ],
+     "used": 0.1282868513822166
+    }
+   }
+  },
+  {
+   "date": "2026-07-25",
+   "units": 9.1047786,
+   "tools": {
+    "opencode": {
+     "units": 0.8112895999999999,
+     "tokens": {
+      "input": 8761,
+      "output": 44834,
+      "reasoning": 0,
+      "cache_read": 2421036,
+      "cache_write": 269004
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 0.8112895999999999,
+       "tokens": 2743635,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "agy": {
+     "units": 3.1140539,
+     "tokens": {
+      "input": 30995,
+      "output": 150627,
+      "reasoning": 0,
+      "cache_read": 18866964,
+      "cache_write": 354582
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 0.3078594,
+       "tokens": 1398417,
+       "used": 0.007240908989798189
+      },
+      {
+       "model": "gemini-flash",
+       "units": 2.8061945,
+       "tokens": 18004751,
+       "used": 0.09322738737799807
+      }
+     ],
+     "used": 0.10046829636779626
+    },
+    "claude": {
+     "units": 5.1794351,
+     "tokens": {
+      "input": 29925,
+      "output": 260710,
+      "reasoning": 0,
+      "cache_read": 22165226,
+      "cache_write": 1303550
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 1.567684,
+       "tokens": 8417821,
+       "used": 0.0429484077225471
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 3.6117511,
+       "tokens": 15341590,
+       "used": 0.07827404056609796
+      }
+     ],
+     "used": 0.12122244828864508
+    }
+   }
+  },
+  {
+   "date": "2026-07-26",
+   "units": 14.44383015,
+   "tools": {
+    "claude": {
+     "units": 4.64171075,
+     "tokens": {
+      "input": 4448,
+      "output": 247980,
+      "reasoning": 0,
+      "cache_read": 22914315,
+      "cache_write": 884745
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 3.69194175,
+       "tokens": 20107266,
+       "used": 0.10258890731386527
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 0.949769,
+       "tokens": 3944222,
+       "used": 0.020123741595864317
+      }
+     ],
+     "used": 0.1227126489097296
+    },
+    "opencode": {
+     "units": 1.6607478,
+     "tokens": {
+      "input": 10260,
+      "output": 67093,
+      "reasoning": 0,
+      "cache_read": 8118253,
+      "cache_write": 402558
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 1.6607478,
+       "tokens": 8598164,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "agy": {
+     "units": 8.1413716,
+     "tokens": {
+      "input": 11551,
+      "output": 440442,
+      "reasoning": 0,
+      "cache_read": 45809406,
+      "cache_write": 1077336
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 5.085336,
+       "tokens": 33192984,
+       "used": 0.1718710343508606
+      },
+      {
+       "model": "gemini-flash",
+       "units": 3.0560356,
+       "tokens": 14145751,
+       "used": 0.07324574542739878
+      }
+     ],
+     "used": 0.24511677977825938
+    }
+   }
+  },
+  {
+   "date": "2026-07-28",
+   "units": 4.71558215,
+   "tools": {
+    "agy": {
+     "units": 4.67312665,
+     "tokens": {
+      "input": 3258,
+      "output": 295535,
+      "reasoning": 0,
+      "cache_read": 15707524,
+      "cache_write": 1297153
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 3.96749785,
+       "tokens": 14594047,
+       "used": 0.07556699190573148
+      },
+      {
+       "model": "gemini-flash",
+       "units": 0.7056288000000001,
+       "tokens": 2709423,
+       "used": 0.014029209712028656
+      }
+     ],
+     "used": 0.08959620161776012
+    },
+    "opencode": {
+     "units": 0.0424555,
+     "tokens": {
+      "input": 18683,
+      "output": 1285,
+      "reasoning": 0,
+      "cache_read": 109225,
+      "cache_write": 5140
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 0.0424555,
+       "tokens": 134333,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-07-30",
+   "units": 3.120044,
+   "tools": {
+    "opencode": {
+     "units": 3.120044,
+     "tokens": {
+      "input": 9968,
+      "output": 153584,
+      "reasoning": 0,
+      "cache_read": 17662160,
+      "cache_write": 460752
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 3.120044,
+       "tokens": 18286464,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-08-01",
+   "units": 6.18845795,
+   "tools": {
+    "claude": {
+     "units": 1.7144006499999997,
+     "tokens": {
+      "input": 11320,
+      "output": 123087,
+      "reasoning": 0,
+      "cache_read": 6260694,
+      "cache_write": 369261
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 0.10158425,
+       "tokens": 584147,
+       "used": 0.002980365527599449
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 1.6128163999999998,
+       "tokens": 6180215,
+       "used": 0.03153195983057865
+      }
+     ],
+     "used": 0.0345123253581781
+    },
+    "agy": {
+     "units": 4.4740573,
+     "tokens": {
+      "input": 10878,
+      "output": 232615,
+      "reasoning": 0,
+      "cache_read": 21279968,
+      "cache_write": 937686
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 4.3828772,
+       "tokens": 21993131,
+       "used": 0.1138789502499678
+      },
+      {
+       "model": "gemini-flash",
+       "units": 0.0911801,
+       "tokens": 468016,
+       "used": 0.002423355309445887
+      }
+     ],
+     "used": 0.11630230555941369
+    }
+   }
+  },
+  {
+   "date": "2026-08-02",
+   "units": 8.1723977,
+   "tools": {
+    "agy": {
+     "units": 1.0391949500000002,
+     "tokens": {
+      "input": 23026,
+      "output": 82471,
+      "reasoning": 0,
+      "cache_read": 3349027,
+      "cache_write": 215129
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 0.761542,
+       "tokens": 2832415,
+       "used": 0.014666053999872168
+      },
+      {
+       "model": "gemini-flash",
+       "units": 0.27765295,
+       "tokens": 837238,
+       "used": 0.004335161944399028
+      }
+     ],
+     "used": 0.019001215944271194
+    },
+    "opencode": {
+     "units": 0.6730185,
+     "tokens": {
+      "input": 7887,
+      "output": 49269,
+      "reasoning": 0,
+      "cache_read": 2956140,
+      "cache_write": 98538
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 0.6730185,
+       "tokens": 3111834,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "claude": {
+     "units": 6.460184249999999,
+     "tokens": {
+      "input": 10100,
+      "output": 384628,
+      "reasoning": 0,
+      "cache_read": 18235105,
+      "cache_write": 2162747
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 3.9810132,
+       "tokens": 11504673,
+       "used": 0.05869777781192771
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 2.4791710499999997,
+       "tokens": 9287907,
+       "used": 0.04738765729576565
+      }
+     ],
+     "used": 0.10608543510769336
+    }
+   }
+  },
+  {
+   "date": "2026-08-04",
+   "units": 14.754741350000002,
+   "tools": {
+    "agy": {
+     "units": 6.0206604,
+     "tokens": {
+      "input": 11925,
+      "output": 298612,
+      "reasoning": 0,
+      "cache_read": 28167504,
+      "cache_write": 1359140
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 1.992253,
+       "tokens": 7107997,
+       "used": 0.03680472947393986
+      },
+      {
+       "model": "gemini-flash",
+       "units": 4.0284074,
+       "tokens": 22729184,
+       "used": 0.11769018308299824
+      }
+     ],
+     "used": 0.1544949125569381
+    },
+    "opencode": {
+     "units": 2.88683125,
+     "tokens": {
+      "input": 17742,
+      "output": 188137,
+      "reasoning": 0,
+      "cache_read": 7525480,
+      "cache_write": 940685
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 2.88683125,
+       "tokens": 8672044,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "claude": {
+     "units": 5.847249700000001,
+     "tokens": {
+      "input": 29335,
+      "output": 243658,
+      "reasoning": 0,
+      "cache_read": 31310022,
+      "cache_write": 1174898
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 5.5079675,
+       "tokens": 31311050,
+       "used": 0.15975152496365252
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 0.33928220000000003,
+       "tokens": 1446863,
+       "used": 0.007382012761101437
+      }
+     ],
+     "used": 0.16713353772475395
+    }
+   }
+  },
+  {
+   "date": "2026-08-05",
+   "units": 10.506782350000002,
+   "tools": {
+    "claude": {
+     "units": 4.5109142,
+     "tokens": {
+      "input": 12915,
+      "output": 220076,
+      "reasoning": 0,
+      "cache_read": 18293317,
+      "cache_write": 1254630
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 0.7845495,
+       "tokens": 4618914,
+       "used": 0.02356607508135192
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 3.7263647,
+       "tokens": 15162024,
+       "used": 0.0773578802223336
+      }
+     ],
+     "used": 0.10092395530368553
+    },
+    "agy": {
+     "units": 5.995868150000001,
+     "tokens": {
+      "input": 24174,
+      "output": 248802,
+      "reasoning": 0,
+      "cache_read": 31247129,
+      "cache_write": 1282377
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 4.516544400000001,
+       "tokens": 23954426,
+       "used": 0.12403440359267333
+      },
+      {
+       "model": "gemini-flash",
+       "units": 1.47932375,
+       "tokens": 8848056,
+       "used": 0.04581463771724586
+      }
+     ],
+     "used": 0.16984904130991918
+    }
+   }
+  },
+  {
+   "date": "2026-08-07",
+   "units": 5.583354900000001,
+   "tools": {
+    "opencode": {
+     "units": 5.583354900000001,
+     "tokens": {
+      "input": 7836,
+      "output": 237762,
+      "reasoning": 0,
+      "cache_read": 34951014,
+      "cache_write": 713286
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 5.583354900000001,
+       "tokens": 35909898,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-08-08",
+   "units": 18.763569099999998,
+   "tools": {
+    "opencode": {
+     "units": 1.602587,
+     "tokens": {
+      "input": 19801,
+      "output": 86728,
+      "reasoning": 0,
+      "cache_read": 6070960,
+      "cache_write": 433640
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 1.602587,
+       "tokens": 6611129,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "claude": {
+     "units": 9.60635325,
+     "tokens": {
+      "input": 35162,
+      "output": 459238,
+      "reasoning": 0,
+      "cache_read": 52324825,
+      "cache_write": 1634015
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 5.08607625,
+       "tokens": 25300053,
+       "used": 0.12908292913879388
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 4.520277,
+       "tokens": 29153187,
+       "used": 0.14874193234658467
+      }
+     ],
+     "used": 0.27782486148537855
+    },
+    "agy": {
+     "units": 7.55462885,
+     "tokens": {
+      "input": 11152,
+      "output": 375505,
+      "reasoning": 0,
+      "cache_read": 42578081,
+      "cache_write": 1126515
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 4.1144085,
+       "tokens": 22314974,
+       "used": 0.11554543161568605
+      },
+      {
+       "model": "gemini-flash",
+       "units": 3.44022035,
+       "tokens": 21776279,
+       "used": 0.1127561052071403
+      }
+     ],
+     "used": 0.22830153682282636
+    }
+   }
+  },
+  {
+   "date": "2026-08-09",
+   "units": 9.21489845,
+   "tools": {
+    "claude": {
+     "units": 2.93193595,
+     "tokens": {
+      "input": 6383,
+      "output": 172873,
+      "reasoning": 0,
+      "cache_read": 14244492,
+      "cache_write": 509391
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 0.12002220000000001,
+       "tokens": 526977,
+       "used": 0.002688679535524063
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 2.81191375,
+       "tokens": 14406162,
+       "used": 0.0735014107918266
+      }
+     ],
+     "used": 0.07619009032735066
+    },
+    "agy": {
+     "units": 2.9295796000000003,
+     "tokens": {
+      "input": 2538,
+      "output": 221175,
+      "reasoning": 0,
+      "cache_read": 12682291,
+      "cache_write": 442350
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 2.1757102,
+       "tokens": 8478565,
+       "used": 0.043901438218420026
+      },
+      {
+       "model": "gemini-flash",
+       "units": 0.7538694,
+       "tokens": 4869789,
+       "used": 0.025215439277783615
+      }
+     ],
+     "used": 0.06911687749620364
+    },
+    "opencode": {
+     "units": 3.3533828999999997,
+     "tokens": {
+      "input": 1629,
+      "output": 193743,
+      "reasoning": 0,
+      "cache_read": 9299664,
+      "cache_write": 1162458
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 3.3533828999999997,
+       "tokens": 10657494,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-08-10",
+   "units": 6.271600200000001,
+   "tools": {
+    "agy": {
+     "units": 6.271600200000001,
+     "tokens": {
+      "input": 10439,
+      "output": 262922,
+      "reasoning": 0,
+      "cache_read": 33749862,
+      "cache_write": 1257252
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 5.823198550000001,
+       "tokens": 33264766,
+       "used": 0.17224271670963176
+      },
+      {
+       "model": "gemini-flash",
+       "units": 0.44840165000000004,
+       "tokens": 2015709,
+       "used": 0.010437205367867465
+      }
+     ],
+     "used": 0.18267992207749922
+    }
+   }
+  },
+  {
+   "date": "2026-08-13",
+   "units": 13.061362599999999,
+   "tools": {
+    "claude": {
+     "units": 1.9094064,
+     "tokens": {
+      "input": 15003,
+      "output": 104572,
+      "reasoning": 0,
+      "cache_read": 7849234,
+      "cache_write": 469296
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 0.3780549,
+       "tokens": 1504238,
+       "used": 0.007674744679858221
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 1.5313515,
+       "tokens": 6933867,
+       "used": 0.03537715366125206
+      }
+     ],
+     "used": 0.043051898341110284
+    },
+    "opencode": {
+     "units": 1.2715074,
+     "tokens": {
+      "input": 785,
+      "output": 69061,
+      "reasoning": 0,
+      "cache_read": 5801124,
+      "cache_write": 276244
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 1.2715074,
+       "tokens": 6147214,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "agy": {
+     "units": 9.8804488,
+     "tokens": {
+      "input": 19972,
+      "output": 483657,
+      "reasoning": 0,
+      "cache_read": 44258118,
+      "cache_write": 2413104
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 3.5778774,
+       "tokens": 12474729,
+       "used": 0.06459330611784336
+      },
+      {
+       "model": "gemini-flash",
+       "units": 6.302571400000001,
+       "tokens": 34700122,
+       "used": 0.17967489335219317
+      }
+     ],
+     "used": 0.24426819947003653
+    }
+   }
+  },
+  {
+   "date": "2026-08-14",
+   "units": 11.47080425,
+   "tools": {
+    "agy": {
+     "units": 5.92600275,
+     "tokens": {
+      "input": 16951,
+      "output": 343999,
+      "reasoning": 0,
+      "cache_read": 20390630,
+      "cache_write": 1719995
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 3.2394152999999997,
+       "tokens": 10178484,
+       "used": 0.05270350424667108
+      },
+      {
+       "model": "gemini-flash",
+       "units": 2.68658745,
+       "tokens": 12293091,
+       "used": 0.06365279679402296
+      }
+     ],
+     "used": 0.11635630104069404
+    },
+    "claude": {
+     "units": 5.544801499999999,
+     "tokens": {
+      "input": 4754,
+      "output": 242695,
+      "reasoning": 0,
+      "cache_read": 26497925,
+      "cache_write": 1341424
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 4.3196786,
+       "tokens": 21313706,
+       "used": 0.10874426236510594
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 1.2251229,
+       "tokens": 6773092,
+       "used": 0.034556866528561485
+      }
+     ],
+     "used": 0.14330112889366742
+    }
+   }
+  },
+  {
+   "date": "2026-08-18",
+   "units": 5.7008545,
+   "tools": {
+    "claude": {
+     "units": 5.7008545,
+     "tokens": {
+      "input": 22329,
+      "output": 274618,
+      "reasoning": 0,
+      "cache_read": 23605180,
+      "cache_write": 1555934
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 1.5258653,
+       "tokens": 5339075,
+       "used": 0.027240395104773333
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 4.174989200000001,
+       "tokens": 20118986,
+       "used": 0.10264870370755294
+      }
+     ],
+     "used": 0.12988909881232627
+    }
+   }
+  },
+  {
+   "date": "2026-08-19",
+   "units": 14.028818000000001,
+   "tools": {
+    "opencode": {
+     "units": 4.6469465,
+     "tokens": {
+      "input": 7135,
+      "output": 214310,
+      "reasoning": 0,
+      "cache_read": 27645990,
+      "cache_write": 642930
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 4.6469465,
+       "tokens": 28510365,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "claude": {
+     "units": 4.4931205,
+     "tokens": {
+      "input": 24023,
+      "output": 260357,
+      "reasoning": 0,
+      "cache_read": 25164200,
+      "cache_write": 520714
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 1.698399,
+       "tokens": 7485642,
+       "used": 0.03819235461065553
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 2.7947215,
+       "tokens": 18483652,
+       "used": 0.09430509656806353
+      }
+     ],
+     "used": 0.13249745117871906
+    },
+    "agy": {
+     "units": 4.888751,
+     "tokens": {
+      "input": 23833,
+      "output": 270998,
+      "reasoning": 0,
+      "cache_read": 28324330,
+      "cache_write": 541996
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 2.654131,
+       "tokens": 14549107,
+       "used": 0.0753342956141378
+      },
+      {
+       "model": "gemini-flash",
+       "units": 2.23462,
+       "tokens": 14612050,
+       "used": 0.07566021022654947
+      }
+     ],
+     "used": 0.15099450584068727
+    }
+   }
+  },
+  {
+   "date": "2026-08-20",
+   "units": 13.60208425,
+   "tools": {
+    "claude": {
+     "units": 4.08417705,
+     "tokens": {
+      "input": 14430,
+      "output": 212049,
+      "reasoning": 0,
+      "cache_read": 19140708,
+      "cache_write": 876345
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 1.7621693999999999,
+       "tokens": 8095390,
+       "used": 0.04130333852347663
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 2.32200765,
+       "tokens": 12148142,
+       "used": 0.06198080901071652
+      }
+     ],
+     "used": 0.10328414753419315
+    },
+    "opencode": {
+     "units": 4.5047632,
+     "tokens": {
+      "input": 15203,
+      "output": 248042,
+      "reasoning": 0,
+      "cache_read": 13890352,
+      "cache_write": 1488252
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 4.5047632,
+       "tokens": 15641849,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "agy": {
+     "units": 5.0131440000000005,
+     "tokens": {
+      "input": 39093,
+      "output": 248289,
+      "reasoning": 0,
+      "cache_read": 26521185,
+      "cache_write": 864390
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 3.0997552,
+       "tokens": 19561936,
+       "used": 0.10129038637277495
+      },
+      {
+       "model": "gemini-flash",
+       "units": 1.9133888000000001,
+       "tokens": 8111021,
+       "used": 0.04199832015439021
+      }
+     ],
+     "used": 0.14328870652716516
+    }
+   }
+  },
+  {
+   "date": "2026-08-22",
+   "units": 10.084806050000001,
+   "tools": {
+    "agy": {
+     "units": 5.1818744,
+     "tokens": {
+      "input": 22148,
+      "output": 274438,
+      "reasoning": 0,
+      "cache_read": 24153464,
+      "cache_write": 1097752
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 2.7963744000000004,
+       "tokens": 16242207,
+       "used": 0.08410105331990606
+      },
+      {
+       "model": "gemini-flash",
+       "units": 2.3855,
+       "tokens": 9305595,
+       "used": 0.0481837438267134
+      }
+     ],
+     "used": 0.13228479714661945
+    },
+    "opencode": {
+     "units": 2.33873825,
+     "tokens": {
+      "input": 7896,
+      "output": 121715,
+      "reasoning": 0,
+      "cache_read": 12658360,
+      "cache_write": 365145
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 2.33873825,
+       "tokens": 13153116,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "claude": {
+     "units": 2.5641933999999997,
+     "tokens": {
+      "input": 15190,
+      "output": 111844,
+      "reasoning": 0,
+      "cache_read": 12537659,
+      "cache_write": 588814
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 1.8557449,
+       "tokens": 10122796,
+       "used": 0.05164732891091042
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 0.7084485,
+       "tokens": 3130711,
+       "used": 0.01597314227630442
+      }
+     ],
+     "used": 0.06762047118721484
+    }
+   }
+  },
+  {
+   "date": "2026-08-23",
+   "units": 6.81110665,
+   "tools": {
+    "claude": {
+     "units": 2.06798635,
+     "tokens": {
+      "input": 9732,
+      "output": 130351,
+      "reasoning": 0,
+      "cache_read": 9165631,
+      "cache_write": 391949
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 1.2880116000000001,
+       "tokens": 6588054,
+       "used": 0.033612787595525884
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 0.77997475,
+       "tokens": 3109609,
+       "used": 0.015865478155178397
+      }
+     ],
+     "used": 0.049478265750704284
+    },
+    "agy": {
+     "units": 4.7431203,
+     "tokens": {
+      "input": 14805,
+      "output": 233001,
+      "reasoning": 0,
+      "cache_read": 23983053,
+      "cache_write": 932004
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 0.9731293000000001,
+       "tokens": 5870218,
+       "used": 0.030395593223105227
+      },
+      {
+       "model": "gemini-flash",
+       "units": 3.769991,
+       "tokens": 19292645,
+       "used": 0.09989601572169465
+      }
+     ],
+     "used": 0.13029160894479988
+    }
+   }
+  },
+  {
+   "date": "2026-08-25",
+   "units": 0.9649182000000001,
+   "tools": {
+    "opencode": {
+     "units": 0.9649182000000001,
+     "tokens": {
+      "input": 12825,
+      "output": 54718,
+      "reasoning": 0,
+      "cache_read": 5417082,
+      "cache_write": 109436
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 0.9649182000000001,
+       "tokens": 5594061,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-08-27",
+   "units": 7.4542365,
+   "tools": {
+    "agy": {
+     "units": 3.17857285,
+     "tokens": {
+      "input": 18334,
+      "output": 169574,
+      "reasoning": 0,
+      "cache_read": 17467776,
+      "cache_write": 452473
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 2.3031086000000003,
+       "tokens": 13453304,
+       "used": 0.06966030152385728
+      },
+      {
+       "model": "gemini-flash",
+       "units": 0.87546425,
+       "tokens": 4654853,
+       "used": 0.024102515153841143
+      }
+     ],
+     "used": 0.09376281667769842
+    },
+    "claude": {
+     "units": 4.27566365,
+     "tokens": {
+      "input": 26947,
+      "output": 186451,
+      "reasoning": 0,
+      "cache_read": 21511429,
+      "cache_write": 932255
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 0.061541900000000004,
+       "tokens": 325169,
+       "used": 0.001659038697868833
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 4.21412175,
+       "tokens": 22331913,
+       "used": 0.11393923733332534
+      }
+     ],
+     "used": 0.11559827603119417
+    }
+   }
+  },
+  {
+   "date": "2026-08-28",
+   "units": 15.1099918,
+   "tools": {
+    "agy": {
+     "units": 5.17724975,
+     "tokens": {
+      "input": 12783,
+      "output": 251429,
+      "reasoning": 0,
+      "cache_read": 26458430,
+      "cache_write": 1009183
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 3.55688375,
+       "tokens": 17556770,
+       "used": 0.09090777194843823
+      },
+      {
+       "model": "gemini-flash",
+       "units": 1.620366,
+       "tokens": 10175055,
+       "used": 0.05268574911574374
+      }
+     ],
+     "used": 0.14359352106418197
+    },
+    "claude": {
+     "units": 7.794355449999999,
+     "tokens": {
+      "input": 19074,
+      "output": 422699,
+      "reasoning": 0,
+      "cache_read": 30199177,
+      "cache_write": 2113495
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 4.328868849999999,
+       "tokens": 18120475,
+       "used": 0.09245213796138237
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 3.4654866,
+       "tokens": 14633970,
+       "used": 0.07466370574517117
+      }
+     ],
+     "used": 0.16711584370655355
+    },
+    "opencode": {
+     "units": 2.1383866,
+     "tokens": {
+      "input": 15015,
+      "output": 127148,
+      "reasoning": 0,
+      "cache_read": 5340216,
+      "cache_write": 762888
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 2.1383866,
+       "tokens": 6245267,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-08-29",
+   "units": 14.2778481,
+   "tools": {
+    "agy": {
+     "units": 7.56357105,
+     "tokens": {
+      "input": 4033,
+      "output": 443272,
+      "reasoning": 0,
+      "cache_read": 28710743,
+      "cache_write": 1977683
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 4.12303725,
+       "tokens": 19436973,
+       "used": 0.10064333637975273
+      },
+      {
+       "model": "gemini-flash",
+       "units": 3.4405338,
+       "tokens": 11698758,
+       "used": 0.06057538057079789
+      }
+     ],
+     "used": 0.16121871695055062
+    },
+    "claude": {
+     "units": 4.5483265,
+     "tokens": {
+      "input": 18749,
+      "output": 279748,
+      "reasoning": 0,
+      "cache_read": 15691200,
+      "cache_write": 1249374
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 2.1170495,
+       "tokens": 9161671,
+       "used": 0.04674359095160562
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 2.431277,
+       "tokens": 8077400,
+       "used": 0.041211552079582346
+      }
+     ],
+     "used": 0.08795514303118797
+    },
+    "opencode": {
+     "units": 2.16595055,
+     "tokens": {
+      "input": 17828,
+      "output": 120343,
+      "reasoning": 0,
+      "cache_read": 7942638,
+      "cache_write": 601715
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 2.16595055,
+       "tokens": 8682524,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-08-30",
+   "units": 10.60963875,
+   "tools": {
+    "opencode": {
+     "units": 3.0104556500000004,
+     "tokens": {
+      "input": 15072,
+      "output": 195139,
+      "reasoning": 0,
+      "cache_read": 12879174,
+      "cache_write": 585417
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 3.0104556500000004,
+       "tokens": 13674802,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "agy": {
+     "units": 5.9805578,
+     "tokens": {
+      "input": 28683,
+      "output": 295219,
+      "reasoning": 0,
+      "cache_read": 37377323,
+      "cache_write": 590438
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 2.2109018,
+       "tokens": 14505395,
+       "used": 0.07510795782379197
+      },
+      {
+       "model": "gemini-flash",
+       "units": 3.769656,
+       "tokens": 23786268,
+       "used": 0.1231636928004658
+      }
+     ],
+     "used": 0.19827165062425778
+    },
+    "claude": {
+     "units": 1.6186253,
+     "tokens": {
+      "input": 9626,
+      "output": 83502,
+      "reasoning": 0,
+      "cache_read": 6696018,
+      "cache_write": 417510
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 1.348029,
+       "tokens": 6286410,
+       "used": 0.03207377536194905
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 0.2705963,
+       "tokens": 920246,
+       "used": 0.004695169974871535
+      }
+     ],
+     "used": 0.03676894533682058
+    }
+   }
+  },
+  {
+   "date": "2026-08-31",
+   "units": 15.218426449999999,
+   "tools": {
+    "agy": {
+     "units": 5.040161899999999,
+     "tokens": {
+      "input": 24825,
+      "output": 276238,
+      "reasoning": 0,
+      "cache_read": 19076594,
+      "cache_write": 1381190
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 0.56449505,
+       "tokens": 2463698,
+       "used": 0.012756862220888203
+      },
+      {
+       "model": "gemini-flash",
+       "units": 4.47566685,
+       "tokens": 18295149,
+       "used": 0.09473104865272472
+      }
+     ],
+     "used": 0.10748791087361292
+    },
+    "opencode": {
+     "units": 1.8149008500000001,
+     "tokens": {
+      "input": 7047,
+      "output": 121741,
+      "reasoning": 0,
+      "cache_read": 7426201,
+      "cache_write": 365223
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 1.8149008500000001,
+       "tokens": 7920212,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "claude": {
+     "units": 8.3633637,
+     "tokens": {
+      "input": 20874,
+      "output": 367828,
+      "reasoning": 0,
+      "cache_read": 51239947,
+      "cache_write": 1103484
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 5.632112050000001,
+       "tokens": 35905784,
+       "used": 0.18319423171741334
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 2.7312516500000004,
+       "tokens": 16826349,
+       "used": 0.085849401802898
+      }
+     ],
+     "used": 0.26904363352031135
+    }
+   }
+  },
+  {
+   "date": "2026-09-01",
+   "units": 3.5000622999999997,
+   "tools": {
+    "opencode": {
+     "units": 3.5000622999999997,
+     "tokens": {
+      "input": 13642,
+      "output": 175197,
+      "reasoning": 0,
+      "cache_read": 17344503,
+      "cache_write": 700788
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 3.5000622999999997,
+       "tokens": 18234130,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-09-02",
+   "units": 14.16634055,
+   "tools": {
+    "claude": {
+     "units": 7.139939750000001,
+     "tokens": {
+      "input": 16059,
+      "output": 386825,
+      "reasoning": 0,
+      "cache_read": 32241270,
+      "cache_write": 1572503
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 3.8498121000000003,
+       "tokens": 16488771,
+       "used": 0.08412705137727575
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 3.2901276500000005,
+       "tokens": 17727886,
+       "used": 0.0904491169373683
+      }
+     ],
+     "used": 0.17457616831464406
+    },
+    "opencode": {
+     "units": 3.0824,
+     "tokens": {
+      "input": 188,
+      "output": 126840,
+      "reasoning": 0,
+      "cache_read": 18138120,
+      "cache_write": 507360
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 3.0824,
+       "tokens": 18772508,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "agy": {
+     "units": 3.9440007999999995,
+     "tokens": {
+      "input": 23940,
+      "output": 179011,
+      "reasoning": 0,
+      "cache_read": 20242383,
+      "cache_write": 800614
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 2.1141612999999997,
+       "tokens": 12096575,
+       "used": 0.06263525018879777
+      },
+      {
+       "model": "gemini-flash",
+       "units": 1.8298395,
+       "tokens": 9149373,
+       "used": 0.04737483683816546
+      }
+     ],
+     "used": 0.11001008702696323
+    }
+   }
+  },
+  {
+   "date": "2026-09-03",
+   "units": 6.513017800000001,
+   "tools": {
+    "agy": {
+     "units": 6.513017800000001,
+     "tokens": {
+      "input": 24695,
+      "output": 460333,
+      "reasoning": 0,
+      "cache_read": 24464603,
+      "cache_write": 1392158
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 3.7603374000000005,
+       "tokens": 15099720,
+       "used": 0.07818533262355613
+      },
+      {
+       "model": "gemini-flash",
+       "units": 2.7526804000000005,
+       "tokens": 11242069,
+       "used": 0.058210675704050745
+      }
+     ],
+     "used": 0.13639600832760687
+    }
+   }
+  },
+  {
+   "date": "2026-09-04",
+   "units": 4.5296709,
+   "tools": {
+    "claude": {
+     "units": 3.1934836000000004,
+     "tokens": {
+      "input": 21644,
+      "output": 222163,
+      "reasoning": 0,
+      "cache_read": 13666571,
+      "cache_write": 555494
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 1.9515014,
+       "tokens": 7348661,
+       "used": 0.037493466402146194
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 1.2419822000000003,
+       "tokens": 7117211,
+       "used": 0.03631258966844236
+      }
+     ],
+     "used": 0.07380605607058856
+    },
+    "opencode": {
+     "units": 1.3361873,
+     "tokens": {
+      "input": 3426,
+      "output": 66142,
+      "reasoning": 0,
+      "cache_read": 7540188,
+      "cache_write": 198426
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 1.3361873,
+       "tokens": 7808182,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-09-05",
+   "units": 1.6369133,
+   "tools": {
+    "opencode": {
+     "units": 1.6369133,
+     "tokens": {
+      "input": 5102,
+      "output": 91418,
+      "reasoning": 0,
+      "cache_read": 6033588,
+      "cache_write": 457090
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 1.6369133,
+       "tokens": 6587198,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-09-06",
+   "units": 9.545607,
+   "tools": {
+    "agy": {
+     "units": 9.545607,
+     "tokens": {
+      "input": 12895,
+      "output": 441393,
+      "reasoning": 0,
+      "cache_read": 42742845,
+      "cache_write": 2441170
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 5.858187,
+       "tokens": 30918122,
+       "used": 0.16009195221273564
+      },
+      {
+       "model": "gemini-flash",
+       "units": 3.68742,
+       "tokens": 14720181,
+       "used": 0.0762201052578426
+      }
+     ],
+     "used": 0.23631205747057826
+    }
+   }
+  },
+  {
+   "date": "2026-09-07",
+   "units": 14.15087565,
+   "tools": {
+    "claude": {
+     "units": 4.0361350499999995,
+     "tokens": {
+      "input": 8645,
+      "output": 208093,
+      "reasoning": 0,
+      "cache_read": 16864438,
+      "cache_write": 1040465
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 2.7142462999999997,
+       "tokens": 11546354,
+       "used": 0.05891043766562185
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 1.32188875,
+       "tokens": 6575287,
+       "used": 0.033547649322641045
+      }
+     ],
+     "used": 0.0924580869882629
+    },
+    "opencode": {
+     "units": 3.1333554500000003,
+     "tokens": {
+      "input": 2015,
+      "output": 146667,
+      "reasoning": 0,
+      "cache_read": 14813367,
+      "cache_write": 733335
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 3.1333554500000003,
+       "tokens": 15695384,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "agy": {
+     "units": 6.98138515,
+     "tokens": {
+      "input": 21256,
+      "output": 303196,
+      "reasoning": 0,
+      "cache_read": 34676304,
+      "cache_write": 1581215
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 5.75159015,
+       "tokens": 32129567,
+       "used": 0.1663647327861598
+      },
+      {
+       "model": "gemini-flash",
+       "units": 1.229795,
+       "tokens": 4452404,
+       "used": 0.023054247874427596
+      }
+     ],
+     "used": 0.18941898066058738
+    }
+   }
+  },
+  {
+   "date": "2026-09-08",
+   "units": 11.82820785,
+   "tools": {
+    "claude": {
+     "units": 6.944270449999999,
+     "tokens": {
+      "input": 33896,
+      "output": 344222,
+      "reasoning": 0,
+      "cache_read": 31919682,
+      "cache_write": 1597837
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 2.5209759000000003,
+       "tokens": 13332018,
+       "used": 0.06802104069786433
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 4.42329455,
+       "tokens": 20563619,
+       "used": 0.1049172574545261
+      }
+     ],
+     "used": 0.17293829815239042
+    },
+    "agy": {
+     "units": 4.597806200000001,
+     "tokens": {
+      "input": 3604,
+      "output": 277746,
+      "reasoning": 0,
+      "cache_read": 13983522,
+      "cache_write": 1445696
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 1.801927,
+       "tokens": 7509090,
+       "used": 0.03888156199917741
+      },
+      {
+       "model": "gemini-flash",
+       "units": 2.7958792000000003,
+       "tokens": 8201478,
+       "used": 0.04246670040469479
+      }
+     ],
+     "used": 0.0813482624038722
+    },
+    "opencode": {
+     "units": 0.28613120000000003,
+     "tokens": {
+      "input": 10928,
+      "output": 12624,
+      "reasoning": 0,
+      "cache_read": 1805232,
+      "cache_write": 25248
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 0.28613120000000003,
+       "tokens": 1854032,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-09-09",
+   "units": 8.57402205,
+   "tools": {
+    "claude": {
+     "units": 3.42400625,
+     "tokens": {
+      "input": 16913,
+      "output": 145894,
+      "reasoning": 0,
+      "cache_read": 20188170,
+      "cache_write": 527045
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 1.18673625,
+       "tokens": 7023562,
+       "used": 0.03583478484997345
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 2.23727,
+       "tokens": 13854460,
+       "used": 0.07068658229436334
+      }
+     ],
+     "used": 0.10652136714433678
+    },
+    "agy": {
+     "units": 5.1500158,
+     "tokens": {
+      "input": 22654,
+      "output": 235932,
+      "reasoning": 0,
+      "cache_read": 23605368,
+      "cache_write": 1269732
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 2.3935497999999997,
+       "tokens": 13166161,
+       "used": 0.06817349441978345
+      },
+      {
+       "model": "gemini-flash",
+       "units": 2.756466,
+       "tokens": 11967525,
+       "used": 0.06196703798518937
+      }
+     ],
+     "used": 0.1301405324049728
+    }
+   }
+  },
+  {
+   "date": "2026-09-10",
+   "units": 11.9250675,
+   "tools": {
+    "agy": {
+     "units": 8.0282895,
+     "tokens": {
+      "input": 25852,
+      "output": 434905,
+      "reasoning": 0,
+      "cache_read": 36533875,
+      "cache_write": 1739620
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 3.856138,
+       "tokens": 17829814,
+       "used": 0.09232157538061223
+      },
+      {
+       "model": "gemini-flash",
+       "units": 4.1721515,
+       "tokens": 20904438,
+       "used": 0.10824177126056024
+      }
+     ],
+     "used": 0.20056334664117245
+    },
+    "claude": {
+     "units": 3.8967780000000003,
+     "tokens": {
+      "input": 25230,
+      "output": 186608,
+      "reasoning": 0,
+      "cache_read": 21403530,
+      "cache_write": 638524
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 2.7151436,
+       "tokens": 14468288,
+       "used": 0.07381838269918492
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 1.1816343999999999,
+       "tokens": 7785604,
+       "used": 0.03972278514336354
+      }
+     ],
+     "used": 0.11354116784254846
+    }
+   }
+  },
+  {
+   "date": "2026-09-11",
+   "units": 10.6012258,
+   "tools": {
+    "agy": {
+     "units": 5.1413548,
+     "tokens": {
+      "input": 20728,
+      "output": 240218,
+      "reasoning": 0,
+      "cache_read": 22881068,
+      "cache_write": 1305144
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 0.6865196000000001,
+       "tokens": 4240400,
+       "used": 0.021956505448904182
+      },
+      {
+       "model": "gemini-flash",
+       "units": 4.4548352,
+       "tokens": 20206758,
+       "used": 0.10462923123565894
+      }
+     ],
+     "used": 0.12658573668456313
+    },
+    "opencode": {
+     "units": 5.459871,
+     "tokens": {
+      "input": 13404,
+      "output": 232755,
+      "reasoning": 0,
+      "cache_read": 25370295,
+      "cache_write": 1396530
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 5.459871,
+       "tokens": 27012984,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-09-13",
+   "units": 5.8537334,
+   "tools": {
+    "claude": {
+     "units": 5.8537334,
+     "tokens": {
+      "input": 32177,
+      "output": 257829,
+      "reasoning": 0,
+      "cache_read": 28506489,
+      "cache_write": 1345410
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 0.9831732000000001,
+       "tokens": 6062586,
+       "used": 0.030931807100793178
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 4.8705602,
+       "tokens": 24079319,
+       "used": 0.1228546449364123
+      }
+     ],
+     "used": 0.15378645203720548
+    }
+   }
+  },
+  {
+   "date": "2026-09-14",
+   "units": 4.93783695,
+   "tools": {
+    "agy": {
+     "units": 4.93783695,
+     "tokens": {
+      "input": 21032,
+      "output": 233511,
+      "reasoning": 0,
+      "cache_read": 29543287,
+      "cache_write": 635937
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 3.5992002000000003,
+       "tokens": 23056419,
+       "used": 0.11938458386136164
+      },
+      {
+       "model": "gemini-flash",
+       "units": 1.33863675,
+       "tokens": 7377348,
+       "used": 0.03819941080097688
+      }
+     ],
+     "used": 0.15758399466233852
+    }
+   }
+  },
+  {
+   "date": "2026-09-15",
+   "units": 6.77339915,
+   "tools": {
+    "claude": {
+     "units": 6.77339915,
+     "tokens": {
+      "input": 9436,
+      "output": 378202,
+      "reasoning": 0,
+      "cache_read": 32728369,
+      "cache_write": 1280093
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 2.73795095,
+       "tokens": 8734190,
+       "used": 0.044562548104336464
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 4.0354482,
+       "tokens": 25661910,
+       "used": 0.13092915299806313
+      }
+     ],
+     "used": 0.1754917011023996
+    }
+   }
+  },
+  {
+   "date": "2026-09-16",
+   "units": 3.707329,
+   "tools": {
+    "opencode": {
+     "units": 3.707329,
+     "tokens": {
+      "input": 8554,
+      "output": 147951,
+      "reasoning": 0,
+      "cache_read": 22192650,
+      "cache_write": 591804
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 3.707329,
+       "tokens": 22940959,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-09-20",
+   "units": 15.78342215,
+   "tools": {
+    "claude": {
+     "units": 8.074346,
+     "tokens": {
+      "input": 17353,
+      "output": 368221,
+      "reasoning": 0,
+      "cache_read": 44823205,
+      "cache_write": 1386854
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 5.4566146,
+       "tokens": 31440574,
+       "used": 0.16041236695136588
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 2.6177314000000003,
+       "tokens": 15155059,
+       "used": 0.07732234422557298
+      }
+     ],
+     "used": 0.23773471117693884
+    },
+    "opencode": {
+     "units": 0.1165114,
+     "tokens": {
+      "input": 12785,
+      "output": 4304,
+      "reasoning": 0,
+      "cache_read": 499264,
+      "cache_write": 25824
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 0.1165114,
+       "tokens": 542177,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "agy": {
+     "units": 7.59256475,
+     "tokens": {
+      "input": 8631,
+      "output": 390883,
+      "reasoning": 0,
+      "cache_read": 31865000,
+      "cache_write": 1954415
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 5.24154925,
+       "tokens": 26125390,
+       "used": 0.1352755088882527
+      },
+      {
+       "model": "gemini-flash",
+       "units": 2.3510155,
+       "tokens": 8093539,
+       "used": 0.04190779953646319
+      }
+     ],
+     "used": 0.1771833084247159
+    }
+   }
+  },
+  {
+   "date": "2026-09-25",
+   "units": 1.12249835,
+   "tools": {
+    "claude": {
+     "units": 1.12249835,
+     "tokens": {
+      "input": 13201,
+      "output": 63071,
+      "reasoning": 0,
+      "cache_read": 3931736,
+      "cache_write": 320615
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 0.9781913500000001,
+       "tokens": 3588358,
+       "used": 0.018308094510261465
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 0.144307,
+       "tokens": 740265,
+       "used": 0.003776892267337513
+      }
+     ],
+     "used": 0.022084986777598976
+    }
+   }
+  },
+  {
+   "date": "2026-09-27",
+   "units": 3.9086810499999998,
+   "tools": {
+    "claude": {
+     "units": 3.9086810499999998,
+     "tokens": {
+      "input": 23211,
+      "output": 173956,
+      "reasoning": 0,
+      "cache_read": 22903813,
+      "cache_write": 580247
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 2.0122728,
+       "tokens": 13130340,
+       "used": 0.06699206313078754
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 1.89640825,
+       "tokens": 10550887,
+       "used": 0.053831484027816914
+      }
+     ],
+     "used": 0.12082354715860445
+    }
+   }
+  },
+  {
+   "date": "2026-09-28",
+   "units": 6.6931474,
+   "tools": {
+    "claude": {
+     "units": 0.45910710000000005,
+     "tokens": {
+      "input": 14929,
+      "output": 25075,
+      "reasoning": 0,
+      "cache_read": 1844581,
+      "cache_write": 107476
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 0.0616448,
+       "tokens": 174308,
+       "used": 0.0008893335999068809
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 0.39746230000000005,
+       "tokens": 1817753,
+       "used": 0.00927432372140999
+      }
+     ],
+     "used": 0.01016365732131687
+    },
+    "agy": {
+     "units": 6.2340403,
+     "tokens": {
+      "input": 21822,
+      "output": 352050,
+      "reasoning": 0,
+      "cache_read": 24519458,
+      "cache_write": 1600018
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 3.3478063,
+       "tokens": 12871570,
+       "used": 0.06664812207361372
+      },
+      {
+       "model": "gemini-flash",
+       "units": 2.886234,
+       "tokens": 13621778,
+       "used": 0.07053264854277028
+      }
+     ],
+     "used": 0.137180770616384
+    }
+   }
+  },
+  {
+   "date": "2026-09-29",
+   "units": 13.04833855,
+   "tools": {
+    "opencode": {
+     "units": 0.6733911000000001,
+     "tokens": {
+      "input": 3924,
+      "output": 38586,
+      "reasoning": 0,
+      "cache_read": 3318396,
+      "cache_write": 115758
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 0.6733911000000001,
+       "tokens": 3476664,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "agy": {
+     "units": 7.63683135,
+     "tokens": {
+      "input": 28730,
+      "output": 370245,
+      "reasoning": 0,
+      "cache_read": 31871301,
+      "cache_write": 2055797
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 3.5509135499999998,
+       "tokens": 17740806,
+       "used": 0.09186069795466277
+      },
+      {
+       "model": "gemini-flash",
+       "units": 4.0859178,
+       "tokens": 16585267,
+       "used": 0.08587739488185801
+      }
+     ],
+     "used": 0.17773809283652078
+    },
+    "claude": {
+     "units": 4.7381161,
+     "tokens": {
+      "input": 29437,
+      "output": 251739,
+      "reasoning": 0,
+      "cache_read": 20025716,
+      "cache_write": 1157930
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 1.33157,
+       "tokens": 6883508,
+       "used": 0.035120217945405915
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 3.4065461,
+       "tokens": 14581314,
+       "used": 0.07439505054841201
+      }
+     ],
+     "used": 0.10951526849381793
+    }
+   }
+  },
+  {
+   "date": "2026-09-30",
+   "units": 8.281234399999999,
+   "tools": {
+    "claude": {
+     "units": 8.281234399999999,
+     "tokens": {
+      "input": 18376,
+      "output": 391600,
+      "reasoning": 0,
+      "cache_read": 38573584,
+      "cache_write": 1958000
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 3.5930796000000003,
+       "tokens": 18992292,
+       "used": 0.096900219237457
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 4.6881547999999995,
+       "tokens": 21949268,
+       "used": 0.11198695140648107
+      }
+     ],
+     "used": 0.20888717064393808
+    }
+   }
+  },
+  {
+   "date": "2026-10-01",
+   "units": 17.326856,
+   "tools": {
+    "claude": {
+     "units": 4.602919,
+     "tokens": {
+      "input": 14099,
+      "output": 251960,
+      "reasoning": 0,
+      "cache_read": 18920700,
+      "cache_write": 1149560
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 3.278065,
+       "tokens": 15574755,
+       "used": 0.07946366736935592
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 1.324854,
+       "tokens": 4761564,
+       "used": 0.024293886989162905
+      }
+     ],
+     "used": 0.10375755435851883
+    },
+    "opencode": {
+     "units": 3.9570078,
+     "tokens": {
+      "input": 1485,
+      "output": 241928,
+      "reasoning": 0,
+      "cache_read": 18386528,
+      "cache_write": 725784
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 3.9570078,
+       "tokens": 19355725,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "agy": {
+     "units": 8.7669292,
+     "tokens": {
+      "input": 36891,
+      "output": 437128,
+      "reasoning": 0,
+      "cache_read": 40790932,
+      "cache_write": 1972244
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 3.3904967999999998,
+       "tokens": 13462788,
+       "used": 0.06970940903675168
+      },
+      {
+       "model": "gemini-flash",
+       "units": 5.3764324000000006,
+       "tokens": 29774407,
+       "used": 0.1541698730151379
+      }
+     ],
+     "used": 0.2238792820518896
+    }
+   }
+  },
+  {
+   "date": "2026-10-02",
+   "units": 4.8169623,
+   "tools": {
+    "agy": {
+     "units": 4.8169623,
+     "tokens": {
+      "input": 23752,
+      "output": 198883,
+      "reasoning": 0,
+      "cache_read": 24893503,
+      "cache_write": 1047556
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 3.7251179000000003,
+       "tokens": 21585800,
+       "used": 0.11176981778109515
+      },
+      {
+       "model": "gemini-flash",
+       "units": 1.0918443999999998,
+       "tokens": 4577894,
+       "used": 0.02370402663793646
+      }
+     ],
+     "used": 0.13547384441903162
+    }
+   }
+  },
+  {
+   "date": "2026-10-04",
+   "units": 13.9256319,
+   "tools": {
+    "claude": {
+     "units": 5.244918,
+     "tokens": {
+      "input": 30382,
+      "output": 231720,
+      "reasoning": 0,
+      "cache_read": 23770110,
+      "cache_write": 1343140
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 4.654013,
+       "tokens": 21866364,
+       "used": 0.11156396845236147
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 0.590905,
+       "tokens": 3508988,
+       "used": 0.017903142311712864
+      }
+     ],
+     "used": 0.12946711076407433
+    },
+    "opencode": {
+     "units": 3.6869287,
+     "tokens": {
+      "input": 2152,
+      "output": 203018,
+      "reasoning": 0,
+      "cache_read": 14008242,
+      "cache_write": 1015090
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 3.6869287,
+       "tokens": 15228502,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "agy": {
+     "units": 4.9937852,
+     "tokens": {
+      "input": 32889,
+      "output": 237282,
+      "reasoning": 0,
+      "cache_read": 19948712,
+      "cache_write": 1423692
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 3.0373858,
+       "tokens": 12220053,
+       "used": 0.06327461095189084
+      },
+      {
+       "model": "gemini-flash",
+       "units": 1.9563994,
+       "tokens": 9422522,
+       "used": 0.04878918395326373
+      }
+     ],
+     "used": 0.11206379490515457
+    }
+   }
+  },
+  {
+   "date": "2026-10-08",
+   "units": 8.3974719,
+   "tools": {
+    "opencode": {
+     "units": 2.5265495,
+     "tokens": {
+      "input": 17048,
+      "output": 106110,
+      "reasoning": 0,
+      "cache_read": 15810390,
+      "cache_write": 318330
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 2.5265495,
+       "tokens": 16251878,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "agy": {
+     "units": 5.8709223999999995,
+     "tokens": {
+      "input": 5138,
+      "output": 292881,
+      "reasoning": 0,
+      "cache_read": 26523319,
+      "cache_write": 1399238
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 1.3244511,
+       "tokens": 7039597,
+       "used": 0.03645055888326326
+      },
+      {
+       "model": "gemini-flash",
+       "units": 4.546471299999999,
+       "tokens": 21180979,
+       "used": 0.1096736819230792
+      }
+     ],
+     "used": 0.14612424080634245
+    }
+   }
+  },
+  {
+   "date": "2026-10-09",
+   "units": 2.892746,
+   "tools": {
+    "opencode": {
+     "units": 2.892746,
+     "tokens": {
+      "input": 1094,
+      "output": 157155,
+      "reasoning": 0,
+      "cache_read": 13201020,
+      "cache_write": 628620
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 2.892746,
+       "tokens": 13987889,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-10-10",
+   "units": 2.8399607999999996,
+   "tools": {
+    "claude": {
+     "units": 2.8399607999999996,
+     "tokens": {
+      "input": 26130,
+      "output": 137486,
+      "reasoning": 0,
+      "cache_read": 15755708,
+      "cache_write": 440664
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 0.26536,
+       "tokens": 1482919,
+       "used": 0.0075659734070743275
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 2.5746008,
+       "tokens": 14877069,
+       "used": 0.07590401662478521
+      }
+     ],
+     "used": 0.08346999003185954
+    }
+   }
+  },
+  {
+   "date": "2026-10-12",
+   "units": 7.805674849999999,
+   "tools": {
+    "claude": {
+     "units": 6.229580099999999,
+     "tokens": {
+      "input": 27957,
+      "output": 236644,
+      "reasoning": 0,
+      "cache_read": 34181481,
+      "cache_write": 1280204
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 5.446045099999999,
+       "tokens": 30480614,
+       "used": 0.15551457291686022
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 0.783535,
+       "tokens": 5245672,
+       "used": 0.026763845398322095
+      }
+     ],
+     "used": 0.18227841831518232
+    },
+    "opencode": {
+     "units": 1.57609475,
+     "tokens": {
+      "input": 6686,
+      "output": 89425,
+      "reasoning": 0,
+      "cache_read": 5633775,
+      "cache_write": 447125
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 1.57609475,
+       "tokens": 6177011,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-10-15",
+   "units": 17.790465,
+   "tools": {
+    "opencode": {
+     "units": 5.3159907,
+     "tokens": {
+      "input": 19697,
+      "output": 226822,
+      "reasoning": 0,
+      "cache_read": 27445462,
+      "cache_write": 1134110
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 5.3159907,
+       "tokens": 28826091,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "agy": {
+     "units": 6.33949945,
+     "tokens": {
+      "input": 14572,
+      "output": 310358,
+      "reasoning": 0,
+      "cache_read": 39122162,
+      "cache_write": 688737
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 4.9719375,
+       "tokens": 32234850,
+       "used": 0.1669098810653733
+      },
+      {
+       "model": "gemini-flash",
+       "units": 1.3675619500000002,
+       "tokens": 7900979,
+       "used": 0.04091073683265199
+      }
+     ],
+     "used": 0.2078206178980253
+    },
+    "claude": {
+     "units": 6.13497485,
+     "tokens": {
+      "input": 9127,
+      "output": 272191,
+      "reasoning": 0,
+      "cache_read": 31121591,
+      "cache_write": 1322187
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 4.216492,
+       "tokens": 22250058,
+       "used": 0.11352160646256566
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 1.9184828500000002,
+       "tokens": 10475038,
+       "used": 0.05344449625778148
+      }
+     ],
+     "used": 0.16696610272034712
+    }
+   }
+  },
+  {
+   "date": "2026-10-16",
+   "units": 5.1169064,
+   "tools": {
+    "agy": {
+     "units": 5.1169064,
+     "tokens": {
+      "input": 17374,
+      "output": 306044,
+      "reasoning": 0,
+      "cache_read": 14207899,
+      "cache_write": 1718818
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 0.8513512,
+       "tokens": 2883167,
+       "used": 0.014928844435808114
+      },
+      {
+       "model": "gemini-flash",
+       "units": 4.2655552000000005,
+       "tokens": 13366968,
+       "used": 0.06921325953384772
+      }
+     ],
+     "used": 0.08414210396965582
+    }
+   }
+  },
+  {
+   "date": "2026-10-17",
+   "units": 5.03043775,
+   "tools": {
+    "opencode": {
+     "units": 5.03043775,
+     "tokens": {
+      "input": 16920,
+      "output": 206743,
+      "reasoning": 0,
+      "cache_read": 26876590,
+      "cache_write": 1033715
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 5.03043775,
+       "tokens": 28133968,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-10-20",
+   "units": 7.060812,
+   "tools": {
+    "agy": {
+     "units": 7.060812,
+     "tokens": {
+      "input": 13444,
+      "output": 313020,
+      "reasoning": 0,
+      "cache_read": 34253130,
+      "cache_write": 1645564
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 4.731698,
+       "tokens": 24012414,
+       "used": 0.12433466154899138
+      },
+      {
+       "model": "gemini-flash",
+       "units": 2.329114,
+       "tokens": 12212744,
+       "used": 0.06323676544242804
+      }
+     ],
+     "used": 0.18757142699141943
+    }
+   }
+  },
+  {
+   "date": "2026-10-21",
+   "units": 6.16650075,
+   "tools": {
+    "claude": {
+     "units": 3.48535255,
+     "tokens": {
+      "input": 17330,
+      "output": 189883,
+      "reasoning": 0,
+      "cache_read": 15685013,
+      "cache_write": 760085
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 2.21205155,
+       "tokens": 8506331,
+       "used": 0.04339999294484188
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 1.273301,
+       "tokens": 8145980,
+       "used": 0.04156145282011987
+      }
+     ],
+     "used": 0.08496144576496174
+    },
+    "opencode": {
+     "units": 2.6811482,
+     "tokens": {
+      "input": 6493,
+      "output": 123256,
+      "reasoning": 0,
+      "cache_read": 17502352,
+      "cache_write": 246512
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 2.6811482,
+       "tokens": 17878613,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-10-23",
+   "units": 8.46208275,
+   "tools": {
+    "agy": {
+     "units": 8.46208275,
+     "tokens": {
+      "input": 27080,
+      "output": 432443,
+      "reasoning": 0,
+      "cache_read": 41395515,
+      "cache_write": 1706589
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 5.08116425,
+       "tokens": 31678332,
+       "used": 0.16402826836387976
+      },
+      {
+       "model": "gemini-flash",
+       "units": 3.3809185,
+       "tokens": 11883295,
+       "used": 0.06153090072126116
+      }
+     ],
+     "used": 0.2255591690851409
+    }
+   }
+  },
+  {
+   "date": "2026-10-24",
+   "units": 9.11803255,
+   "tools": {
+    "claude": {
+     "units": 4.129967000000001,
+     "tokens": {
+      "input": 19857,
+      "output": 250432,
+      "reasoning": 0,
+      "cache_read": 18186850,
+      "cache_write": 831412
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 1.5065438,
+       "tokens": 8864195,
+       "used": 0.04522584419319007
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 2.6234232000000004,
+       "tokens": 10424356,
+       "used": 0.05318591256965196
+      }
+     ],
+     "used": 0.09841175676284203
+    },
+    "opencode": {
+     "units": 1.0322132,
+     "tokens": {
+      "input": 1958,
+      "output": 58704,
+      "reasoning": 0,
+      "cache_read": 3698352,
+      "cache_write": 293520
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 1.0322132,
+       "tokens": 4052534,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "agy": {
+     "units": 3.95585235,
+     "tokens": {
+      "input": 18646,
+      "output": 216097,
+      "reasoning": 0,
+      "cache_read": 20463576,
+      "cache_write": 648291
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 2.67775705,
+       "tokens": 14571141,
+       "used": 0.0754483861813157
+      },
+      {
+       "model": "gemini-flash",
+       "units": 1.2780953000000002,
+       "tokens": 6775469,
+       "used": 0.03508292189825992
+      }
+     ],
+     "used": 0.11053130807957563
+    }
+   }
+  },
+  {
+   "date": "2026-10-27",
+   "units": 8.67486675,
+   "tools": {
+    "claude": {
+     "units": 5.8675255,
+     "tokens": {
+      "input": 19587,
+      "output": 366674,
+      "reasoning": 0,
+      "cache_read": 23162560,
+      "cache_write": 1358650
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 2.4929735,
+       "tokens": 11124683,
+       "used": 0.05675903791112789
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 3.374552,
+       "tokens": 13782788,
+       "used": 0.07032090591822153
+      }
+     ],
+     "used": 0.12707994382934942
+    },
+    "opencode": {
+     "units": 2.80734125,
+     "tokens": {
+      "input": 1962,
+      "output": 135199,
+      "reasoning": 0,
+      "cache_read": 16223880,
+      "cache_write": 405597
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 2.80734125,
+       "tokens": 16766638,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-10-28",
+   "units": 6.8236548500000005,
+   "tools": {
+    "claude": {
+     "units": 4.957196150000001,
+     "tokens": {
+      "input": 14626,
+      "output": 267635,
+      "reasoning": 0,
+      "cache_read": 21910114,
+      "cache_write": 1130707
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 3.9465141500000005,
+       "tokens": 18266774,
+       "used": 0.09319856736412221
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 1.010682,
+       "tokens": 5056308,
+       "used": 0.025797694861268337
+      }
+     ],
+     "used": 0.11899626222539054
+    },
+    "opencode": {
+     "units": 1.8664587000000001,
+     "tokens": {
+      "input": 9583,
+      "output": 102874,
+      "reasoning": 0,
+      "cache_read": 9567282,
+      "cache_write": 308622
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 1.8664587000000001,
+       "tokens": 9988361,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-10-30",
+   "units": 4.779913199999999,
+   "tools": {
+    "claude": {
+     "units": 3.0705322999999995,
+     "tokens": {
+      "input": 31355,
+      "output": 153833,
+      "reasoning": 0,
+      "cache_read": 11162648,
+      "cache_write": 922998
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 2.4398557999999997,
+       "tokens": 10501379,
+       "used": 0.0535788901832189
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 0.6306765,
+       "tokens": 1769455,
+       "used": 0.009027903395272907
+      }
+     ],
+     "used": 0.06260679357849182
+    },
+    "agy": {
+     "units": 1.7093809000000002,
+     "tokens": {
+      "input": 19688,
+      "output": 86905,
+      "reasoning": 0,
+      "cache_read": 7260479,
+      "cache_write": 423296
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 1.5083566000000002,
+       "tokens": 6968380,
+       "used": 0.036081802056418005
+      },
+      {
+       "model": "gemini-flash",
+       "units": 0.2010243,
+       "tokens": 821988,
+       "used": 0.004256198472062506
+      }
+     ],
+     "used": 0.040338000528480515
+    }
+   }
+  },
+  {
+   "date": "2026-10-31",
+   "units": 3.6805608,
+   "tools": {
+    "claude": {
+     "units": 3.6805608,
+     "tokens": {
+      "input": 27432,
+      "output": 189514,
+      "reasoning": 0,
+      "cache_read": 20600888,
+      "cache_write": 516376
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 3.0087037999999997,
+       "tokens": 18549630,
+       "used": 0.09464172169286937
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 0.671857,
+       "tokens": 2784580,
+       "used": 0.014207153748701738
+      }
+     ],
+     "used": 0.10884887544157111
+    }
+   }
+  },
+  {
+   "date": "2026-11-01",
+   "units": 8.900142800000001,
+   "tools": {
+    "opencode": {
+     "units": 1.1268255,
+     "tokens": {
+      "input": 4590,
+      "output": 54610,
+      "reasoning": 0,
+      "cache_read": 6443980,
+      "cache_write": 163830
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 1.1268255,
+       "tokens": 6667010,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "agy": {
+     "units": 2.4726966999999997,
+     "tokens": {
+      "input": 27318,
+      "output": 171233,
+      "reasoning": 0,
+      "cache_read": 11611312,
+      "cache_write": 342466
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 2.157961,
+       "tokens": 10442209,
+       "used": 0.05406905452483169
+      },
+      {
+       "model": "gemini-flash",
+       "units": 0.3147357,
+       "tokens": 1710120,
+       "used": 0.008854886118828417
+      }
+     ],
+     "used": 0.06292394064366011
+    },
+    "claude": {
+     "units": 5.3006206,
+     "tokens": {
+      "input": 27746,
+      "output": 357811,
+      "reasoning": 0,
+      "cache_read": 22480171,
+      "cache_write": 988642
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 2.495973,
+       "tokens": 11887861,
+       "used": 0.06065283416895732
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 2.8046476,
+       "tokens": 11966509,
+       "used": 0.061054102664754854
+      }
+     ],
+     "used": 0.12170693683371218
+    }
+   }
+  },
+  {
+   "date": "2026-11-02",
+   "units": 5.0473301,
+   "tools": {
+    "claude": {
+     "units": 1.6383706999999998,
+     "tokens": {
+      "input": 11653,
+      "output": 75913,
+      "reasoning": 0,
+      "cache_read": 8675877,
+      "cache_write": 303652
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 1.399036,
+       "tokens": 7693096,
+       "used": 0.03925080179974084
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 0.2393347,
+       "tokens": 1373999,
+       "used": 0.007010254703963412
+      }
+     ],
+     "used": 0.04626105650370425
+    },
+    "opencode": {
+     "units": 3.4089594,
+     "tokens": {
+      "input": 19593,
+      "output": 151311,
+      "reasoning": 0,
+      "cache_read": 22545339,
+      "cache_write": 302622
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 3.4089594,
+       "tokens": 23018865,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-11-03",
+   "units": 12.7167083,
+   "tools": {
+    "agy": {
+     "units": 6.1256865,
+     "tokens": {
+      "input": 22405,
+      "output": 246908,
+      "reasoning": 0,
+      "cache_read": 34062140,
+      "cache_write": 1170022
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 0.71664715,
+       "tokens": 4366753,
+       "used": 0.0226107527682574
+      },
+      {
+       "model": "gemini-flash",
+       "units": 5.40903935,
+       "tokens": 31134722,
+       "used": 0.16121349241654487
+      }
+     ],
+     "used": 0.18382424518480228
+    },
+    "claude": {
+     "units": 6.5910218,
+     "tokens": {
+      "input": 18418,
+      "output": 343889,
+      "reasoning": 0,
+      "cache_read": 30323713,
+      "cache_write": 1456630
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 2.3075802000000003,
+       "tokens": 12136185,
+       "used": 0.06191980342374354
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 4.2834416,
+       "tokens": 20006465,
+       "used": 0.10207461240941905
+      }
+     ],
+     "used": 0.1639944158331626
+    }
+   }
+  },
+  {
+   "date": "2026-11-05",
+   "units": 1.9930332000000002,
+   "tools": {
+    "claude": {
+     "units": 1.9930332000000002,
+     "tokens": {
+      "input": 8603,
+      "output": 112854,
+      "reasoning": 0,
+      "cache_read": 6947877,
+      "cache_write": 580298
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 1.2467133000000001,
+       "tokens": 4836077,
+       "used": 0.024674058378484458
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 0.7463199,
+       "tokens": 2813555,
+       "used": 0.014354986556474771
+      }
+     ],
+     "used": 0.03902904493495923
+    }
+   }
+  },
+  {
+   "date": "2026-11-07",
+   "units": 5.8238748,
+   "tools": {
+    "claude": {
+     "units": 5.8238748,
+     "tokens": {
+      "input": 26233,
+      "output": 245990,
+      "reasoning": 0,
+      "cache_read": 28522118,
+      "cache_write": 1372384
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 0.38964920000000003,
+       "tokens": 1974056,
+       "used": 0.010071794346201996
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 5.4342255999999995,
+       "tokens": 28192669,
+       "used": 0.14384129135067308
+      }
+     ],
+     "used": 0.1539130856968751
+    }
+   }
+  },
+  {
+   "date": "2026-11-08",
+   "units": 4.6049203,
+   "tools": {
+    "agy": {
+     "units": 4.6049203,
+     "tokens": {
+      "input": 9434,
+      "output": 305629,
+      "reasoning": 0,
+      "cache_read": 18318138,
+      "cache_write": 988422
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 1.8645173000000002,
+       "tokens": 10186559,
+       "used": 0.05274531605251484
+      },
+      {
+       "model": "gemini-flash",
+       "units": 2.740403,
+       "tokens": 9435064,
+       "used": 0.04885412558408633
+      }
+     ],
+     "used": 0.10159944163660117
+    }
+   }
+  },
+  {
+   "date": "2026-11-10",
+   "units": 10.59081615,
+   "tools": {
+    "opencode": {
+     "units": 0.6041822,
+     "tokens": {
+      "input": 13392,
+      "output": 32461,
+      "reasoning": 0,
+      "cache_read": 1850277,
+      "cache_write": 194766
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 0.6041822,
+       "tokens": 2090896,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "claude": {
+     "units": 4.55413405,
+     "tokens": {
+      "input": 26422,
+      "output": 194931,
+      "reasoning": 0,
+      "cache_read": 27240858,
+      "cache_write": 663177
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 3.70635325,
+       "tokens": 23991358,
+       "used": 0.12240586075679112
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 0.8477808,
+       "tokens": 4134030,
+       "used": 0.021092157457047542
+      }
+     ],
+     "used": 0.14349801821383865
+    },
+    "agy": {
+     "units": 5.4324999,
+     "tokens": {
+      "input": 14584,
+      "output": 226169,
+      "reasoning": 0,
+      "cache_read": 26453984,
+      "cache_write": 1313338
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 1.0205406,
+       "tokens": 5547558,
+       "used": 0.028724881486442786
+      },
+      {
+       "model": "gemini-flash",
+       "units": 4.4119593,
+       "tokens": 22460517,
+       "used": 0.11629904346186798
+      }
+     ],
+     "used": 0.14502392494831076
+    }
+   }
+  },
+  {
+   "date": "2026-11-11",
+   "units": 12.099376500000002,
+   "tools": {
+    "claude": {
+     "units": 6.6647702,
+     "tokens": {
+      "input": 27603,
+      "output": 277519,
+      "reasoning": 0,
+      "cache_read": 33915497,
+      "cache_write": 1486418
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 1.532146,
+       "tokens": 6714330,
+       "used": 0.034257058022940816
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 5.1326242,
+       "tokens": 28992707,
+       "used": 0.14792315032789904
+      }
+     ],
+     "used": 0.18218020835083984
+    },
+    "opencode": {
+     "units": 5.4346063000000004,
+     "tokens": {
+      "input": 10606,
+      "output": 211462,
+      "reasoning": 0,
+      "cache_read": 30450528,
+      "cache_write": 1057310
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 5.4346063000000004,
+       "tokens": 31729906,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-11-12",
+   "units": 3.0972342000000004,
+   "tools": {
+    "opencode": {
+     "units": 3.0972342000000004,
+     "tokens": {
+      "input": 4904,
+      "output": 136226,
+      "reasoning": 0,
+      "cache_read": 17300702,
+      "cache_write": 544904
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 3.0972342000000004,
+       "tokens": 17986736,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-11-14",
+   "units": 12.969096650000001,
+   "tools": {
+    "claude": {
+     "units": 4.1238602,
+     "tokens": {
+      "input": 12922,
+      "output": 253863,
+      "reasoning": 0,
+      "cache_read": 18576032,
+      "cache_write": 787216
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 2.074469,
+       "tokens": 7412728,
+       "used": 0.03782034144944887
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 2.0493912,
+       "tokens": 12217305,
+       "used": 0.06233368426469431
+      }
+     ],
+     "used": 0.10015402571414318
+    },
+    "opencode": {
+     "units": 1.2316468500000002,
+     "tokens": {
+      "input": 4668,
+      "output": 59707,
+      "reasoning": 0,
+      "cache_read": 5552751,
+      "cache_write": 298535
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 1.2316468500000002,
+       "tokens": 5915661,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "agy": {
+     "units": 7.613589600000001,
+     "tokens": {
+      "input": 16386,
+      "output": 416919,
+      "reasoning": 0,
+      "cache_read": 34065911,
+      "cache_write": 1684814
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 4.016797,
+       "tokens": 25332667,
+       "used": 0.13117084261408715
+      },
+      {
+       "model": "gemini-flash",
+       "units": 3.5967926,
+       "tokens": 10851363,
+       "used": 0.056187626364856434
+      }
+     ],
+     "used": 0.1873584689789436
+    }
+   }
+  },
+  {
+   "date": "2026-11-16",
+   "units": 10.38258605,
+   "tools": {
+    "agy": {
+     "units": 4.9069278,
+     "tokens": {
+      "input": 3940,
+      "output": 300453,
+      "reasoning": 0,
+      "cache_read": 24783478,
+      "cache_write": 737900
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 2.4062403,
+       "tokens": 12262818,
+       "used": 0.0634960452400529
+      },
+      {
+       "model": "gemini-flash",
+       "units": 2.5006875,
+       "tokens": 13562953,
+       "used": 0.0702280566568558
+      }
+     ],
+     "used": 0.1337241018969087
+    },
+    "claude": {
+     "units": 5.47565825,
+     "tokens": {
+      "input": 12879,
+      "output": 330524,
+      "reasoning": 0,
+      "cache_read": 28830230,
+      "cache_write": 741709
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 3.7743222999999997,
+       "tokens": 19740568,
+       "used": 0.10071798427867094
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 1.7013359500000003,
+       "tokens": 10174774,
+       "used": 0.051912524896498925
+      }
+     ],
+     "used": 0.15263050917516988
+    }
+   }
+  },
+  {
+   "date": "2026-11-18",
+   "units": 13.547815,
+   "tools": {
+    "opencode": {
+     "units": 2.6659685,
+     "tokens": {
+      "input": 17592,
+      "output": 155330,
+      "reasoning": 0,
+      "cache_read": 9009140,
+      "cache_write": 776650
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 2.6659685,
+       "tokens": 9958712,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "claude": {
+     "units": 5.6714959,
+     "tokens": {
+      "input": 30286,
+      "output": 273699,
+      "reasoning": 0,
+      "cache_read": 29042199,
+      "cache_write": 1094796
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 0.5329754,
+       "tokens": 2034989,
+       "used": 0.01038267947048273
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 5.1385205,
+       "tokens": 28405991,
+       "used": 0.1449296775532532
+      }
+     ],
+     "used": 0.15531235702373594
+    },
+    "agy": {
+     "units": 5.2103506,
+     "tokens": {
+      "input": 26076,
+      "output": 267148,
+      "reasoning": 0,
+      "cache_read": 24505696,
+      "cache_write": 1118372
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 1.5224053999999998,
+       "tokens": 9934547,
+       "used": 0.05144041489904129
+      },
+      {
+       "model": "gemini-flash",
+       "units": 3.6879452,
+       "tokens": 15982745,
+       "used": 0.08275757656847138
+      }
+     ],
+     "used": 0.13419799146751268
+    }
+   }
+  },
+  {
+   "date": "2026-11-19",
+   "units": 8.320959949999999,
+   "tools": {
+    "claude": {
+     "units": 4.8523685,
+     "tokens": {
+      "input": 27877,
+      "output": 224618,
+      "reasoning": 0,
+      "cache_read": 22172990,
+      "cache_write": 1187282
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 3.2323505,
+       "tokens": 15174644,
+       "used": 0.07742226848925667
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 1.620018,
+       "tokens": 8438123,
+       "used": 0.04305199017857499
+      }
+     ],
+     "used": 0.12047425866783165
+    },
+    "opencode": {
+     "units": 0.1557742,
+     "tokens": {
+      "input": 8038,
+      "output": 8716,
+      "reasoning": 0,
+      "cache_read": 714712,
+      "cache_write": 26148
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 0.1557742,
+       "tokens": 757614,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "agy": {
+     "units": 3.31281725,
+     "tokens": {
+      "input": 29982,
+      "output": 204226,
+      "reasoning": 0,
+      "cache_read": 11779590,
+      "cache_write": 866997
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 1.1264509500000002,
+       "tokens": 5777586,
+       "used": 0.02991595096936905
+      },
+      {
+       "model": "gemini-flash",
+       "units": 2.1863663,
+       "tokens": 7103209,
+       "used": 0.0367799375325925
+      }
+     ],
+     "used": 0.06669588850196155
+    }
+   }
+  },
+  {
+   "date": "2026-11-21",
+   "units": 4.53731995,
+   "tools": {
+    "agy": {
+     "units": 3.7896718499999995,
+     "tokens": {
+      "input": 10908,
+      "output": 207483,
+      "reasoning": 0,
+      "cache_read": 20608676,
+      "cache_write": 544385
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 2.1249446499999998,
+       "tokens": 10362464,
+       "used": 0.05365614028866933
+      },
+      {
+       "model": "gemini-flash",
+       "units": 1.6647272,
+       "tokens": 11008988,
+       "used": 0.05700379799285934
+      }
+     ],
+     "used": 0.11065993828152867
+    },
+    "opencode": {
+     "units": 0.7476480999999999,
+     "tokens": {
+      "input": 18159,
+      "output": 42167,
+      "reasoning": 0,
+      "cache_read": 2024016,
+      "cache_write": 253002
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 0.7476480999999999,
+       "tokens": 2337344,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-11-22",
+   "units": 11.340073700000001,
+   "tools": {
+    "agy": {
+     "units": 5.34320375,
+     "tokens": {
+      "input": 16489,
+      "output": 229555,
+      "reasoning": 0,
+      "cache_read": 29777910,
+      "cache_write": 960919
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 3.53169295,
+       "tokens": 20704114,
+       "used": 0.10720450708794768
+      },
+      {
+       "model": "gemini-flash",
+       "units": 1.8115108,
+       "tokens": 10280759,
+       "used": 0.053233077304587
+      }
+     ],
+     "used": 0.1604375843925347
+    },
+    "claude": {
+     "units": 5.996869950000001,
+     "tokens": {
+      "input": 16812,
+      "output": 354019,
+      "reasoning": 0,
+      "cache_read": 26595867,
+      "cache_write": 1240301
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 3.4452722000000002,
+       "tokens": 17473075,
+       "used": 0.0891490504807176
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 2.55159775,
+       "tokens": 10733924,
+       "used": 0.05476535369602581
+      }
+     ],
+     "used": 0.1439144041767434
+    }
+   }
+  },
+  {
+   "date": "2026-11-23",
+   "units": 11.281866100000002,
+   "tools": {
+    "agy": {
+     "units": 4.81683395,
+     "tokens": {
+      "input": 19158,
+      "output": 303137,
+      "reasoning": 0,
+      "cache_read": 18730422,
+      "cache_write": 1127159
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 3.1530194500000004,
+       "tokens": 15168186,
+       "used": 0.07853984495778514
+      },
+      {
+       "model": "gemini-flash",
+       "units": 1.6638145,
+       "tokens": 5011690,
+       "used": 0.0259501930933918
+      }
+     ],
+     "used": 0.10449003805117694
+    },
+    "claude": {
+     "units": 6.465032150000001,
+     "tokens": {
+      "input": 31245,
+      "output": 332434,
+      "reasoning": 0,
+      "cache_read": 37766359,
+      "cache_write": 795985
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 3.8230113,
+       "tokens": 23572209,
+       "used": 0.12026732845151902
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 2.64202085,
+       "tokens": 15353814,
+       "used": 0.07833640840879745
+      }
+     ],
+     "used": 0.19860373686031646
+    }
+   }
+  },
+  {
+   "date": "2026-11-24",
+   "units": 7.78655755,
+   "tools": {
+    "agy": {
+     "units": 3.7811550500000006,
+     "tokens": {
+      "input": 26574,
+      "output": 176212,
+      "reasoning": 0,
+      "cache_read": 18673373,
+      "cache_write": 804947
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 2.4223009500000003,
+       "tokens": 13428186,
+       "used": 0.06953024221250327
+      },
+      {
+       "model": "gemini-flash",
+       "units": 1.3588541,
+       "tokens": 6252920,
+       "used": 0.03237719838967124
+      }
+     ],
+     "used": 0.1019074406021745
+    },
+    "claude": {
+     "units": 4.0054025,
+     "tokens": {
+      "input": 27990,
+      "output": 204409,
+      "reasoning": 0,
+      "cache_read": 15490425,
+      "cache_write": 1125060
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 2.448493,
+       "tokens": 12173109,
+       "used": 0.06210819267634791
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 1.5569095,
+       "tokens": 4674775,
+       "used": 0.023851082448910488
+      }
+     ],
+     "used": 0.08595927512525839
+    }
+   }
+  },
+  {
+   "date": "2026-11-25",
+   "units": 10.559977400000001,
+   "tools": {
+    "claude": {
+     "units": 6.0997292000000005,
+     "tokens": {
+      "input": 24008,
+      "output": 310517,
+      "reasoning": 0,
+      "cache_read": 26913987,
+      "cache_write": 1465390
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 4.648809,
+       "tokens": 21535929,
+       "used": 0.10987806219398417
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 1.4509202,
+       "tokens": 7177973,
+       "used": 0.03662260233680837
+      }
+     ],
+     "used": 0.14650066453079255
+    },
+    "opencode": {
+     "units": 4.4602482000000006,
+     "tokens": {
+      "input": 10916,
+      "output": 215987,
+      "reasoning": 0,
+      "cache_read": 17494947,
+      "cache_write": 1295922
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 4.4602482000000006,
+       "tokens": 19017772,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-11-26",
+   "units": 9.95843,
+   "tools": {
+    "claude": {
+     "units": 4.1604414,
+     "tokens": {
+      "input": 19061,
+      "output": 302088,
+      "reasoning": 0,
+      "cache_read": 17060904,
+      "cache_write": 739880
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 2.7644347999999996,
+       "tokens": 10775306,
+       "used": 0.054976488027389525
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 1.3960066,
+       "tokens": 7346627,
+       "used": 0.03748308876863419
+      }
+     ],
+     "used": 0.09245957679602372
+    },
+    "opencode": {
+     "units": 5.7979886,
+     "tokens": {
+      "input": 17678,
+      "output": 241854,
+      "reasoning": 0,
+      "cache_read": 33617706,
+      "cache_write": 967416
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 5.7979886,
+       "tokens": 34844654,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-11-27",
+   "units": 7.8252486999999995,
+   "tools": {
+    "agy": {
+     "units": 4.3620954,
+     "tokens": {
+      "input": 26917,
+      "output": 259211,
+      "reasoning": 0,
+      "cache_read": 23910959,
+      "cache_write": 518422
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 1.658656,
+       "tokens": 9053704,
+       "used": 0.04687946920308593
+      },
+      {
+       "model": "gemini-flash",
+       "units": 2.7034394,
+       "tokens": 15661805,
+       "used": 0.08109577087590197
+      }
+     ],
+     "used": 0.12797524007898792
+    },
+    "opencode": {
+     "units": 3.4631532999999997,
+     "tokens": {
+      "input": 2337,
+      "output": 177934,
+      "reasoning": 0,
+      "cache_read": 19038938,
+      "cache_write": 533802
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 3.4631532999999997,
+       "tokens": 19753011,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-11-29",
+   "units": 15.655441450000001,
+   "tools": {
+    "agy": {
+     "units": 7.55766175,
+     "tokens": {
+      "input": 20790,
+      "output": 337130,
+      "reasoning": 0,
+      "cache_read": 36118005,
+      "cache_write": 1791537
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 4.75831065,
+       "tokens": 22899324,
+       "used": 0.11857115653764322
+      },
+      {
+       "model": "gemini-flash",
+       "units": 2.7993511,
+       "tokens": 15368138,
+       "used": 0.07957518293946594
+      }
+     ],
+     "used": 0.19814633947710916
+    },
+    "claude": {
+     "units": 8.0977797,
+     "tokens": {
+      "input": 22470,
+      "output": 432588,
+      "reasoning": 0,
+      "cache_read": 31586622,
+      "cache_write": 2202966
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 4.9345336,
+       "tokens": 21286978,
+       "used": 0.10860789393417729
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 3.1632461000000003,
+       "tokens": 12957668,
+       "used": 0.06611107653600634
+      }
+     ],
+     "used": 0.17471897047018364
+    }
+   }
+  },
+  {
+   "date": "2026-11-30",
+   "units": 2.0844372,
+   "tools": {
+    "opencode": {
+     "units": 2.0844372,
+     "tokens": {
+      "input": 5853,
+      "output": 134973,
+      "reasoning": 0,
+      "cache_read": 7288542,
+      "cache_write": 539892
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 2.0844372,
+       "tokens": 7969260,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-12-01",
+   "units": 12.62737275,
+   "tools": {
+    "opencode": {
+     "units": 4.1148072,
+     "tokens": {
+      "input": 16864,
+      "output": 214552,
+      "reasoning": 0,
+      "cache_read": 14160432,
+      "cache_write": 1287312
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 4.1148072,
+       "tokens": 15679160,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "claude": {
+     "units": 4.55265805,
+     "tokens": {
+      "input": 24875,
+      "output": 251104,
+      "reasoning": 0,
+      "cache_read": 23510893,
+      "cache_write": 736939
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 4.21968445,
+       "tokens": 22540439,
+       "used": 0.11500315395364215
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 0.3329736,
+       "tokens": 1983372,
+       "used": 0.010119325336269766
+      }
+     ],
+     "used": 0.1251224792899119
+    },
+    "agy": {
+     "units": 3.9599075,
+     "tokens": {
+      "input": 32354,
+      "output": 275120,
+      "reasoning": 0,
+      "cache_read": 18641535,
+      "cache_write": 550240
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 1.8358805,
+       "tokens": 11480528,
+       "used": 0.05944540033683073
+      },
+      {
+       "model": "gemini-flash",
+       "units": 2.124027,
+       "tokens": 8018721,
+       "used": 0.04152039697428129
+      }
+     ],
+     "used": 0.10096579731111202
+    }
+   }
+  },
+  {
+   "date": "2026-12-02",
+   "units": 15.186317050000001,
+   "tools": {
+    "agy": {
+     "units": 4.6759900000000005,
+     "tokens": {
+      "input": 4394,
+      "output": 280559,
+      "reasoning": 0,
+      "cache_read": 23477285,
+      "cache_write": 736858
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 1.994888,
+       "tokens": 12371969,
+       "used": 0.06406122176261052
+      },
+      {
+       "model": "gemini-flash",
+       "units": 2.681102,
+       "tokens": 12127127,
+       "used": 0.06279344638596666
+      }
+     ],
+     "used": 0.12685466814857718
+    },
+    "claude": {
+     "units": 7.22283395,
+     "tokens": {
+      "input": 35743,
+      "output": 360074,
+      "reasoning": 0,
+      "cache_read": 38725547,
+      "cache_write": 1211333
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 2.7977812,
+       "tokens": 15358215,
+       "used": 0.07835886266891856
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 4.42505275,
+       "tokens": 24974482,
+       "used": 0.12742183940421323
+      }
+     ],
+     "used": 0.2057807020731318
+    },
+    "opencode": {
+     "units": 3.2874931000000003,
+     "tokens": {
+      "input": 6605,
+      "output": 151193,
+      "reasoning": 0,
+      "cache_read": 13909756,
+      "cache_write": 907158
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 3.2874931000000003,
+       "tokens": 14974712,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-12-05",
+   "units": 3.4944397,
+   "tools": {
+    "claude": {
+     "units": 3.4944397,
+     "tokens": {
+      "input": 18013,
+      "output": 156003,
+      "reasoning": 0,
+      "cache_read": 16878417,
+      "cache_write": 806856
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 0.5018366,
+       "tokens": 1827782,
+       "used": 0.00932549249549647
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 2.9926031,
+       "tokens": 16031507,
+       "used": 0.08179405324048443
+      }
+     ],
+     "used": 0.0911195457359809
+    }
+   }
+  },
+  {
+   "date": "2026-12-06",
+   "units": 3.5730629,
+   "tools": {
+    "agy": {
+     "units": 3.5730629,
+     "tokens": {
+      "input": 26974,
+      "output": 192026,
+      "reasoning": 0,
+      "cache_read": 16306714,
+      "cache_write": 764230
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 0.0843439,
+       "tokens": 348357,
+       "used": 0.0018037690709989422
+      },
+      {
+       "model": "gemini-flash",
+       "units": 3.488719,
+       "tokens": 16941587,
+       "used": 0.08772239583024814
+      }
+     ],
+     "used": 0.0895261649012471
+    }
+   }
+  },
+  {
+   "date": "2026-12-10",
+   "units": 11.5939667,
+   "tools": {
+    "claude": {
+     "units": 2.514087,
+     "tokens": {
+      "input": 25812,
+      "output": 176806,
+      "reasoning": 0,
+      "cache_read": 11622300,
+      "cache_write": 353612
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 1.3994444,
+       "tokens": 5346227,
+       "used": 0.02727688519075065
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 1.1146426,
+       "tokens": 6832303,
+       "used": 0.034858965868718485
+      }
+     ],
+     "used": 0.06213585105946914
+    },
+    "opencode": {
+     "units": 2.39416985,
+     "tokens": {
+      "input": 1888,
+      "output": 115849,
+      "reasoning": 0,
+      "cache_read": 13786031,
+      "cache_write": 347547
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 2.39416985,
+       "tokens": 14251315,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "agy": {
+     "units": 6.685709849999999,
+     "tokens": {
+      "input": 26737,
+      "output": 310569,
+      "reasoning": 0,
+      "cache_read": 39414941,
+      "cache_write": 931707
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 0.881373,
+       "tokens": 3239443,
+       "used": 0.016773617555163312
+      },
+      {
+       "model": "gemini-flash",
+       "units": 5.804336849999999,
+       "tokens": 37444511,
+       "used": 0.19388515465594108
+      }
+     ],
+     "used": 0.2106587722111044
+    }
+   }
+  },
+  {
+   "date": "2026-12-11",
+   "units": 5.5935519,
+   "tools": {
+    "opencode": {
+     "units": 2.830635,
+     "tokens": {
+      "input": 8356,
+      "output": 158555,
+      "reasoning": 0,
+      "cache_read": 16331165,
+      "cache_write": 317110
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 2.830635,
+       "tokens": 16815186,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "agy": {
+     "units": 2.7629169,
+     "tokens": {
+      "input": 26521,
+      "output": 122920,
+      "reasoning": 0,
+      "cache_read": 12731934,
+      "cache_write": 678882
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 1.6263502,
+       "tokens": 8562378,
+       "used": 0.04433541628444894
+      },
+      {
+       "model": "gemini-flash",
+       "units": 1.1365667,
+       "tokens": 4997879,
+       "used": 0.02587868066608428
+      }
+     ],
+     "used": 0.07021409695053323
+    }
+   }
+  },
+  {
+   "date": "2026-12-12",
+   "units": 5.1785292,
+   "tools": {
+    "claude": {
+     "units": 1.7901668000000002,
+     "tokens": {
+      "input": 11996,
+      "output": 123483,
+      "reasoning": 0,
+      "cache_read": 5433408,
+      "cache_write": 493932
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 0.38458480000000006,
+       "tokens": 1558632,
+       "used": 0.007952267294043082
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 1.405582,
+       "tokens": 4504187,
+       "used": 0.022980728591709926
+      }
+     ],
+     "used": 0.03093299588575301
+    },
+    "agy": {
+     "units": 3.3883624,
+     "tokens": {
+      "input": 36089,
+      "output": 192838,
+      "reasoning": 0,
+      "cache_read": 16849334,
+      "cache_write": 562520
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 1.6995976000000002,
+       "tokens": 9311524,
+       "used": 0.04821444378917132
+      },
+      {
+       "model": "gemini-flash",
+       "units": 1.6887648,
+       "tokens": 8329257,
+       "used": 0.043128331455953045
+      }
+     ],
+     "used": 0.09134277524512437
+    }
+   }
+  },
+  {
+   "date": "2026-12-13",
+   "units": 4.24877525,
+   "tools": {
+    "claude": {
+     "units": 4.24877525,
+     "tokens": {
+      "input": 17974,
+      "output": 213442,
+      "reasoning": 0,
+      "cache_read": 22355025,
+      "cache_write": 742471
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 2.20972475,
+       "tokens": 12699467,
+       "used": 0.06479371402350229
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 2.0390505,
+       "tokens": 10629445,
+       "used": 0.054232293336290906
+      }
+     ],
+     "used": 0.1190260073597932
+    }
+   }
+  },
+  {
+   "date": "2026-12-14",
+   "units": 5.5533197,
+   "tools": {
+    "claude": {
+     "units": 3.87072085,
+     "tokens": {
+      "input": 5283,
+      "output": 238721,
+      "reasoning": 0,
+      "cache_read": 17766291,
+      "cache_write": 716163
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 2.98015975,
+       "tokens": 15202873,
+       "used": 0.07756629514432568
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 0.8905611000000001,
+       "tokens": 3523585,
+       "used": 0.017977617393509688
+      }
+     ],
+     "used": 0.09554391253783538
+    },
+    "opencode": {
+     "units": 1.6825988500000002,
+     "tokens": {
+      "input": 17954,
+      "output": 71291,
+      "reasoning": 0,
+      "cache_read": 10408486,
+      "cache_write": 213873
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 1.6825988500000002,
+       "tokens": 10711604,
+       "used": null
+      }
+     ],
+     "used": null
+    }
+   }
+  },
+  {
+   "date": "2026-12-15",
+   "units": 9.52349625,
+   "tools": {
+    "claude": {
+     "units": 3.4228266499999997,
+     "tokens": {
+      "input": 30793,
+      "output": 196447,
+      "reasoning": 0,
+      "cache_read": 13062549,
+      "cache_write": 882835
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 1.7536576499999998,
+       "tokens": 7096095,
+       "used": 0.03620485411817712
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 1.669169,
+       "tokens": 7076529,
+       "used": 0.03610502679403951
+      }
+     ],
+     "used": 0.07230988091221664
+    },
+    "agy": {
+     "units": 6.100669600000001,
+     "tokens": {
+      "input": 30629,
+      "output": 310060,
+      "reasoning": 0,
+      "cache_read": 33570156,
+      "cache_write": 930180
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 4.800936300000001,
+       "tokens": 27002952,
+       "used": 0.13981946578730733
+      },
+      {
+       "model": "gemini-flash",
+       "units": 1.2997333,
+       "tokens": 7838073,
+       "used": 0.040585013803746996
+      }
+     ],
+     "used": 0.18040447959105435
+    }
+   }
+  },
+  {
+   "date": "2026-12-16",
+   "units": 10.45736165,
+   "tools": {
+    "agy": {
+     "units": 4.69803455,
+     "tokens": {
+      "input": 28976,
+      "output": 261171,
+      "reasoning": 0,
+      "cache_read": 23838123,
+      "cache_write": 783513
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 3.0350962999999997,
+       "tokens": 17330270,
+       "used": 0.08973497021176792
+      },
+      {
+       "model": "gemini-flash",
+       "units": 1.66293825,
+       "tokens": 7581513,
+       "used": 0.039256563412753014
+      }
+     ],
+     "used": 0.12899153362452093
+    },
+    "opencode": {
+     "units": 5.759327099999999,
+     "tokens": {
+      "input": 4123,
+      "output": 229291,
+      "reasoning": 0,
+      "cache_read": 28890666,
+      "cache_write": 1375746
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 5.759327099999999,
+       "tokens": 30499826,
+       "used": null
+      }
+     ],
+     "used": null
+    }
    }
   },
   {
    "date": "2026-12-18",
-   "claude": {
-    "weight": 11.460570393778749,
-    "share": 0.1608438676136002,
-    "messages": 458,
-    "tokens": {
-     "input": 9116,
-     "output": 198690,
-     "reasoning": 0,
-     "cache_read": 29604810,
-     "cache_write": 397380
+   "units": 10.37311755,
+   "tools": {
+    "opencode": {
+     "units": 1.3465554,
+     "tokens": {
+      "input": 591,
+      "output": 82071,
+      "reasoning": 0,
+      "cache_read": 7304319,
+      "cache_write": 164142
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 1.3465554,
+       "tokens": 7551123,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "claude": {
+     "units": 5.83701295,
+     "tokens": {
+      "input": 12171,
+      "output": 267458,
+      "reasoning": 0,
+      "cache_read": 35905307,
+      "cache_write": 717617
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 4.14407865,
+       "tokens": 26132144,
+       "used": 0.1333283251302579
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 1.6929343000000001,
+       "tokens": 10770409,
+       "used": 0.05495150313490757
+      }
+     ],
+     "used": 0.18827982826516548
+    },
+    "agy": {
+     "units": 3.1895492,
+     "tokens": {
+      "input": 28345,
+      "output": 217870,
+      "reasoning": 0,
+      "cache_read": 14349492,
+      "cache_write": 509524
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 0.40772559999999997,
+       "tokens": 1733993,
+       "used": 0.008978498904080206
+      },
+      {
+       "model": "gemini-flash",
+       "units": 2.7818236,
+       "tokens": 13371238,
+       "used": 0.06923536930610194
+      }
+     ],
+     "used": 0.07821386821018214
     }
-   },
-   "opencode": {
-    "weight": 9.13849343321909,
-    "share": 0.06880834553259105,
-    "messages": 72,
-    "tokens": {
-     "input": 9459,
-     "output": 219405,
-     "reasoning": 0,
-     "cache_read": 26548005,
-     "cache_write": 658215
-    }
-   },
-   "agy": {
-    "sessions": 3,
-    "steps": 136
    }
   },
   {
    "date": "2026-12-19",
-   "claude": {
-    "weight": 0,
-    "share": 0.0,
-    "messages": 0,
-    "tokens": {
-     "input": 0,
-     "output": 0,
-     "reasoning": 0,
-     "cache_read": 0,
-     "cache_write": 0
+   "units": 3.4902219,
+   "tools": {
+    "claude": {
+     "units": 3.4902219,
+     "tokens": {
+      "input": 15995,
+      "output": 150866,
+      "reasoning": 0,
+      "cache_read": 17769844,
+      "cache_write": 754330
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 1.9599429000000002,
+       "tokens": 11441133,
+       "used": 0.05837359156150843
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 1.530279,
+       "tokens": 7249902,
+       "used": 0.03698958994786295
+      }
+     ],
+     "used": 0.09536318150937138
     }
-   },
-   "opencode": {
-    "weight": 0,
-    "share": 0.0,
-    "messages": 0,
-    "tokens": {
-     "input": 0,
-     "output": 0,
-     "reasoning": 0,
-     "cache_read": 0,
-     "cache_write": 0
-    }
-   },
-   "agy": {
-    "sessions": 6,
-    "steps": 261
    }
   },
   {
    "date": "2026-12-20",
-   "claude": {
-    "weight": 10.152439806652232,
-    "share": 0.14248485268260738,
-    "messages": 402,
-    "tokens": {
-     "input": 14116,
-     "output": 206420,
-     "reasoning": 0,
-     "cache_read": 8876060,
-     "cache_write": 1032100
+   "units": 10.6453666,
+   "tools": {
+    "claude": {
+     "units": 3.8800565999999996,
+     "tokens": {
+      "input": 25731,
+      "output": 244080,
+      "reasoning": 0,
+      "cache_read": 11188656,
+      "cache_write": 1212048
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 0.20086720000000002,
+       "tokens": 1106224,
+       "used": 0.0056440448643974425
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 3.6791894,
+       "tokens": 11564291,
+       "used": 0.059001953699203386
+      }
+     ],
+     "used": 0.06464599856360083
+    },
+    "opencode": {
+     "units": 1.064776,
+     "tokens": {
+      "input": 13224,
+      "output": 65722,
+      "reasoning": 0,
+      "cache_read": 5586370,
+      "cache_write": 131444
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 1.064776,
+       "tokens": 5796760,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "agy": {
+     "units": 5.700534,
+     "tokens": {
+      "input": 16933,
+      "output": 288075,
+      "reasoning": 0,
+      "cache_read": 34024885,
+      "cache_write": 672590
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 0.752239,
+       "tokens": 2854631,
+       "used": 0.01478108695078549
+      },
+      {
+       "model": "gemini-flash",
+       "units": 4.948295,
+       "tokens": 32147852,
+       "used": 0.16645941128397443
+      }
+     ],
+     "used": 0.18124049823475993
     }
-   },
-   "opencode": {
-    "weight": 27.489292736322167,
-    "share": 0.2069808078180247,
-    "messages": 587,
-    "tokens": {
-     "input": 6766,
-     "output": 144576,
-     "reasoning": 0,
-     "cache_read": 19084032,
-     "cache_write": 289152
-    }
-   },
-   "agy": {
-    "sessions": 0,
-    "steps": 210
    }
   },
   {
    "date": "2026-12-21",
-   "claude": {
-    "weight": 14.074952265862432,
-    "share": 0.19753552232854288,
-    "messages": 161,
-    "tokens": {
-     "input": 9478,
-     "output": 169549,
-     "reasoning": 0,
-     "cache_read": 17293998,
-     "cache_write": 339098
+   "units": 16.368447399999997,
+   "tools": {
+    "claude": {
+     "units": 7.501901799999999,
+     "tokens": {
+      "input": 11416,
+      "output": 393179,
+      "reasoning": 0,
+      "cache_read": 33099058,
+      "cache_write": 1771748
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 3.4234297999999996,
+       "tokens": 12947111,
+       "used": 0.0660572138629551
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 4.078472,
+       "tokens": 22328290,
+       "used": 0.11392075249251216
+      }
+     ],
+     "used": 0.17997796635546726
+    },
+    "opencode": {
+     "units": 3.3098666,
+     "tokens": {
+      "input": 5987,
+      "output": 165608,
+      "reasoning": 0,
+      "cache_read": 18548096,
+      "cache_write": 496824
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 3.3098666,
+       "tokens": 19216515,
+       "used": null
+      }
+     ],
+     "used": null
+    },
+    "agy": {
+     "units": 5.556679,
+     "tokens": {
+      "input": 30765,
+      "output": 217435,
+      "reasoning": 0,
+      "cache_read": 28079765,
+      "cache_write": 1304610
+     },
+     "models": [
+      {
+       "model": "gemini-helium",
+       "units": 3.858078,
+       "tokens": 20725384,
+       "used": 0.10731464171460983
+      },
+      {
+       "model": "gemini-flash",
+       "units": 1.698601,
+       "tokens": 8907191,
+       "used": 0.046120834762270135
+      }
+     ],
+     "used": 0.15343547647687997
     }
-   },
-   "opencode": {
-    "weight": 27.445252059970304,
-    "share": 0.20664920326000286,
-    "messages": 583,
-    "tokens": {
-     "input": 5695,
-     "output": 33973,
-     "reasoning": 0,
-     "cache_read": 3397300,
-     "cache_write": 169865
-    }
-   },
-   "agy": {
-    "sessions": 5,
-    "steps": 144
    }
   },
   {
    "date": "2026-12-22",
-   "claude": {
-    "weight": 9.635384100798818,
-    "share": 0.1352282121626653,
-    "messages": 286,
-    "tokens": {
-     "input": 7920,
-     "output": 107085,
-     "reasoning": 0,
-     "cache_read": 8352630,
-     "cache_write": 535425
+   "units": 6.0726342,
+   "tools": {
+    "claude": {
+     "units": 6.0726342,
+     "tokens": {
+      "input": 11133,
+      "output": 379122,
+      "reasoning": 0,
+      "cache_read": 21215862,
+      "cache_write": 1635444
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 3.737582,
+       "tokens": 11413082,
+       "used": 0.05823047307692374
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 2.3350522000000002,
+       "tokens": 11828479,
+       "used": 0.060349862372885595
+      }
+     ],
+     "used": 0.11858033544980934
     }
-   },
-   "opencode": {
-    "weight": 17.16232937125417,
-    "share": 0.1292238702310267,
-    "messages": 423,
-    "tokens": {
-     "input": 5583,
-     "output": 31989,
-     "reasoning": 0,
-     "cache_read": 3902658,
-     "cache_write": 95967
-    }
-   },
-   "agy": {
-    "sessions": 1,
-    "steps": 106
    }
   },
   {
    "date": "2026-12-23",
-   "claude": {
-    "weight": 15.51753898913292,
-    "share": 0.2177815676793756,
-    "messages": 529,
-    "tokens": {
-     "input": 7309,
-     "output": 144880,
-     "reasoning": 0,
-     "cache_read": 14053360,
-     "cache_write": 579520
+   "units": 8.502423400000001,
+   "tools": {
+    "claude": {
+     "units": 7.991672650000001,
+     "tokens": {
+      "input": 10257,
+      "output": 393651,
+      "reasoning": 0,
+      "cache_read": 33071319,
+      "cache_write": 2164823
+     },
+     "models": [
+      {
+       "model": "claude-opus-5-6",
+       "units": 4.052977650000001,
+       "tokens": 19514139,
+       "used": 0.09956272509553928
+      },
+      {
+       "model": "claude-sonnet-5-6",
+       "units": 3.938695,
+       "tokens": 16125911,
+       "used": 0.08227571013038971
+      }
+     ],
+     "used": 0.181838435225929
+    },
+    "opencode": {
+     "units": 0.51075075,
+     "tokens": {
+      "input": 11537,
+      "output": 24175,
+      "reasoning": 0,
+      "cache_read": 2272450,
+      "cache_write": 120875
+     },
+     "models": [
+      {
+       "model": "opencode/some-model-free",
+       "units": 0.51075075,
+       "tokens": 2429037,
+       "used": null
+      }
+     ],
+     "used": null
     }
-   },
-   "opencode": {
-    "weight": 29.897778295116037,
-    "share": 0.22511551544251407,
-    "messages": 480,
-    "tokens": {
-     "input": 4674,
-     "output": 112646,
-     "reasoning": 0,
-     "cache_read": 12391060,
-     "cache_write": 337938
-    }
-   },
-   "agy": {
-    "sessions": 3,
-    "steps": 46
    }
-  }
- ],
- "sessions": [
-  {
-   "id": "claude:fake-031",
-   "tool": "claude",
-   "title": "Phiên thử claude số 32",
-   "system": "MON-C",
-   "last": "2026-12-17T12:36:00+07:00",
-   "turns": 26,
-   "weight": 18.5982878,
-   "share": 0.0516853649147284,
-   "tokens": {
-    "input": 986,
-    "output": 240237,
-    "reasoning": 0,
-    "cache_read": 32912469,
-    "cache_write": 1441422
-   }
-  },
-  {
-   "id": "claude:fake-003",
-   "tool": "claude",
-   "title": "Phiên thử claude số 4",
-   "system": "MON-A",
-   "last": "2026-12-22T07:07:00+07:00",
-   "turns": 152,
-   "weight": 18.453292,
-   "share": 0.05128241594895839,
-   "tokens": {
-    "input": 7415,
-    "output": 248968,
-    "reasoning": 0,
-    "cache_read": 29876160,
-    "cache_write": 1493808
-   }
-  },
-  {
-   "id": "claude:fake-039",
-   "tool": "claude",
-   "title": "Phiên thử claude số 40",
-   "system": "MON-D",
-   "last": "2026-12-22T08:11:00+07:00",
-   "turns": 114,
-   "weight": 15.11412,
-   "share": 0.04200272713088109,
-   "tokens": {
-    "input": 12831,
-    "output": 239092,
-    "reasoning": 0,
-    "cache_read": 33472880,
-    "cache_write": 717276
-   }
-  },
-  {
-   "id": "claude:fake-044",
-   "tool": "claude",
-   "title": "Phiên thử claude số 45",
-   "system": "MON-A",
-   "last": "2026-12-18T18:28:00+07:00",
-   "turns": 57,
-   "weight": 14.68974,
-   "share": 0.04082335861059653,
-   "tokens": {
-    "input": 6483,
-    "output": 229122,
-    "reasoning": 0,
-    "cache_read": 33222690,
-    "cache_write": 687366
-   }
-  },
-  {
-   "id": "claude:fake-008",
-   "tool": "claude",
-   "title": "Phiên thử claude số 9",
-   "system": "MON-D",
-   "last": "2026-12-18T20:10:00+07:00",
-   "turns": 79,
-   "weight": 14.304853,
-   "share": 0.03975374267283611,
-   "tokens": {
-    "input": 10393,
-    "output": 204345,
-    "reasoning": 0,
-    "cache_read": 20230155,
-    "cache_write": 1226070
-   }
-  },
-  {
-   "id": "claude:fake-012",
-   "tool": "claude",
-   "title": "Phiên thử claude số 13",
-   "system": "Lab",
-   "last": "2026-12-23T06:13:00+07:00",
-   "turns": 90,
-   "weight": 13.615015199999998,
-   "share": 0.037836656605108224,
-   "tokens": {
-    "input": 2643,
-    "output": 175768,
-    "reasoning": 0,
-    "cache_read": 24080216,
-    "cache_write": 1054608
-   }
-  },
-  {
-   "id": "claude:fake-034",
-   "tool": "claude",
-   "title": "Phiên thử claude số 35",
-   "system": "MON-B",
-   "last": "2026-12-20T23:33:00+07:00",
-   "turns": 129,
-   "weight": 13.3473938,
-   "share": 0.037092926329142156,
-   "tokens": {
-    "input": 13229,
-    "output": 215121,
-    "reasoning": 0,
-    "cache_read": 28826214,
-    "cache_write": 645363
-   }
-  },
-  {
-   "id": "claude:fake-038",
-   "tool": "claude",
-   "title": "Phiên thử claude số 39",
-   "system": "Khác",
-   "last": "2026-12-16T18:17:00+07:00",
-   "turns": 24,
-   "weight": 13.299731,
-   "share": 0.03696046955476867,
-   "tokens": {
-    "input": 162,
-    "output": 220915,
-    "reasoning": 0,
-    "cache_read": 22312415,
-    "cache_write": 883660
-   }
-  },
-  {
-   "id": "claude:fake-009",
-   "tool": "claude",
-   "title": "Phiên thử claude số 10",
-   "system": "MON-A",
-   "last": "2026-12-20T21:05:00+07:00",
-   "turns": 79,
-   "weight": 12.7214928,
-   "share": 0.03535352311453584,
-   "tokens": {
-    "input": 5990,
-    "output": 208841,
-    "reasoning": 0,
-    "cache_read": 26940489,
-    "cache_write": 626523
-   }
-  },
-  {
-   "id": "claude:fake-017",
-   "tool": "claude",
-   "title": "Phiên thử claude số 18",
-   "system": "Khác",
-   "last": "2026-12-22T05:36:00+07:00",
-   "turns": 23,
-   "weight": 12.264743,
-   "share": 0.03408419766148369,
-   "tokens": {
-    "input": 8213,
-    "output": 194157,
-    "reasoning": 0,
-    "cache_read": 17474130,
-    "cache_write": 970785
-   }
-  },
-  {
-   "id": "claude:fake-000",
-   "tool": "claude",
-   "title": "Phiên có tên rất dài để thử xem khung thông tin có bị tràn chữ hay không nhé",
-   "system": "MON-A",
-   "last": "2026-12-20T00:30:00+07:00",
-   "turns": 27,
-   "weight": 11.975868,
-   "share": 0.03328140280475811,
-   "tokens": {
-    "input": 5043,
-    "output": 249077,
-    "reasoning": 0,
-    "cache_read": 22416930,
-    "cache_write": 498154
-   }
-  },
-  {
-   "id": "claude:fake-019",
-   "tool": "claude",
-   "title": "Phiên thử claude số 20",
-   "system": "MON-B",
-   "last": "2026-12-20T12:54:00+07:00",
-   "turns": 24,
-   "weight": 11.573006,
-   "share": 0.03216183364311317,
-   "tokens": {
-    "input": 13708,
-    "output": 185777,
-    "reasoning": 0,
-    "cache_read": 15791045,
-    "cache_write": 928885
-   }
-  },
-  {
-   "id": "claude:fake-013",
-   "tool": "claude",
-   "title": "Phiên thử claude số 14",
-   "system": "MON-A",
-   "last": "2026-12-19T17:18:00+07:00",
-   "turns": 72,
-   "weight": 10.670098,
-   "share": 0.02965261720522002,
-   "tokens": {
-    "input": 16375,
-    "output": 156410,
-    "reasoning": 0,
-    "cache_read": 17830740,
-    "cache_write": 782050
-   }
-  },
-  {
-   "id": "claude:fake-033",
-   "tool": "claude",
-   "title": "Phiên thử claude số 34",
-   "system": "Lab",
-   "last": "2026-12-17T13:02:00+07:00",
-   "turns": 52,
-   "weight": 10.5942416,
-   "share": 0.029441809320253448,
-   "tokens": {
-    "input": 16572,
-    "output": 204824,
-    "reasoning": 0,
-    "cache_read": 16795568,
-    "cache_write": 614472
-   }
-  },
-  {
-   "id": "claude:fake-042",
-   "tool": "claude",
-   "title": "Phiên thử claude số 43",
-   "system": "MON-B",
-   "last": "2026-12-22T01:01:00+07:00",
-   "turns": 143,
-   "weight": 9.7337,
-   "share": 0.027050330755204886,
-   "tokens": {
-    "input": 19625,
-    "output": 160920,
-    "reasoning": 0,
-    "cache_read": 16092000,
-    "cache_write": 643680
-   }
-  },
-  {
-   "id": "claude:fake-026",
-   "tool": "claude",
-   "title": "Phiên thử claude số 27",
-   "system": "MON-A",
-   "last": "2026-12-21T23:37:00+07:00",
-   "turns": 56,
-   "weight": 9.5071072,
-   "share": 0.0264206205538685,
-   "tokens": {
-    "input": 3424,
-    "output": 141271,
-    "reasoning": 0,
-    "cache_read": 12149306,
-    "cache_write": 847626
-   }
-  },
-  {
-   "id": "claude:fake-010",
-   "tool": "claude",
-   "title": "Phiên thử claude số 11",
-   "system": "MON-C",
-   "last": "2026-12-17T17:31:00+07:00",
-   "turns": 21,
-   "weight": 9.3814156,
-   "share": 0.02607131871046353,
-   "tokens": {
-    "input": 11355,
-    "output": 130391,
-    "reasoning": 0,
-    "cache_read": 17342003,
-    "cache_write": 651955
-   }
-  },
-  {
-   "id": "claude:fake-035",
-   "tool": "claude",
-   "title": "Phiên thử claude số 36",
-   "system": "MON-D",
-   "last": "2026-12-19T15:50:00+07:00",
-   "turns": 52,
-   "weight": 9.346476800000001,
-   "share": 0.02597422242681087,
-   "tokens": {
-    "input": 1049,
-    "output": 192228,
-    "reasoning": 0,
-    "cache_read": 8265804,
-    "cache_write": 768912
-   }
-  },
-  {
-   "id": "claude:fake-022",
-   "tool": "claude",
-   "title": "Phiên thử claude số 23",
-   "system": "Lab",
-   "last": "2026-12-16T18:24:00+07:00",
-   "turns": 176,
-   "weight": 9.1647544,
-   "share": 0.025469208811676882,
-   "tokens": {
-    "input": 10540,
-    "output": 149062,
-    "reasoning": 0,
-    "cache_read": 8347472,
-    "cache_write": 894372
-   }
-  },
-  {
-   "id": "claude:fake-014",
-   "tool": "claude",
-   "title": "Phiên thử claude số 15",
-   "system": "repos",
-   "last": "2026-12-18T07:28:00+07:00",
-   "turns": 177,
-   "weight": 9.065171,
-   "share": 0.025192462671182737,
-   "tokens": {
-    "input": 2229,
-    "output": 183325,
-    "reasoning": 0,
-    "cache_read": 8616275,
-    "cache_write": 733300
-   }
-  },
-  {
-   "id": "claude:fake-007",
-   "tool": "claude",
-   "title": "Phiên thử claude số 8",
-   "system": "MON-D",
-   "last": "2026-12-22T23:47:00+07:00",
-   "turns": 139,
-   "weight": 8.742658,
-   "share": 0.02429618650458079,
-   "tokens": {
-    "input": 2053,
-    "output": 148545,
-    "reasoning": 0,
-    "cache_read": 17676855,
-    "cache_write": 445635
-   }
-  },
-  {
-   "id": "claude:fake-030",
-   "tool": "claude",
-   "title": "Phiên thử claude số 31",
-   "system": "MON-C",
-   "last": "2026-12-21T20:50:00+07:00",
-   "turns": 179,
-   "weight": 8.5956536,
-   "share": 0.023887655561314565,
-   "tokens": {
-    "input": 856,
-    "output": 135953,
-    "reasoning": 0,
-    "cache_read": 8972898,
-    "cache_write": 815718
-   }
-  },
-  {
-   "id": "claude:fake-001",
-   "tool": "claude",
-   "title": "Phiên thử claude số 2",
-   "system": "MON-A",
-   "last": "2026-12-19T13:04:00+07:00",
-   "turns": 114,
-   "weight": 8.566269199999999,
-   "share": 0.023805995171222075,
-   "tokens": {
-    "input": 2000,
-    "output": 153374,
-    "reasoning": 0,
-    "cache_read": 15950896,
-    "cache_write": 460122
-   }
-  },
-  {
-   "id": "claude:fake-016",
-   "tool": "claude",
-   "title": "Phiên thử claude số 17",
-   "system": "MON-B",
-   "last": "2026-12-21T19:02:00+07:00",
-   "turns": 76,
-   "weight": 8.1495928,
-   "share": 0.022648035254860567,
-   "tokens": {
-    "input": 3936,
-    "output": 160748,
-    "reasoning": 0,
-    "cache_read": 16557044,
-    "cache_write": 321496
-   }
-  },
-  {
-   "id": "claude:fake-023",
-   "tool": "claude",
-   "title": "Phiên thử claude số 24",
-   "system": "MON-D",
-   "last": "2026-12-23T02:11:00+07:00",
-   "turns": 29,
-   "weight": 7.652982,
-   "share": 0.02126793453297609,
-   "tokens": {
-    "input": 18426,
-    "output": 120306,
-    "reasoning": 0,
-    "cache_read": 10827540,
-    "cache_write": 601530
-   }
-  },
-  {
-   "id": "claude:fake-024",
-   "tool": "claude",
-   "title": "Phiên thử claude số 25",
-   "system": "MON-A",
-   "last": "2026-12-18T05:26:00+07:00",
-   "turns": 115,
-   "weight": 7.462134,
-   "share": 0.02073756052063039,
-   "tokens": {
-    "input": 13221,
-    "output": 166875,
-    "reasoning": 0,
-    "cache_read": 7843125,
-    "cache_write": 500625
-   }
-  },
-  {
-   "id": "claude:fake-018",
-   "tool": "claude",
-   "title": "Phiên thử claude số 19",
-   "system": "MON-B",
-   "last": "2026-12-21T19:30:00+07:00",
-   "turns": 143,
-   "weight": 7.390806,
-   "share": 0.020539337235332175,
-   "tokens": {
-    "input": 13261,
-    "output": 118351,
-    "reasoning": 0,
-    "cache_read": 13018610,
-    "cache_write": 473404
-   }
-  },
-  {
-   "id": "claude:fake-032",
-   "tool": "claude",
-   "title": "Phiên thử claude số 33",
-   "system": "Khác",
-   "last": "2026-12-20T17:37:00+07:00",
-   "turns": 139,
-   "weight": 7.1734507999999995,
-   "share": 0.019935298683562166,
-   "tokens": {
-    "input": 12116,
-    "output": 136494,
-    "reasoning": 0,
-    "cache_read": 8326134,
-    "cache_write": 545976
-   }
-  },
-  {
-   "id": "claude:fake-011",
-   "tool": "claude",
-   "title": "Phiên thử claude số 12",
-   "system": "MON-B",
-   "last": "2026-12-22T08:41:00+07:00",
-   "turns": 110,
-   "weight": 7.091764,
-   "share": 0.019708287890304287,
-   "tokens": {
-    "input": 13801,
-    "output": 134800,
-    "reasoning": 0,
-    "cache_read": 8222800,
-    "cache_write": 539200
-   }
-  },
-  {
-   "id": "claude:fake-027",
-   "tool": "claude",
-   "title": "Phiên thử claude số 28",
-   "system": "MON-C",
-   "last": "2026-12-16T17:15:00+07:00",
-   "turns": 96,
-   "weight": 6.3901772,
-   "share": 0.017758550894764483,
-   "tokens": {
-    "input": 4967,
-    "output": 99226,
-    "reasoning": 0,
-    "cache_read": 12006346,
-    "cache_write": 396904
-   }
-  },
-  {
-   "id": "claude:fake-036",
-   "tool": "claude",
-   "title": "Phiên thử claude số 37",
-   "system": "MON-C",
-   "last": "2026-12-16T19:41:00+07:00",
-   "turns": 59,
-   "weight": 6.291394599999999,
-   "share": 0.017484030208606175,
-   "tokens": {
-    "input": 14754,
-    "output": 90851,
-    "reasoning": 0,
-    "cache_read": 12991693,
-    "cache_write": 363404
-   }
-  },
-  {
-   "id": "claude:fake-015",
-   "tool": "claude",
-   "title": "Phiên thử claude số 16",
-   "system": "MON-A",
-   "last": "2026-12-18T15:14:00+07:00",
-   "turns": 93,
-   "weight": 4.939289,
-   "share": 0.01372647617509736,
-   "tokens": {
-    "input": 12741,
-    "output": 75205,
-    "reasoning": 0,
-    "cache_read": 9400625,
-    "cache_write": 300820
-   }
-  },
-  {
-   "id": "claude:fake-037",
-   "tool": "claude",
-   "title": "Phiên thử claude số 38",
-   "system": "MON-B",
-   "last": "2026-12-22T13:02:00+07:00",
-   "turns": 162,
-   "weight": 3.24551,
-   "share": 0.009019398478412629,
-   "tokens": {
-    "input": 15503,
-    "output": 60066,
-    "reasoning": 0,
-    "cache_read": 3904290,
-    "cache_write": 240264
-   }
-  },
-  {
-   "id": "claude:fake-021",
-   "tool": "claude",
-   "title": "Phiên thử claude số 22",
-   "system": "MON-D",
-   "last": "2026-12-21T15:08:00+07:00",
-   "turns": 97,
-   "weight": 3.024863,
-   "share": 0.008406211886454412,
-   "tokens": {
-    "input": 9338,
-    "output": 69477,
-    "reasoning": 0,
-    "cache_read": 2779080,
-    "cache_write": 208431
-   }
-  },
-  {
-   "id": "claude:fake-028",
-   "tool": "claude",
-   "title": "Phiên thử claude số 29",
-   "system": "MON-D",
-   "last": "2026-12-18T07:27:00+07:00",
-   "turns": 126,
-   "weight": 2.4625452,
-   "share": 0.00684350885682137,
-   "tokens": {
-    "input": 3879,
-    "output": 32802,
-    "reasoning": 0,
-    "cache_read": 4854696,
-    "cache_write": 164010
-   }
-  },
-  {
-   "id": "claude:fake-020",
-   "tool": "claude",
-   "title": "Phiên thử claude số 21",
-   "system": "MON-A",
-   "last": "2026-12-21T16:48:00+07:00",
-   "turns": 153,
-   "weight": 2.4384078,
-   "share": 0.006776430083737066,
-   "tokens": {
-    "input": 7700,
-    "output": 40261,
-    "reasoning": 0,
-    "cache_read": 4992364,
-    "cache_write": 120783
-   }
-  },
-  {
-   "id": "claude:fake-005",
-   "tool": "claude",
-   "title": "Phiên thử claude số 6",
-   "system": "MON-C",
-   "last": "2026-12-18T22:28:00+07:00",
-   "turns": 177,
-   "weight": 2.414583,
-   "share": 0.006710220038206938,
-   "tokens": {
-    "input": 17817,
-    "output": 38415,
-    "reasoning": 0,
-    "cache_read": 2112825,
-    "cache_write": 230490
-   }
-  },
-  {
-   "id": "claude:fake-041",
-   "tool": "claude",
-   "title": "Phiên thử claude số 42",
-   "system": "Lab",
-   "last": "2026-12-21T21:33:00+07:00",
-   "turns": 209,
-   "weight": 1.986242,
-   "share": 0.005519843744915054,
-   "tokens": {
-    "input": 4262,
-    "output": 45165,
-    "reasoning": 0,
-    "cache_read": 1942095,
-    "cache_write": 135495
-   }
-  },
-  {
-   "id": "claude:fake-006",
-   "tool": "claude",
-   "title": "Phiên thử claude số 7",
-   "system": "MON-C",
-   "last": "2026-12-21T15:34:00+07:00",
-   "turns": 143,
-   "weight": 1.667252,
-   "share": 0.004633358132290584,
-   "tokens": {
-    "input": 19157,
-    "output": 27615,
-    "reasoning": 0,
-    "cache_read": 3120495,
-    "cache_write": 82845
-   }
-  },
-  {
-   "id": "claude:fake-025",
-   "tool": "claude",
-   "title": "Phiên thử claude số 26",
-   "system": "MON-A",
-   "last": "2026-12-21T20:36:00+07:00",
-   "turns": 148,
-   "weight": 1.6099523999999998,
-   "share": 0.004474120316029456,
-   "tokens": {
-    "input": 11242,
-    "output": 29417,
-    "reasoning": 0,
-    "cache_read": 3412372,
-    "cache_write": 58834
-   }
-  },
-  {
-   "id": "claude:fake-040",
-   "tool": "claude",
-   "title": "Phiên thử claude số 41",
-   "system": "repos",
-   "last": "2026-12-19T22:08:00+07:00",
-   "turns": 188,
-   "weight": 1.564712,
-   "share": 0.0043483954854411115,
-   "tokens": {
-    "input": 13070,
-    "output": 23340,
-    "reasoning": 0,
-    "cache_read": 2310660,
-    "cache_write": 116700
-   }
-  },
-  {
-   "id": "claude:fake-029",
-   "tool": "claude",
-   "title": "Phiên thử claude số 30",
-   "system": "repos",
-   "last": "2026-12-20T03:46:00+07:00",
-   "turns": 125,
-   "weight": 1.1888564,
-   "share": 0.0033038781594298323,
-   "tokens": {
-    "input": 4822,
-    "output": 23114,
-    "reasoning": 0,
-    "cache_read": 1225042,
-    "cache_write": 92456
-   }
-  },
-  {
-   "id": "claude:fake-002",
-   "tool": "claude",
-   "title": "Phiên thử claude số 3",
-   "system": "MON-D",
-   "last": "2026-12-18T22:44:00+07:00",
-   "turns": 147,
-   "weight": 1.1704463999999999,
-   "share": 0.0032527160536321062,
-   "tokens": {
-    "input": 7986,
-    "output": 18912,
-    "reasoning": 0,
-    "cache_read": 964512,
-    "cache_write": 113472
-   }
-  },
-  {
-   "id": "claude:fake-004",
-   "tool": "claude",
-   "title": "Phiên thử claude số 5",
-   "system": "Khác",
-   "last": "2026-12-19T04:36:00+07:00",
-   "turns": 77,
-   "weight": 0.831717,
-   "share": 0.0023113738809216167,
-   "tokens": {
-    "input": 7344,
-    "output": 13599,
-    "reasoning": 0,
-    "cache_read": 611955,
-    "cache_write": 81594
-   }
-  },
-  {
-   "id": "claude:fake-043",
-   "tool": "claude",
-   "title": "Phiên thử claude số 44",
-   "system": "Lab",
-   "last": "2026-12-22T05:09:00+07:00",
-   "turns": 38,
-   "weight": 0.36486959999999996,
-   "share": 0.0010139868048654986,
-   "tokens": {
-    "input": 566,
-    "output": 6209,
-    "reasoning": 0,
-    "cache_read": 881678,
-    "cache_write": 12418
-   }
-  },
-  {
-   "id": "opencode:fake-003",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 4",
-   "system": "Lab",
-   "last": "2026-12-23T11:49:00+07:00",
-   "turns": 201,
-   "weight": 5.210432,
-   "share": 0.06174042332290434,
-   "tokens": {
-    "input": 14522,
-    "output": 229400,
-    "reasoning": 0,
-    "cache_read": 31886600,
-    "cache_write": 688200
-   }
-  },
-  {
-   "id": "opencode:fake-021",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 22",
-   "system": "MON-A",
-   "last": "2026-12-23T12:20:00+07:00",
-   "turns": 59,
-   "weight": 4.042320800000001,
-   "share": 0.0478990220770526,
-   "tokens": {
-    "input": 3002,
-    "output": 166914,
-    "reasoning": 0,
-    "cache_read": 23701788,
-    "cache_write": 667656
-   }
-  },
-  {
-   "id": "opencode:fake-012",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 13",
-   "system": "MON-B",
-   "last": "2026-12-21T22:45:00+07:00",
-   "turns": 59,
-   "weight": 3.912882,
-   "share": 0.04636525168979704,
-   "tokens": {
-    "input": 12099,
-    "output": 246885,
-    "reasoning": 0,
-    "cache_read": 14319330,
-    "cache_write": 987540
-   }
-  },
-  {
-   "id": "opencode:fake-028",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 29",
-   "system": "Lab",
-   "last": "2026-12-18T18:55:00+07:00",
-   "turns": 179,
-   "weight": 3.841625,
-   "share": 0.04552089994607978,
-   "tokens": {
-    "input": 16320,
-    "output": 172700,
-    "reasoning": 0,
-    "cache_read": 18824300,
-    "cache_write": 863500
-   }
-  },
-  {
-   "id": "opencode:fake-025",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 26",
-   "system": "Lab",
-   "last": "2026-12-17T15:54:00+07:00",
-   "turns": 48,
-   "weight": 3.7911031500000005,
-   "share": 0.04492224701172497,
-   "tokens": {
-    "input": 6845,
-    "output": 199697,
-    "reasoning": 0,
-    "cache_read": 15376669,
-    "cache_write": 998485
-   }
-  },
-  {
-   "id": "opencode:fake-036",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 37",
-   "system": "Lab",
-   "last": "2026-12-20T16:47:00+07:00",
-   "turns": 103,
-   "weight": 3.6650911500000003,
-   "share": 0.043429082102603066,
-   "tokens": {
-    "input": 3041,
-    "output": 214783,
-    "reasoning": 0,
-    "cache_read": 12457414,
-    "cache_write": 1073915
-   }
-  },
-  {
-   "id": "opencode:fake-031",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 32",
-   "system": "Lab",
-   "last": "2026-12-22T17:51:00+07:00",
-   "turns": 180,
-   "weight": 3.582274,
-   "share": 0.04244774967193388,
-   "tokens": {
-    "input": 12580,
-    "output": 174985,
-    "reasoning": 0,
-    "cache_read": 18198440,
-    "cache_write": 699940
-   }
-  },
-  {
-   "id": "opencode:fake-000",
-   "tool": "opencode",
-   "title": "Phiên có tên rất dài để thử xem khung thông tin có bị tràn chữ hay không nhé",
-   "system": "MON-C",
-   "last": "2026-12-20T08:56:00+07:00",
-   "turns": 142,
-   "weight": 3.4657522000000003,
-   "share": 0.041067037811891034,
-   "tokens": {
-    "input": 7981,
-    "output": 131976,
-    "reasoning": 0,
-    "cache_read": 18080712,
-    "cache_write": 791856
-   }
-  },
-  {
-   "id": "opencode:fake-017",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 18",
-   "system": "MON-C",
-   "last": "2026-12-21T02:31:00+07:00",
-   "turns": 202,
-   "weight": 3.458633,
-   "share": 0.04098267965853246,
-   "tokens": {
-    "input": 3533,
-    "output": 230340,
-    "reasoning": 0,
-    "cache_read": 11517000,
-    "cache_write": 921360
-   }
-  },
-  {
-   "id": "opencode:fake-009",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 10",
-   "system": "MON-C",
-   "last": "2026-12-18T06:23:00+07:00",
-   "turns": 54,
-   "weight": 3.4042966,
-   "share": 0.040338826646374795,
-   "tokens": {
-    "input": 8215,
-    "output": 133704,
-    "reasoning": 0,
-    "cache_read": 17247816,
-    "cache_write": 802224
-   }
-  },
-  {
-   "id": "opencode:fake-001",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 2",
-   "system": "MON-D",
-   "last": "2026-12-18T22:30:00+07:00",
-   "turns": 152,
-   "weight": 3.2277962999999996,
-   "share": 0.0382474063498198,
-   "tokens": {
-    "input": 4395,
-    "output": 219279,
-    "reasoning": 0,
-    "cache_read": 10306113,
-    "cache_write": 877116
-   }
-  },
-  {
-   "id": "opencode:fake-027",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 28",
-   "system": "MON-B",
-   "last": "2026-12-17T22:51:00+07:00",
-   "turns": 30,
-   "weight": 3.1612325,
-   "share": 0.037458666147475526,
-   "tokens": {
-    "input": 6308,
-    "output": 145054,
-    "reasoning": 0,
-    "cache_read": 15230670,
-    "cache_write": 725270
-   }
-  },
-  {
-   "id": "opencode:fake-007",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 8",
-   "system": "MON-D",
-   "last": "2026-12-18T13:27:00+07:00",
-   "turns": 159,
-   "weight": 3.1354966,
-   "share": 0.03715371151787937,
-   "tokens": {
-    "input": 1013,
-    "output": 147853,
-    "reasoning": 0,
-    "cache_read": 20255861,
-    "cache_write": 295706
-   }
-  },
-  {
-   "id": "opencode:fake-023",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 24",
-   "system": "repos",
-   "last": "2026-12-20T15:47:00+07:00",
-   "turns": 31,
-   "weight": 2.785109,
-   "share": 0.033001833372056436,
-   "tokens": {
-    "input": 4334,
-    "output": 163575,
-    "reasoning": 0,
-    "cache_read": 7360875,
-    "cache_write": 981450
-   }
-  },
-  {
-   "id": "opencode:fake-008",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 9",
-   "system": "MON-D",
-   "last": "2026-12-17T22:53:00+07:00",
-   "turns": 139,
-   "weight": 2.6485495,
-   "share": 0.03138368705736235,
-   "tokens": {
-    "input": 16882,
-    "output": 159495,
-    "reasoning": 0,
-    "cache_read": 10367175,
-    "cache_write": 637980
-   }
-  },
-  {
-   "id": "opencode:fake-035",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 36",
-   "system": "Khác",
-   "last": "2026-12-20T12:46:00+07:00",
-   "turns": 26,
-   "weight": 2.6016466,
-   "share": 0.03082791646078382,
-   "tokens": {
-    "input": 6685,
-    "output": 132396,
-    "reasoning": 0,
-    "cache_read": 9400116,
-    "cache_write": 794376
-   }
-  },
-  {
-   "id": "opencode:fake-033",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 34",
-   "system": "MON-B",
-   "last": "2026-12-20T17:03:00+07:00",
-   "turns": 82,
-   "weight": 2.028075,
-   "share": 0.024031444807378583,
-   "tokens": {
-    "input": 10878,
-    "output": 96057,
-    "reasoning": 0,
-    "cache_read": 10566270,
-    "cache_write": 384228
-   }
-  },
-  {
-   "id": "opencode:fake-002",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 3",
-   "system": "MON-B",
-   "last": "2026-12-17T19:49:00+07:00",
-   "turns": 133,
-   "weight": 2.0231945,
-   "share": 0.023973613875888172,
-   "tokens": {
-    "input": 16538,
-    "output": 110865,
-    "reasoning": 0,
-    "cache_read": 6208440,
-    "cache_write": 665190
-   }
-  },
-  {
-   "id": "opencode:fake-005",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 6",
-   "system": "MON-D",
-   "last": "2026-12-23T00:04:00+07:00",
-   "turns": 146,
-   "weight": 2.0135378,
-   "share": 0.02385918790393378,
-   "tokens": {
-    "input": 17085,
-    "output": 86054,
-    "reasoning": 0,
-    "cache_read": 9207778,
-    "cache_write": 516324
-   }
-  },
-  {
-   "id": "opencode:fake-016",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 17",
-   "system": "Lab",
-   "last": "2026-12-19T07:58:00+07:00",
-   "turns": 31,
-   "weight": 1.933305,
-   "share": 0.02290847843562445,
-   "tokens": {
-    "input": 17055,
-    "output": 87500,
-    "reasoning": 0,
-    "cache_read": 10412500,
-    "cache_write": 350000
-   }
-  },
-  {
-   "id": "opencode:fake-014",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 15",
-   "system": "MON-C",
-   "last": "2026-12-17T20:08:00+07:00",
-   "turns": 26,
-   "weight": 1.9327428,
-   "share": 0.022901816710456144,
-   "tokens": {
-    "input": 11212,
-    "output": 106456,
-    "reasoning": 0,
-    "cache_read": 9900408,
-    "cache_write": 319368
-   }
-  },
-  {
-   "id": "opencode:fake-011",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 12",
-   "system": "Khác",
-   "last": "2026-12-20T23:13:00+07:00",
-   "turns": 201,
-   "weight": 1.8876922000000003,
-   "share": 0.022367994732748572,
-   "tokens": {
-    "input": 2496,
-    "output": 112886,
-    "reasoning": 0,
-    "cache_read": 7563362,
-    "cache_write": 451544
-   }
-  },
-  {
-   "id": "opencode:fake-018",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 19",
-   "system": "Khác",
-   "last": "2026-12-21T15:21:00+07:00",
-   "turns": 69,
-   "weight": 1.83819175,
-   "share": 0.021781444761906563,
-   "tokens": {
-    "input": 4345,
-    "output": 71495,
-    "reasoning": 0,
-    "cache_read": 10295280,
-    "cache_write": 357475
-   }
-  },
-  {
-   "id": "opencode:fake-020",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 21",
-   "system": "MON-D",
-   "last": "2026-12-22T16:30:00+07:00",
-   "turns": 71,
-   "weight": 1.6946393,
-   "share": 0.020080436278917042,
-   "tokens": {
-    "input": 1985,
-    "output": 73754,
-    "reasoning": 0,
-    "cache_read": 10473068,
-    "cache_write": 221262
-   }
-  },
-  {
-   "id": "opencode:fake-037",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 38",
-   "system": "MON-A",
-   "last": "2026-12-23T10:47:00+07:00",
-   "turns": 138,
-   "weight": 1.6524315,
-   "share": 0.0195802997375461,
-   "tokens": {
-    "input": 10069,
-    "output": 79150,
-    "reasoning": 0,
-    "cache_read": 9498000,
-    "cache_write": 237450
-   }
-  },
-  {
-   "id": "opencode:fake-013",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 14",
-   "system": "MON-B",
-   "last": "2026-12-22T15:13:00+07:00",
-   "turns": 113,
-   "weight": 1.564816,
-   "share": 0.018542109802498884,
-   "tokens": {
-    "input": 16066,
-    "output": 105000,
-    "reasoning": 0,
-    "cache_read": 6300000,
-    "cache_write": 315000
-   }
-  },
-  {
-   "id": "opencode:fake-026",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 27",
-   "system": "MON-A",
-   "last": "2026-12-20T15:03:00+07:00",
-   "turns": 190,
-   "weight": 1.3466858000000002,
-   "share": 0.015957400725111485,
-   "tokens": {
-    "input": 695,
-    "output": 91564,
-    "reasoning": 0,
-    "cache_read": 6592608,
-    "cache_write": 183128
-   }
-  },
-  {
-   "id": "opencode:fake-034",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 35",
-   "system": "MON-D",
-   "last": "2026-12-21T05:26:00+07:00",
-   "turns": 124,
-   "weight": 1.323159,
-   "share": 0.01567862257553899,
-   "tokens": {
-    "input": 6095,
-    "output": 94076,
-    "reasoning": 0,
-    "cache_read": 3763040,
-    "cache_write": 376304
-   }
-  },
-  {
-   "id": "opencode:fake-022",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 23",
-   "system": "MON-C",
-   "last": "2026-12-22T22:44:00+07:00",
-   "turns": 109,
-   "weight": 1.2137722000000002,
-   "share": 0.014382456089163609,
-   "tokens": {
-    "input": 4087,
-    "output": 69924,
-    "reasoning": 0,
-    "cache_read": 6852552,
-    "cache_write": 139848
-   }
-  },
-  {
-   "id": "opencode:fake-024",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 25",
-   "system": "MON-C",
-   "last": "2026-12-21T20:50:00+07:00",
-   "turns": 81,
-   "weight": 1.0440227,
-   "share": 0.012371028631929475,
-   "tokens": {
-    "input": 1750,
-    "output": 69254,
-    "reasoning": 0,
-    "cache_read": 4363002,
-    "cache_write": 207762
-   }
-  },
-  {
-   "id": "opencode:fake-004",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 5",
-   "system": "repos",
-   "last": "2026-12-22T00:01:00+07:00",
-   "turns": 145,
-   "weight": 1.0347655,
-   "share": 0.012261336489937259,
-   "tokens": {
-    "input": 4738,
-    "output": 45779,
-    "reasoning": 0,
-    "cache_read": 4577900,
-    "cache_write": 274674
-   }
-  },
-  {
-   "id": "opencode:fake-006",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 7",
-   "system": "Khác",
-   "last": "2026-12-23T01:25:00+07:00",
-   "turns": 132,
-   "weight": 0.992483,
-   "share": 0.011760314799384402,
-   "tokens": {
-    "input": 6368,
-    "output": 65741,
-    "reasoning": 0,
-    "cache_read": 4930575,
-    "cache_write": 131482
-   }
-  },
-  {
-   "id": "opencode:fake-029",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 30",
-   "system": "MON-D",
-   "last": "2026-12-21T06:10:00+07:00",
-   "turns": 16,
-   "weight": 0.93820875,
-   "share": 0.01111719822660634,
-   "tokens": {
-    "input": 11329,
-    "output": 60779,
-    "reasoning": 0,
-    "cache_read": 3950635,
-    "cache_write": 182337
-   }
-  },
-  {
-   "id": "opencode:fake-019",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 20",
-   "system": "MON-D",
-   "last": "2026-12-19T02:04:00+07:00",
-   "turns": 86,
-   "weight": 0.932048,
-   "share": 0.011044197117871673,
-   "tokens": {
-    "input": 17683,
-    "output": 39755,
-    "reasoning": 0,
-    "cache_read": 4174275,
-    "cache_write": 238530
-   }
-  },
-  {
-   "id": "opencode:fake-010",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 11",
-   "system": "MON-D",
-   "last": "2026-12-18T14:43:00+07:00",
-   "turns": 21,
-   "weight": 0.625931,
-   "share": 0.007416898428178093,
-   "tokens": {
-    "input": 13752,
-    "output": 36548,
-    "reasoning": 0,
-    "cache_read": 2010140,
-    "cache_write": 182740
-   }
-  },
-  {
-   "id": "opencode:fake-032",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 33",
-   "system": "MON-C",
-   "last": "2026-12-20T08:54:00+07:00",
-   "turns": 3,
-   "weight": 0.20264790000000002,
-   "share": 0.0024012533186303143,
-   "tokens": {
-    "input": 15155,
-    "output": 12458,
-    "reasoning": 0,
-    "cache_read": 784854,
-    "cache_write": 37374
-   }
-  },
-  {
-   "id": "opencode:fake-015",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 16",
-   "system": "MON-D",
-   "last": "2026-12-19T13:00:00+07:00",
-   "turns": 7,
-   "weight": 0.13815475,
-   "share": 0.001637049048729552,
-   "tokens": {
-    "input": 11174,
-    "output": 5707,
-    "reasoning": 0,
-    "cache_read": 627770,
-    "cache_write": 28535
-   }
-  },
-  {
-   "id": "opencode:fake-030",
-   "tool": "opencode",
-   "title": "Phiên thử opencode số 31",
-   "system": "MON-D",
-   "last": "2026-12-22T05:29:00+07:00",
-   "turns": 17,
-   "weight": 0.097809,
-   "share": 0.0011589766577492903,
-   "tokens": {
-    "input": 2417,
-    "output": 4336,
-    "reasoning": 0,
-    "cache_read": 520320,
-    "cache_write": 17344
-   }
-  }
- ],
- "systems": [
-  {
-   "system": "MON-A",
-   "claude_share": 0.28633452050465374,
-   "opencode_share": 0.08343672253971018,
-   "sessions": 19
-  },
-  {
-   "system": "MON-B",
-   "claude_share": 0.16822014958636985,
-   "opencode_share": 0.1503710863230382,
-   "sessions": 14
-  },
-  {
-   "system": "MON-C",
-   "claude_share": 0.14823049846037467,
-   "opencode_share": 0.17444509886697784,
-   "sessions": 19
-  },
-  {
-   "system": "MON-D",
-   "claude_share": 0.17179725006499283,
-   "opencode_share": 0.19877737116258629,
-   "sessions": 23
-  },
-  {
-   "system": "Lab",
-   "claude_share": 0.0992815052868191,
-   "opencode_share": 0.26096888049087047,
-   "sessions": 16
-  },
-  {
-   "system": "repos",
-   "claude_share": 0.03284473631605368,
-   "opencode_share": 0.04526316986199369,
-   "sessions": 12
-  },
-  {
-   "system": "Khác",
-   "claude_share": 0.09329133978073614,
-   "opencode_share": 0.08673767075482336,
-   "sessions": 10
-  }
- ],
- "models": [
-  {
-   "tool": "claude",
-   "model": "claude-opus-5-6",
-   "weight": 80,
-   "share": 0.8,
-   "messages": 900
-  },
-  {
-   "tool": "claude",
-   "model": "claude-sonnet-5-6",
-   "weight": 20,
-   "share": 0.2,
-   "messages": 300
-  },
-  {
-   "tool": "opencode",
-   "model": "opencode/some-model-free",
-   "weight": 9,
-   "share": 1,
-   "messages": 700
   }
  ],
  "unknown_models": []

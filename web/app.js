@@ -1,29 +1,29 @@
 // app.js — page state, mock store, requests, tabs, polling and scene wiring.
 import * as panels from './panels.js';
-import { renderStats } from './stats.js';
+import { updateConversation } from './chat.js';
+import { closeDay, renderStats } from './stats.js';
 
-const TABS = ['universe', 'stats', 'swarm', 'notes', 'trash'];
-const RANGE_LABEL = { '7d': '7 ngày', '30d': '30 ngày', all: 'Tất cả' };
-const RANGE_PHRASE = { '7d': 'trong 7 ngày', '30d': 'trong 30 ngày', all: 'trong tất cả' };
+const TABS = ['home', 'stats', 'chats', 'notes'];
+const RANGE_LABEL = { '7d': '7 days', '30d': '30 days', all: 'All' };
+const RANGE_PHRASE = { '7d': 'in the last 7 days', '30d': 'in the last 30 days', all: 'so far' };
 const REFRESH_MS = 30000;
 const MOCK_MODE = new URLSearchParams(location.search).get('mock') === '1';
 
 const els = {
-  tabUniverse: document.getElementById('view-universe'),
+  tabHome: document.getElementById('view-home'),
   tabStats: document.getElementById('view-stats'),
-  tabSwarm: document.getElementById('view-swarm'),
+  tabChats: document.getElementById('view-chats'),
   tabNotes: document.getElementById('view-notes'),
-  tabTrash: document.getElementById('view-trash'),
   sceneHost: document.getElementById('scene-host'),
   sceneFallback: document.getElementById('scene-fallback'),
   sidePanel: document.getElementById('side-panel'),
   legend: document.getElementById('legend'),
-  hoverLabel: document.getElementById('hover-label'),
   scanBanner: document.getElementById('scan-banner'),
   rangeSwitch: document.getElementById('range-switch'),
   addNoteBtn: document.getElementById('add-note-btn'),
   toastRegion: document.getElementById('toast-region'),
   modalRoot: document.getElementById('modal-root'),
+  trashBtn: document.getElementById('trash-btn'),
   tabs: Array.from(document.querySelectorAll('.tab')),
 };
 
@@ -52,14 +52,20 @@ let scene = null;
 // ---------------------------------------------------------------------------
 // Formatting helpers
 // ---------------------------------------------------------------------------
-const numberFmt = new Intl.NumberFormat('vi-VN');
-const dateTimeFmt = new Intl.DateTimeFormat('vi-VN', {
-  day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
+const numberFmt = new Intl.NumberFormat('en-GB');
+const shortFmt = new Intl.NumberFormat('en-US', { notation: 'compact', maximumSignificantDigits: 3 });
+const dateTimeFmt = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
 });
 
 function fmtNumber(n) {
   if (n == null || Number.isNaN(Number(n))) return '—';
   return numberFmt.format(Number(n));
+}
+
+// 24.4K, 1.2M
+function fmtShort(n) {
+  return n == null || Number.isNaN(Number(n)) ? '—' : shortFmt.format(Number(n));
 }
 
 function fmtDateTime(iso) {
@@ -69,43 +75,55 @@ function fmtDateTime(iso) {
   return dateTimeFmt.format(d);
 }
 
-function fmtDate(dateStr) {
-  if (!dateStr) return '—';
-  const parts = String(dateStr).split('-');
-  if (parts.length === 3) return parts[2] + '/' + parts[1];
-  return String(dateStr);
+// As short as it can be for a list: 03:08, 22 Dec, 22 Dec 2025
+function fmtWhen(iso) {
+  const d = new Date(iso);
+  if (!iso || Number.isNaN(d.getTime())) return '—';
+  const now = new Date();
+  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' });
 }
 
 function fmtPercent(share) {
   if (share == null || Number.isNaN(Number(share))) return '—';
   const p = Number(share) * 100;
   if (p <= 0) return '0%';
-  if (p < 0.1) return '<0,1%';
+  if (p < 0.1) return '<0.1%';
   const digits = p < 1 ? 2 : 1;
-  const text = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: digits }).format(p);
+  const text = new Intl.NumberFormat('en-GB', { maximumFractionDigits: digits }).format(p);
   return text + '%';
+}
+
+const TOKEN_ROWS = [
+  ['input', 'Input'], ['output', 'Output'], ['reasoning', 'Reasoning'],
+  ['cache_read', 'Cache read'], ['cache_write', 'Cache write'],
+];
+
+// [label, count] of every kind of token there is; not every tool reports every kind.
+function tokenRows(tokens) {
+  return TOKEN_ROWS.filter(([key]) => tokens[key]).map(([key, label]) => [label, tokens[key]]);
 }
 
 function toolName(tool) {
   if (tool === 'claude') return 'Claude';
   if (tool === 'opencode') return 'opencode';
-  if (tool === 'agy') return 'agy';
+  if (tool === 'agy') return 'Antigravity';
   return tool ? String(tool) : '—';
 }
 
 const SWARM_STATE_LABEL = {
-  active: 'đang làm',
-  starting: 'đang khởi động',
-  released: 'đã dừng',
-  idle: 'rảnh',
-  done: 'xong',
+  active: 'working',
+  starting: 'starting',
+  released: 'stopped',
+  idle: 'idle',
+  done: 'done',
 };
 
 function swarmStateLabel(s) {
-  return SWARM_STATE_LABEL[s] || (s ? String(s) : 'không rõ');
+  return SWARM_STATE_LABEL[s] || (s ? String(s) : 'unknown');
 }
 
-const SWARM_LEVEL_LABEL = { low: 'thấp', mid: 'trung bình', high: 'cao' };
+const SWARM_LEVEL_LABEL = { low: 'low', mid: 'medium', high: 'high' };
 
 function swarmLevelLabel(level) {
   if (!level) return '—';
@@ -114,7 +132,7 @@ function swarmLevelLabel(level) {
 
 function tabFromHash() {
   const h = location.hash.replace(/^#/, '').toLowerCase();
-  return TABS.includes(h) ? h : 'universe';
+  return TABS.includes(h) ? h : h === 'swarm' ? 'chats' : 'home'; // swarm: its name in old bookmarks
 }
 
 // ---------------------------------------------------------------------------
@@ -142,10 +160,16 @@ function el(tag, attrs, children) {
   return node;
 }
 
-function toast(message, kind) {
-  const node = el('div', { class: 'toast' + (kind ? ' toast-' + kind : ''), text: message });
+function toast(message, kind, action) {
+  const node = el('div', { class: 'toast' + (kind ? ' toast-' + kind : '') }, el('span', { text: message }));
+  if (action) {
+    node.append(el('button', {
+      type: 'button', class: 'btn btn-small', text: action.label,
+      onclick: () => { node.remove(); action.run(); },
+    }));
+  }
   els.toastRegion.append(node);
-  setTimeout(() => node.remove(), kind === 'error' ? 6500 : 3800);
+  setTimeout(() => node.remove(), action ? 10000 : kind === 'error' ? 6500 : 3800);
 }
 
 // ---------------------------------------------------------------------------
@@ -222,14 +246,19 @@ function mockUniverse(range) {
   };
 }
 
-function mockStats(range) {
-  const copy = JSON.parse(JSON.stringify(mock.baseStats));
-  copy.range = range;
-  return copy;
+function mockStats() {
+  return JSON.parse(JSON.stringify(mock.baseStats));
 }
 
 function mockSwarm() {
   return JSON.parse(JSON.stringify(mock.baseSwarm));
+}
+
+async function mockConversation(before) {
+  const all = await fetch('./mock/conversation.json').then((r) => r.json());
+  const end = before == null ? all.length : before;
+  const start = Math.max(0, end - 40);
+  return { messages: all.slice(start, end), start, total: all.length };
 }
 
 function mockTrash() {
@@ -238,7 +267,7 @@ function mockTrash() {
     if (!mock.baseTrashRemoved.has(it.id)) items.push(it);
   }
   for (const it of mock.trashExtra) {
-    if (!mock.baseTrashRemoved.has(it.id)) items.push(it);
+    if (it.kind !== 'note' && !mock.baseTrashRemoved.has(it.id)) items.push(it);
   }
   return { items };
 }
@@ -249,7 +278,7 @@ function mockNextRev() {
 }
 
 function mockConflictError(note) {
-  const err = new Error('Ghi chú vừa được sửa ở nơi khác.');
+  const err = new Error('This note was changed somewhere else.');
   err.status = 409;
   err.data = { error: err.message, note: JSON.parse(JSON.stringify(note)) };
   return err;
@@ -262,7 +291,7 @@ function mockCreateNote(payload) {
   const note = {
     id: 'note:' + stem,
     kind: 'note',
-    title: payload.title || 'Ghi chú không tên',
+    title: payload.title || 'Untitled note',
     system: payload.system == null ? null : payload.system,
     started: now,
     last: now,
@@ -289,7 +318,7 @@ function mockFindNote(id) {
 function mockUpdateNote(stem, patch) {
   const id = 'note:' + stem;
   const cur = mockFindNote(id);
-  if (!cur) throw new Error('Không tìm thấy ghi chú.');
+  if (!cur) throw new Error('Note not found.');
   if (patch.rev !== undefined && cur.rev !== undefined && patch.rev !== cur.rev) {
     throw mockConflictError(cur);
   }
@@ -317,7 +346,7 @@ function mockBumpNoteRev(id, changes) {
 function mockDestroy(id) {
   const key = String(id);
   const planet = mockCurrentPlanets().find((p) => String(p.id) === key);
-  if (!planet) throw new Error('Không tìm thấy hành tinh để phá hủy.');
+  if (!planet) throw new Error('Planet not found.');
   mock.destroyed.set(key, planet);
   mock.removed.add(key);
   mock.trashExtra.push({
@@ -325,6 +354,7 @@ function mockDestroy(id) {
     kind: planet.kind,
     title: planet.title,
     destroyed_at: new Date().toISOString(),
+    in_trash: true,
   });
   return { ok: true };
 }
@@ -347,7 +377,7 @@ function mockRestore(id) {
   if (!knownDestroyed && !knownBase && !knownExtra) {
     // A base trash item that was never in the visible universe (mock only): synthesize it.
     const now = new Date().toISOString();
-    const src = item || { id: key, kind: 'note', title: 'Đã khôi phục' };
+    const src = item || { id: key, kind: 'note', title: 'Restored' };
     if (src.kind === 'note') {
       mock.extras.push({
         id: key, kind: 'note', title: src.title, system: null,
@@ -366,7 +396,6 @@ function mockRestore(id) {
         model: 'claude-sonnet-5-6', turns: 0,
         tokens: { input: 0, output: 0, reasoning: 0, cache_read: 0, cache_write: 0 },
         steps: null, weight: 0, share: 0,
-        resume: 'claude --resume ' + String(key).replace(/^claude:/, ''),
       });
     }
   }
@@ -376,16 +405,23 @@ function mockRestore(id) {
 // ---------------------------------------------------------------------------
 // HTTP layer
 // ---------------------------------------------------------------------------
+// The page is read from disk on every load, but a running server keeps its old code.
+function errorText(res, data) {
+  const text = (data && data.error) || 'Server error (' + res.status + ').';
+  return res.status === 404 && /\bAPI\b/.test(text)
+    ? 'The running server is older than this page. Stop it with Ctrl+C, run "universe" again, then reload the page.' : text;
+}
+
 async function getJson(url) {
   let res;
   try {
     res = await fetch(url, { headers: { Accept: 'application/json' } });
   } catch (e) {
-    throw new Error('Không kết nối được máy chủ.');
+    throw new Error('Cannot reach the server.');
   }
   let data = null;
   try { data = await res.json(); } catch (e) { /* not json */ }
-  if (!res.ok) throw new Error((data && data.error) || 'Lỗi máy chủ (' + res.status + ').');
+  if (!res.ok) throw new Error(errorText(res, data));
   return data;
 }
 
@@ -398,12 +434,12 @@ async function sendJson(method, url, body) {
       body: JSON.stringify(body == null ? {} : body),
     });
   } catch (e) {
-    throw new Error('Không kết nối được máy chủ.');
+    throw new Error('Cannot reach the server.');
   }
   let data = null;
   try { data = await res.json(); } catch (e) { /* not json */ }
   if (!res.ok) {
-    const err = new Error((data && data.error) || 'Lỗi máy chủ (' + res.status + ').');
+    const err = new Error(errorText(res, data));
     err.status = res.status;
     err.data = data;
     throw err;
@@ -416,9 +452,9 @@ const api = {
     if (MOCK_MODE) return mockUniverse(range);
     return getJson('/api/universe?range=' + encodeURIComponent(range));
   },
-  async getStats(range) {
-    if (MOCK_MODE) return mockStats(range);
-    return getJson('/api/stats?range=' + encodeURIComponent(range));
+  async getStats() {
+    if (MOCK_MODE) return mockStats();
+    return getJson('/api/stats');
   },
   async getSwarm(id) {
     if (MOCK_MODE) return mockSwarm();
@@ -433,6 +469,32 @@ const api = {
       }
       throw err;
     }
+  },
+  async getConversation(id, before) {
+    if (MOCK_MODE) return { ...await mockConversation(before), changed: 'demo' };
+    return getJson('/api/conversation/' + encodeURIComponent(id) + (before == null ? '' : '?before=' + before));
+  },
+  async openInOrca(id) {
+    if (MOCK_MODE) return { opened: 'demo' };
+    return sendJson('POST', '/api/open', { id });
+  },
+  async getSessionState(id) {
+    if (MOCK_MODE) return { changed: 'demo', state: 'closed' };
+    return getJson('/api/conversation/' + encodeURIComponent(id) + '/live');
+  },
+  async postToSession(id, text) {
+    if (MOCK_MODE) throw new Error('this is a demo.');
+    return sendJson('POST', '/api/conversation/' + encodeURIComponent(id) + '/message', { text });
+  },
+  async postToSwarm(id, text, newBoss) {
+    if (MOCK_MODE) {
+      const { posts, members } = mock.baseSwarm;
+      const to = ['boss', 'all', ...members.map((m) => m.name)].filter((n) => text.startsWith('@' + n + ' '));
+      posts.push({ seq: posts.length + 1, at: new Date().toISOString(), from: 'user', to, text });
+      mock.baseSwarm.live = { seq: posts.length, status: 'delivered', seen_by: [], working: ['boss'] };
+      return { seq: posts.length, to, failed: [], opened: null, resumed: false };
+    }
+    return sendJson('POST', '/api/swarm/' + encodeURIComponent(id) + '/message', { text, new_boss: !!newBoss });
   },
   async getTrash() {
     if (MOCK_MODE) return mockTrash();
@@ -471,20 +533,21 @@ const api = {
 // ---------------------------------------------------------------------------
 // App public object (passed to panels.js and stats.js)
 // ---------------------------------------------------------------------------
+let openingSession = false;
+
 const app = {
   state,
   els,
   mock: MOCK_MODE,
   get range() { return state.range; },
-  rangeLabel() { return RANGE_LABEL[state.range] || state.range; },
   // The range the shown data was loaded for, which may lag behind the switch.
   rangePhrase() { return RANGE_PHRASE[(state.universe && state.universe.range) || state.range] || ''; },
-  fmtNumber, fmtDateTime, fmtDate, fmtPercent, toolName, swarmStateLabel, swarmLevelLabel,
+  fmtNumber, fmtShort, fmtDateTime, fmtWhen, fmtPercent, tokenRows, toolName, swarmStateLabel, swarmLevelLabel,
   el,
   toast,
   keepFocus,
+  setPageInert,
 
-  getUniverse() { return state.universe; },
   getSystems() { return (state.universe && state.universe.systems) || []; },
   findPlanet(id) {
     if (!id || !state.universe) return null;
@@ -495,26 +558,83 @@ const app = {
   async refresh(opts) { return refresh(opts); },
   async ensureSwarm(id, opts) { return ensureSwarm(id, opts); },
   getSwarmEntry(id) { return state.swarmDetails.get(String(id)) || null; },
+  getConversation(id, before) { return api.getConversation(id, before); },
+  getSessionState(id) { return api.getSessionState(id); },
+  openChat(id) {
+    panels.openChat(id);
+    if (location.hash === '#chats') applyTab('chats');
+    else location.hash = '#chats';
+  },
+
+  // Resolves to null when the session has the message, else to what went wrong.
+  async postToSession(id, text) {
+    try {
+      const { opened } = await api.postToSession(id, text);
+      if (opened) toast('The session is open again in Orca, workspace ' + opened + '. The answer will appear here.', 'good');
+      return null;
+    } catch (err) {
+      return err.message || 'something went wrong.';
+    }
+  },
+
+  // Resolves to null when the message is on the board, else to what went wrong.
+  async postToSwarm(id, text) {
+    let res;
+    try { res = await api.postToSwarm(id, text); } catch (err) {
+      const asks = err.data && err.data.confirm === 'new_boss';
+      if (!asks || !window.confirm(err.message + ' Start it?')) return err.message || 'something went wrong.';
+      try { res = await api.postToSwarm(id, text, true); } catch (err2) { return err2.message || 'something went wrong.'; }
+    }
+    if (res.failed.length) toast('It is on the board, but Orca could not wake ' + res.failed.join(', ') + '.', 'error');
+    else if (res.opened) {
+      toast((res.resumed ? 'The boss is coming back in Orca, workspace ' : 'The old session was not found, so a new boss is starting in Orca, workspace ')
+        + res.opened + '. The answer will appear here.', 'good');
+    }
+    await ensureSwarm(id, { force: true });
+    return null;
+  },
+
+  async openInOrca(planet) {
+    if (openingSession) return;
+    openingSession = true;
+    toast('Opening in Orca…');
+    try {
+      const res = await api.openInOrca(planet.id);
+      toast(res.opened ? 'Opened a new tab in Orca, workspace ' + res.opened + '.' : 'It is already open. Orca shows its tab now.', 'good');
+    } catch (err) {
+      toast(err.message || 'Could not open Orca.', 'error');
+    } finally {
+      openingSession = false;
+    }
+  },
+
   openNoteModal(noteId) { panels.openNoteModal(app, noteId); },
 
   selectPlanet(id, opts) {
     const key = id == null ? null : String(id);
-    if (!key) { closePanel({ overview: false }); return; }
+    if (!key) { closePanel({ overview: false }); return true; }
     if (state.selectedId !== key) {
-      if (!panels.confirmDiscardPanel()) return;
+      if (!panels.confirmDiscardPanel()) return false;
       panels.resetPanel();
     }
     state.selectedId = key;
-    if (state.tab !== 'universe') {
-      if (location.hash === '#universe') applyTab('universe');
-      else location.hash = '#universe';
+    if (scene) scene.select(key);
+    if (state.tab !== 'home') {
+      if (location.hash === '#home') applyTab('home');
+      else location.hash = '#home';
     } else {
       renderActiveView(true);
     }
     if (opts && opts.focus && scene) scene.focus(key);
+    return true;
   },
 
-  closePanel() { if (panels.confirmDiscardPanel()) closePanel({ overview: false }); },
+  // Both return false when the user keeps an unsaved note.
+  closePanel() {
+    if (!panels.confirmDiscardPanel()) return false;
+    closePanel({ overview: false });
+    return true;
+  },
 
   async updateNote(id, patch) {
     const stem = String(id).replace(/^note:/, '');
@@ -528,11 +648,11 @@ const app = {
           ok: false,
           conflict: true,
           current: err.data.note,
-          error: err.data.error || 'Ghi chú vừa được sửa ở nơi khác.',
+          error: err.data.error || 'This note was changed somewhere else.',
         };
       }
-      toast('Không lưu được ghi chú: ' + (err.message || 'lỗi không rõ'), 'error');
-      return { ok: false, error: err.message || 'Không lưu được ghi chú.' };
+      toast('Could not save the note: ' + (err.message || 'unknown error'), 'error');
+      return { ok: false, error: err.message || 'Could not save the note.' };
     }
   },
 
@@ -542,35 +662,37 @@ const app = {
       await refresh();
       return { ok: true, note };
     } catch (err) {
-      return { ok: false, error: err.message || 'Không tạo được ghi chú.' };
+      return { ok: false, error: err.message || 'Could not create the note.' };
     }
   },
 
   async destroyPlanet(id) {
     const key = String(id);
-    if (state.destroying.has(key)) return { ok: false, error: 'Đang phá hủy.' };
+    if (state.destroying.has(key)) return { ok: false, error: 'Already being destroyed.' };
     state.destroying.add(key);
     try {
-      // Send the request at once; the explosion only delays the refresh, never the removal.
-      const show = scene && state.tab === 'universe' && state.sceneReady
-        ? Promise.race([
-          Promise.resolve(scene.explode(key)).catch(() => {}),
-          new Promise((resolve) => setTimeout(resolve, 2000)),
-        ])
-        : Promise.resolve();
+      let res;
       try {
-        await Promise.all([api.destroy(key).finally(() => show), show]);
+        res = await api.destroy(key);
       } catch (err) {
-        // Bring the planet back with fresh data.
-        await refresh();
-        const msg = 'Không phá hủy được: ' + (err.message || 'lỗi không rõ') + '. Hành tinh đã được giữ lại.';
+        const msg = 'Not destroyed: ' + (err.message || 'unknown error');
         toast(msg, 'error');
         return { ok: false, error: msg };
+      }
+      if (scene && state.tab === 'home' && state.sceneReady) {
+        await Promise.race([
+          Promise.resolve(scene.explode(key)).catch(() => {}),
+          new Promise((resolve) => setTimeout(resolve, 2000)),
+        ]);
       }
       if (state.selectedId === key) closePanel({ overview: false });
       if (panels.isModalOpenNote && panels.isModalOpenNote(key)) panels.closeModal(app);
       await refresh();
-      toast('Đã phá hủy. Có thể khôi phục trong Thùng rác.', 'good');
+      toast(
+        res && res.in_trash === false ? 'Its log was gone already, so it is only hidden now.' : 'Moved to the computer\'s trash.',
+        'good',
+        { label: 'Undo', run: () => app.restorePlanet(key) },
+      );
       return { ok: true };
     } finally {
       state.destroying.delete(key);
@@ -581,10 +703,10 @@ const app = {
     try {
       await api.restore(String(id));
       await refresh();
-      toast('Đã khôi phục.', 'good');
+      toast('Restored.', 'good');
       return { ok: true };
     } catch (err) {
-      const msg = 'Không khôi phục được: ' + (err.message || 'lỗi không rõ');
+      const msg = 'Could not restore it: ' + (err.message || 'unknown error');
       toast(msg, 'error');
       return { ok: false, error: msg };
     }
@@ -598,7 +720,7 @@ function showSceneFallback(message, isError) {
   els.sceneFallback.hidden = false;
   els.sceneFallback.replaceChildren(
     el('div', { class: 'fallback-card' }, [
-      el('h2', { text: isError ? 'Không hiển thị được cảnh 3D' : 'Vũ trụ' }),
+      el('h2', { text: isError ? 'The 3D view cannot be shown' : 'Universe' }),
       el('p', { text: message }),
     ])
   );
@@ -616,27 +738,22 @@ async function initScene() {
       onSelect(planet) {
         if (!planet) {
           // Dropped by new data, not by a click: keep a note that is being edited.
-          if (syncingScene && panels.isEditingNote()) return;
-          if (state.selectedId) app.closePanel();
-          return;
+          if (syncingScene && panels.isEditingNote()) return false;
+          return !state.selectedId || app.closePanel();
         }
-        app.selectPlanet(planet.id, { focus: false });
-      },
-      onHover() {
-        // The scene draws its own hover label; keep the page one hidden.
-        els.hoverLabel.hidden = true;
+        return app.selectPlanet(planet.id, { focus: false });
       },
     });
     state.sceneReady = true;
     state.sceneFailed = false;
     if (state.universe) {
-      scene.setData({ systems: state.universe.systems || [], planets: state.universe.planets || [] });
+      scene.setData(sceneData());
     }
-    scene.setPaused(state.tab !== 'universe');
+    scene.setPaused(state.tab !== 'home');
     updateUniverseOverlay();
   } catch (err) {
     state.sceneFailed = true;
-    state.sceneMessage = 'Không tải được cảnh 3D. Các thẻ Thống kê, Swarm, Ghi chú và Thùng rác vẫn dùng được.';
+    state.sceneMessage = 'The 3D view did not load. Statistics, Chats and Notes still work.';
     showSceneFallback(state.sceneMessage, true);
   }
 }
@@ -647,17 +764,17 @@ function updateUniverseOverlay() {
     return;
   }
   if (!state.loaded.universe && state.loading.universe && !state.universe) {
-    showSceneFallback('Đang tải vũ trụ…', false);
+    showSceneFallback('Loading the universe…', false);
     return;
   }
   if (state.errors.universe && !state.universe) {
     els.sceneFallback.hidden = false;
     const box = el('div', { class: 'fallback-card' }, [
-      el('h2', { text: 'Không tải được vũ trụ' }),
+      el('h2', { text: 'The universe did not load' }),
       el('p', { text: state.errors.universe }),
-      el('p', { class: 'muted', text: 'Kiểm tra máy chủ rồi thử lại.' }),
+      el('p', { class: 'muted', text: 'Check the server, then try again.' }),
     ]);
-    const retry = el('button', { type: 'button', class: 'btn', text: 'Thử lại', onclick: () => refresh() });
+    const retry = el('button', { type: 'button', class: 'btn', text: 'Try again', onclick: () => refresh() });
     box.append(el('div', { style: 'margin-top:12px' }, retry));
     els.sceneFallback.replaceChildren(box);
     return;
@@ -667,9 +784,9 @@ function updateUniverseOverlay() {
     let note = document.getElementById('universe-empty');
     if (!note) {
       note = el('div', { id: 'universe-empty', class: 'scene-note', role: 'status' });
-      els.tabUniverse.append(note);
+      els.tabHome.append(note);
     }
-    note.textContent = 'Chưa có hành tinh nào trong khoảng này. Thử đổi khoảng thời gian hoặc thêm ghi chú.';
+    note.textContent = 'No planets in this range. Try another range or add a note.';
     note.hidden = false;
     hideSceneFallback();
     return;
@@ -688,9 +805,20 @@ function renderScanBanner() {
   const stale = !!(state.errors.universe && state.universe);
   els.scanBanner.classList.toggle('is-error', stale);
   els.scanBanner.textContent = stale
-    ? 'Không kết nối được máy chủ. Đang hiện dữ liệu cũ ' + app.rangePhrase() + '.'
-    : 'Đang đọc log lần đầu…';
+    ? 'Cannot reach the server. Showing old data ' + app.rangePhrase() + '.'
+    : 'Reading your logs for the first time…';
   els.scanBanner.hidden = !scanning && !stale;
+}
+
+// Destroyed sessions and swarm runs that can come back; notes are only in the computer's own trash.
+function renderTrashButton() {
+  const count = ((state.trash && state.trash.items) || []).length;
+  els.trashBtn.hidden = !count;
+  els.trashBtn.textContent = count + ' destroyed';
+}
+
+function sceneData() {
+  return { range: state.universe.range, systems: state.universe.systems || [], planets: state.universe.planets || [] };
 }
 
 let syncingScene = false;
@@ -698,7 +826,7 @@ function renderSceneData() {
   syncingScene = true;
   if (scene && state.sceneReady && state.universe) {
     try {
-      scene.setData({ systems: state.universe.systems || [], planets: state.universe.planets || [] });
+      scene.setData(sceneData());
     } catch (e) { /* keep UI usable */ }
   }
   syncingScene = false;
@@ -708,7 +836,7 @@ async function doRefresh() {
   const range = state.range;
   const [uRes, sRes, tRes] = await Promise.allSettled([
     api.getUniverse(range),
-    api.getStats(range),
+    api.getStats(),
     api.getTrash(),
   ]);
 
@@ -717,7 +845,7 @@ async function doRefresh() {
     state.errors.universe = null;
     state.loaded.universe = true;
   } else {
-    state.errors.universe = (uRes.reason && uRes.reason.message) || 'Không tải được vũ trụ.';
+    state.errors.universe = (uRes.reason && uRes.reason.message) || 'The universe did not load.';
   }
   state.loading.universe = false;
 
@@ -726,7 +854,7 @@ async function doRefresh() {
     state.errors.stats = null;
     state.loaded.stats = true;
   } else {
-    state.errors.stats = (sRes.reason && sRes.reason.message) || 'Không tải được thống kê.';
+    state.errors.stats = (sRes.reason && sRes.reason.message) || 'The statistics did not load.';
   }
   state.loading.stats = false;
 
@@ -735,7 +863,7 @@ async function doRefresh() {
     state.errors.trash = null;
     state.loaded.trash = true;
   } else {
-    state.errors.trash = (tRes.reason && tRes.reason.message) || 'Không tải được thùng rác.';
+    state.errors.trash = (tRes.reason && tRes.reason.message) || 'The destroyed items did not load.';
   }
   state.loading.trash = false;
 
@@ -751,6 +879,7 @@ async function doRefresh() {
   renderSceneData();
   renderTopbar();
   renderScanBanner();
+  renderTrashButton();
   renderActiveView(false);
 
   // Refresh open swarm details in the background.
@@ -759,8 +888,8 @@ async function doRefresh() {
     const sel = app.findPlanet(state.selectedId);
     if (sel && sel.kind === 'swarm') swarmIds.add(sel.id);
   }
-  const openBoard = panels.getOpenBoardId && panels.getOpenBoardId();
-  if (openBoard && state.tab === 'swarm') swarmIds.add(openBoard);
+  const openBoard = panels.getOpenBoardId();
+  if (openBoard && state.tab === 'chats') swarmIds.add(openBoard);
   for (const id of swarmIds) {
     ensureSwarm(id, { force: true, silent: true });
   }
@@ -788,35 +917,38 @@ function ensureSwarm(id, opts) {
   const force = !!(opts && opts.force);
   const silent = !!(opts && opts.silent);
   const entry = state.swarmDetails.get(key);
-  if (entry && entry.loading) return Promise.resolve(entry);
+  // A request already under way may have missed what was just written.
+  if (entry && entry.loading) return force ? entry.loading.then(() => ensureSwarm(id, opts)) : Promise.resolve(entry);
   const fresh = entry && entry.data && !entry.error && (Date.now() - entry.at) < 25000;
   if (fresh && !force) return Promise.resolve(entry);
 
-  const next = { data: entry ? entry.data : null, error: null, loading: true, at: entry ? entry.at : 0 };
+  const next = { data: entry ? entry.data : null, error: null, loading: null, at: entry ? entry.at : 0 };
   state.swarmDetails.set(key, next);
-  return api.getSwarm(key).then(
+  next.loading = api.getSwarm(key).then(
     (data) => {
-      state.swarmDetails.set(key, { data, error: null, loading: false, at: Date.now() });
-      onSwarmUpdated(key);
+      const same = entry && !entry.error && JSON.stringify(entry.data) === JSON.stringify(data);
+      state.swarmDetails.set(key, { data: same ? entry.data : data, error: null, loading: false, at: Date.now() });
+      if (!same) onSwarmUpdated(key);
       return state.swarmDetails.get(key);
     },
     (err) => {
       const prev = state.swarmDetails.get(key) || {};
-      const message = (err && err.message) || 'Không tải được bảng swarm.';
+      const message = (err && err.message) || 'The swarm board did not load.';
       state.swarmDetails.set(key, { data: prev.data || null, error: message, loading: false, at: 0 });
       if (!silent || !prev.data) onSwarmUpdated(key);
       return state.swarmDetails.get(key);
     }
   );
+  return next.loading;
 }
 
 function onSwarmUpdated(id) {
   const key = String(id);
-  if (state.tab === 'universe' && state.selectedId === key && !panels.isEditingNote()) {
+  if (state.tab === 'home' && state.selectedId === key && !panels.isEditingNote()) {
     panels.renderSidePanel(app);
   }
-  if (state.tab === 'swarm') {
-    panels.renderSwarmTab(app);
+  if (state.tab === 'chats') {
+    panels.renderChatsTab(app);
   }
 }
 
@@ -829,6 +961,8 @@ function renderTopbar() {
     b.setAttribute('aria-selected', active ? 'true' : 'false');
     b.tabIndex = active ? 0 : -1;
   }
+  // The calendar always shows a year, and notes are not tied to a range.
+  els.rangeSwitch.classList.toggle('is-off', state.tab === 'stats' || state.tab === 'notes');
   for (const b of els.rangeSwitch.querySelectorAll('.range-btn')) {
     b.setAttribute('aria-pressed', b.dataset.range === state.range ? 'true' : 'false');
   }
@@ -836,15 +970,18 @@ function renderTopbar() {
 
 function renderTabVisibility() {
   const map = {
-    universe: els.tabUniverse,
+    home: els.tabHome,
     stats: els.tabStats,
-    swarm: els.tabSwarm,
+    chats: els.tabChats,
     notes: els.tabNotes,
-    trash: els.tabTrash,
   };
   for (const [name, node] of Object.entries(map)) {
     node.hidden = name !== state.tab;
   }
+}
+
+function setPageInert(on) {
+  for (const node of document.querySelectorAll('.topbar, #main, .skip-link')) node.inert = on;
 }
 
 // Views are rebuilt on every refresh. Put the keyboard focus back on the same control,
@@ -868,7 +1005,7 @@ function keepFocus(host, render) {
 }
 
 function activeHost() {
-  return { universe: els.sidePanel, stats: els.tabStats, swarm: els.tabSwarm, notes: els.tabNotes, trash: els.tabTrash }[state.tab];
+  return { home: els.sidePanel, stats: els.tabStats, chats: els.tabChats, notes: els.tabNotes }[state.tab];
 }
 
 function renderActiveView(forcePanel) {
@@ -877,7 +1014,7 @@ function renderActiveView(forcePanel) {
 
 function renderActiveViewNow(forcePanel) {
   renderScanBanner();
-  if (state.tab === 'universe') {
+  if (state.tab === 'home') {
     updateUniverseOverlay();
     if (state.selectedId) {
       if (forcePanel || !panels.isEditingNote()) panels.renderSidePanel(app);
@@ -886,24 +1023,22 @@ function renderActiveViewNow(forcePanel) {
     }
   } else if (state.tab === 'stats') {
     renderStats(els.tabStats, app);
-  } else if (state.tab === 'swarm') {
-    panels.renderSwarmTab(app);
+  } else if (state.tab === 'chats') {
+    panels.renderChatsTab(app);
   } else if (state.tab === 'notes') {
     panels.renderNotesTab(app);
-  } else if (state.tab === 'trash') {
-    panels.renderTrashTab(app);
   }
 }
 
 function applyTab(tab) {
-  const next = TABS.includes(tab) ? tab : 'universe';
+  const next = TABS.includes(tab) ? tab : 'home';
   state.tab = next;
   renderTopbar();
   renderTabVisibility();
   if (scene && state.sceneReady) {
-    try { scene.setPaused(next !== 'universe'); } catch (e) { /* ignore */ }
+    try { scene.setPaused(next !== 'home'); } catch (e) { /* ignore */ }
   }
-  if (next === 'universe') {
+  if (next === 'home') {
     const sel = app.findPlanet(state.selectedId);
     if (state.selectedId && !sel && !panels.isEditingNote()) closePanel({ overview: false });
   }
@@ -913,9 +1048,9 @@ function applyTab(tab) {
 function closePanel(opts) {
   const hadFocus = els.sidePanel.contains(document.activeElement);
   state.selectedId = null;
+  if (scene) scene.select(null);
   panels.resetPanel();
   panels.renderSidePanel(app);
-  els.hoverLabel.hidden = true;
   if (opts && opts.overview && scene && state.sceneReady) {
     try { scene.focus(null); } catch (e) { /* ignore */ }
   }
@@ -956,11 +1091,13 @@ els.rangeSwitch.addEventListener('click', (ev) => {
   renderTopbar();
   state.loading.stats = true;
   state.loading.universe = true;
-  if (state.tab === 'universe' || state.tab === 'stats') {
-    renderActiveView(true);
-  }
+  if (state.tab === 'home') renderActiveView(true);
   refresh();
 });
+
+document.getElementById('rearrange-btn').addEventListener('click', () => { if (scene) scene.rearrange(); });
+
+els.trashBtn.addEventListener('click', () => panels.openTrash(app));
 
 els.addNoteBtn.addEventListener('click', () => panels.openNoteModal(app, null));
 
@@ -969,7 +1106,8 @@ window.addEventListener('hashchange', () => {
 });
 
 document.addEventListener('keydown', (ev) => {
-  if (ev.key !== 'Escape') return;
+  if (ev.key !== 'Escape' || ev.isComposing) return;
+  if (document.querySelector('dialog[open]')) return; // the browser closes it
   if (panels.isModalOpen()) {
     ev.preventDefault();
     panels.requestCloseModal(app);
@@ -979,9 +1117,16 @@ document.addEventListener('keydown', (ev) => {
     ev.preventDefault();
     return;
   }
-  if (state.tab === 'universe' && state.selectedId) {
+  if (state.tab === 'home' && state.selectedId) {
     ev.preventDefault();
     if (panels.confirmDiscardPanel()) closePanel({ overview: true });
+  } else if (state.tab === 'home' && scene && scene.back()) {
+    ev.preventDefault();
+  } else if (state.tab === 'stats' && closeDay(app, els.tabStats)) {
+    ev.preventDefault();
+  } else if (state.tab === 'chats' && panels.leaveChat()) {
+    ev.preventDefault();
+    location.hash = '#home';
   }
 });
 
@@ -1005,6 +1150,18 @@ setInterval(() => {
   if (document.visibilityState === 'visible') refresh();
 }, REFRESH_MS);
 
+// A chat with a team at work should not lag behind: every 4 seconds, or 2 while an answer is awaited.
+let boardTick = 0;
+setInterval(() => {
+  boardTick += 1;
+  if (state.tab !== 'chats' || document.visibilityState !== 'visible') return;
+  updateConversation(app, boardTick);
+  const id = panels.getOpenBoardId();
+  const entry = id && app.getSwarmEntry(id);
+  if (!entry || entry.loading || !panels.isLive(app, id)) return;
+  if (boardTick % 2 === 0 || panels.isWaiting(app, id)) ensureSwarm(id, { force: true, silent: true });
+}, 2000);
+
 // ---------------------------------------------------------------------------
 // Boot
 // ---------------------------------------------------------------------------
@@ -1012,7 +1169,7 @@ async function boot() {
   if (MOCK_MODE) {
     try { await loadMock(); } catch (e) { /* request layer will surface errors */ }
     // Test hook for the 409 note flow: simulate an edit from outside the page.
-    // Example: __universeMock.bumpNoteRev('note:fake-note-0', { body: 'bản khác' })
+    // Example: __universeMock.bumpNoteRev('note:fake-note-0', { body: 'other text' })
     window.__universeMock = {
       bumpNoteRev(id, changes) {
         return mockBumpNoteRev(id, changes);

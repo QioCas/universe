@@ -1,53 +1,58 @@
+<img src="web/logo.svg" alt="" width="96">
+
 # universe
 
-Trang web cá nhân chạy trên máy, vẽ các phiên làm việc với AI thành một vũ trụ 3D. Mỗi dự án là một ngôi sao; mỗi phiên AI, ghi chú hoặc lần chạy swarm là một hành tinh.
+A personal web page that runs on your own computer and draws your AI work sessions as a 3D universe. Each project is a star; each AI session, note or swarm run is a planet.
 
-- **Vũ trụ**: không gian 3D, bấm vào hành tinh để xem chi tiết
-- **Thống kê**: mức dùng Claude, opencode và agy theo ngày, dự án, model và phiên
-- **Swarm**: bảng trao đổi của các nhóm agent
-- **Ghi chú**: ghi chú Markdown, mở được bằng Obsidian
-- **Thùng rác**: khôi phục hành tinh đã phá hủy
+- **Home**: a 3D space where everything floats. Drag planets and stars around, and press Rearrange to tidy up (a little different each time). Click a star to look at one project, or a planet for its details and its conversation
+- **Statistics**: a calendar of one year of use, and the tokens Claude and Antigravity (agy) have used out of an estimated full week, in total and per day
+- **Chats**: every conversation in one list, those with a single agent and those of agent teams (swarms). Read an old one, or write to go on with it: the session runs in a tab of [Orca](https://github.com/stablyai/orca), and the answer appears on the page. A finished team can get more work too: the Claude session that led it opens again and continues on the same board. The chat shows whether your message was delivered and seen, and who is thinking
+- **Notes**: Markdown notes that also open in Obsidian
 
-Repo này chỉ có mã nguồn và dữ liệu giả. Dữ liệu thật nằm ngoài repo, trên máy của bạn.
+This repo holds only source code and fake data. Your real data stays outside it, on your computer.
 
-## Xem thử với dữ liệu giả
+## Try it with fake data
 
 ```sh
 python3 -m http.server 8099 --bind 127.0.0.1 --directory web
 ```
 
-Mở <http://127.0.0.1:8099/?mock=1>.
+Open <http://127.0.0.1:8099/?mock=1>.
 
-## Chạy với dữ liệu của bạn
+## Run it with your data
 
-Cần Python 3 (đã thử với 3.14) trên Linux, không phải cài thêm gói nào.
+You need Python 3 (tested with 3.14) on Linux. There is nothing else to install.
 
 ```sh
-./universe               # mở http://127.0.0.1:4321
+./universe               # opens http://127.0.0.1:4321
 ./universe --no-browser
 ```
 
-Server chỉ nghe ở `127.0.0.1` và chỉ đọc log, không sửa log.
+The server listens on `127.0.0.1` only. It only reads your logs, until you press **Destroy**: then the note, the session or the folder of the swarm run goes to your computer's trash, and you can get it back from there or from the page. The text of a conversation is read when you open it and is not stored.
 
-| Biến môi trường | Mặc định | Nội dung |
+Destroy does not touch what a tool keeps outside its sessions, such as the list of your earlier inputs (`history.jsonl`) of Claude and Antigravity. The statistics keep the tokens of destroyed sessions, and this page remembers their titles.
+
+Orca is optional. Without it there are no weekly percentages, sessions cannot be continued from the page, and messages to a swarm do not reach the agents. The weekly percentages are the real ones; the tokens of a full week are an estimate from the logs on this computer.
+
+| Environment variable | Default | Content |
 |---|---|---|
-| `UNIVERSE_DATA_DIR` | `~/.local/share/universe` | Dữ liệu của trang |
-| `UNIVERSE_IDEAS_DIR` | `~/repos/ideas` | Ghi chú |
-| `UNIVERSE_REPOS_DIR` | `~/repos` | Nơi tìm bảng swarm |
-| `UNIVERSE_CLAUDE_DIR` | `~/.claude/projects` | Log Claude Code |
-| `UNIVERSE_OPENCODE_DB` | `~/.local/share/opencode/opencode.db` | Dữ liệu opencode |
-| `UNIVERSE_AGY_DB` | `~/.gemini/antigravity-cli/conversation_summaries.db` | Dữ liệu agy |
+| `UNIVERSE_DATA_DIR` | `~/.local/share/universe` | The page's own data |
+| `UNIVERSE_IDEAS_DIR` | `~/repos/ideas` | Notes |
+| `UNIVERSE_REPOS_DIR` | `~/repos` | Where swarm boards are searched |
+| `UNIVERSE_CLAUDE_DIR` | `~/.claude/projects` | Claude Code logs |
+| `UNIVERSE_OPENCODE_DB` | `~/.local/share/opencode/opencode.db` | opencode data |
+| `UNIVERSE_AGY_DB` | `~/.gemini/antigravity-cli/conversation_summaries.db` | agy data (its `conversations` folder must be next to this file) |
 
-Tên dự án lấy từ thư mục ngay dưới `~/repos`. Nếu có thư mục chỉ để gom nhóm dự án, chép `config.example.json` thành `config.local.json` rồi ghi tên thư mục đó vào `group_dirs`.
+Project names come from the folders directly under `~/repos`. If one of them only groups other projects, copy `config.example.json` to `config.local.json` and list that folder in `group_dirs`.
 
-## Phát triển
+## Development
 
 ```sh
 python3 -m unittest discover -s tests
 ```
 
-API và cách tính mức dùng: [CONTRACT.md](CONTRACT.md). Thư viện kèm theo trong `web/vendor/`: Three.js, marked, DOMPurify, giữ giấy phép riêng của từng thư viện.
+The API and how usage is measured: [CONTRACT.md](CONTRACT.md). Bundled libraries in `web/vendor/`: Three.js, marked, DOMPurify. The logos of the tools in `web/logos/` come from [lobe-icons](https://github.com/lobehub/lobe-icons).
 
-## Giấy phép
+## License
 
-[MIT](LICENSE). Các thư viện trong `web/vendor/` theo giấy phép riêng của chúng.
+[MIT](LICENSE). The libraries in `web/vendor/` and the logos of the tools in `web/logos/` keep their own licenses. Claude, Antigravity and opencode are trademarks of their owners; this project is not connected with them.

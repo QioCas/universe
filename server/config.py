@@ -16,10 +16,12 @@ DEFAULT_PORT = 4321
 SCAN_INTERVAL_SECONDS = 30.0
 TINY_TOKEN_THRESHOLD = 500
 TINY_AGY_STEPS_THRESHOLD = 5
-DEFAULT_TITLE = "(chưa đặt tên)"
+DEFAULT_TITLE = "(untitled)"
+OTHER_SYSTEM = "Other"
 EXCLUDED_MARKER = "/.orca/bots/counseling-bot"
 VALID_COLORS = ("gold", "pink", "cyan", "lime", "orange", "violet")
 VALID_RANGES = ("7d", "30d", "all")
+TOOLS = ("claude", "opencode", "agy")
 
 SKIP_SWARM_DIRS = {"node_modules", ".venv", ".git", ".trash"}
 MAX_SWARM_DEPTH = 6
@@ -48,8 +50,8 @@ HAIKU_55_LOW_RATES = (0.10, 0.125, 0.20, 0.01, 0.50)
 HAIKU_55_HIGH_RATES = (0.50, 0.625, 1.0, 0.05, 2.50)
 HAIKU_PROMPT_CUTOFF = 100_000
 
-# opencode relative units per 1M tokens
-OPENCODE_RATES = {
+# One unit system for every tool: how much token work a message was, whatever the model costs.
+TOKEN_UNITS = {
     "input": 1.0,
     "output": 5.0,
     "reasoning": 5.0,
@@ -70,7 +72,7 @@ def load_group_dirs(path: Path = LOCAL_CONFIG) -> tuple[str, ...]:
     except FileNotFoundError:
         return ()
     except (OSError, ValueError, AttributeError) as exc:
-        print(f"Bỏ qua {path.name}: {exc}", file=sys.stderr)
+        print(f"Ignoring {path.name}: {exc}", file=sys.stderr)
         return ()
     return tuple(n.strip("/ ") for n in names if n.strip("/ "))
 
@@ -93,6 +95,7 @@ def get_paths() -> dict[str, Path]:
         os.environ.get("UNIVERSE_AGY_DB") or (home / ".gemini" / "antigravity-cli" / "conversation_summaries.db")
     ).expanduser()
     repos_dir = Path(os.environ.get("UNIVERSE_REPOS_DIR") or (home / "repos")).expanduser()
+    trash_dir = Path(os.environ.get("XDG_DATA_HOME") or (home / ".local" / "share")).expanduser() / "Trash"
     web_dir = Path(__file__).resolve().parent.parent / "web"
     return {
         "home": home,
@@ -104,6 +107,7 @@ def get_paths() -> dict[str, Path]:
         "opencode_db": opencode_db,
         "agy_db": agy_db,
         "repos_dir": repos_dir,
+        "trash_dir": trash_dir,
         "web_dir": web_dir,
     }
 
@@ -191,7 +195,7 @@ def display_cwd(folder: str | None, home: Path | None = None) -> str:
 def project_from_folder(folder: str | None, home: Path | None = None) -> str:
     """Map a session/board folder to its project system ID."""
     if not folder:
-        return "Khác"
+        return OTHER_SYSTEM
     home_path = home or Path.home()
     norm = folder.strip().rstrip("/")
     if norm.startswith("~/"):
@@ -202,7 +206,7 @@ def project_from_folder(folder: str | None, home: Path | None = None) -> str:
     if norm == repos_str:
         return "repos"
     if not norm.startswith(repos_str + "/"):
-        return "Khác"
+        return OTHER_SYSTEM
     parts = [p.strip() for p in norm[len(repos_str) + 1 :].split("/")]
     if parts[0] in GROUP_DIRS:
         parts = parts[1:]
@@ -214,6 +218,7 @@ def system_display_name(system_id: str) -> str:
 
 
 def resume_command(tool: str, cwd: str | None, session_id: str) -> str:
+    # exec: the tab closes together with the session, so a tab that is there is a session that is open.
     target = cwd if cwd else str(Path.home())
     if target == "~":
         target = str(Path.home())
@@ -222,11 +227,11 @@ def resume_command(tool: str, cwd: str | None, session_id: str) -> str:
     quoted_cwd = shlex.quote(target)
     quoted_id = shlex.quote(session_id)
     if tool == "claude":
-        return f"cd {quoted_cwd} && claude --resume {quoted_id}"
+        return f"cd {quoted_cwd} && exec claude --resume {quoted_id}"
     if tool == "opencode":
-        return f"cd {quoted_cwd} && opencode --session {quoted_id}"
+        return f"cd {quoted_cwd} && exec opencode --session {quoted_id}"
     if tool == "agy":
-        return f"cd {quoted_cwd} && agy --conversation {quoted_id}"
+        return f"cd {quoted_cwd} && exec agy --conversation {quoted_id}"
     return f"cd {quoted_cwd}"
 
 
@@ -267,17 +272,18 @@ def claude_weight(
     return weight, is_unknown
 
 
-def opencode_weight(
+def token_units(
     input_tokens: int,
     output_tokens: int,
     reasoning_tokens: int,
     cache_read_tokens: int,
     cache_write_tokens: int,
 ) -> float:
+    """Comparable across tools and models; this is what the statistics page adds up."""
     return (
-        input_tokens * OPENCODE_RATES["input"]
-        + output_tokens * OPENCODE_RATES["output"]
-        + reasoning_tokens * OPENCODE_RATES["reasoning"]
-        + cache_read_tokens * OPENCODE_RATES["cache_read"]
-        + cache_write_tokens * OPENCODE_RATES["cache_write"]
+        input_tokens * TOKEN_UNITS["input"]
+        + output_tokens * TOKEN_UNITS["output"]
+        + reasoning_tokens * TOKEN_UNITS["reasoning"]
+        + cache_read_tokens * TOKEN_UNITS["cache_read"]
+        + cache_write_tokens * TOKEN_UNITS["cache_write"]
     ) / 1_000_000.0

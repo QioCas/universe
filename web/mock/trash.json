@@ -3,14 +3,9 @@
   {
    "id": "claude:fake-900",
    "kind": "session",
-   "title": "Phiên đã phá hủy",
-   "destroyed_at": "2026-12-23T12:00:00+07:00"
-  },
-  {
-   "id": "note:cu",
-   "kind": "note",
-   "title": "Ghi chú cũ",
-   "destroyed_at": "2026-12-22T17:00:00+07:00"
+   "title": "A destroyed session",
+   "destroyed_at": "2026-12-23T12:00:00+07:00",
+   "in_trash": true
   }
  ]
 }

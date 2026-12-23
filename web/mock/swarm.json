@@ -1,8 +1,18 @@
 {
- "title": "Đội làm thử",
+ "live": {
+  "seq": 7,
+  "status": "seen",
+  "seen_by": [
+   "api"
+  ],
+  "working": [
+   "api"
+  ]
+ },
+ "title": "Demo team",
  "level": "high",
  "started": "2026-12-23T15:00:00+07:00",
- "board_path": "~/repos/x/.swarm/2026-12-23-thu",
+ "board_path": "~/repos/x/.swarm/2026-12-23-demo",
  "members": [
   {
    "name": "api",
@@ -51,7 +61,7 @@
    "to": [
     "api"
    ],
-   "text": "@api trường `share` của agy là null đúng không?"
+   "text": "@api can `share` be null for agy?"
   },
   {
    "seq": 4,
@@ -60,7 +70,7 @@
    "to": [
     "scene"
    ],
-   "text": "@scene đúng, agy không có token."
+   "text": "@scene yes, when the log has no tokens."
   },
   {
    "seq": 5,
@@ -69,7 +79,7 @@
    "to": [
     "boss"
    ],
-   "text": "[done] @boss xong `web/scene.js`"
+   "text": "[done] @boss finished `web/scene.js`"
   },
   {
    "seq": 6,
@@ -78,7 +88,16 @@
    "to": [
     "api"
    ],
-   "text": "@api xem lại #4"
+   "text": "@api look at #4 again"
+  },
+  {
+   "seq": 7,
+   "at": "2026-12-23T16:42:00+07:00",
+   "from": "user",
+   "to": [
+    "api"
+   ],
+   "text": "@api keep the labels short, please"
   }
  ]
 }

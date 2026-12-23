@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-import datetime as dt
 import json
 import os
+import re
 import sqlite3
 import tempfile
 import threading
@@ -13,25 +13,30 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
+from . import board, limits, orca, removal, talk
 from . import notes as notes_mod
 from .config import (
     DEFAULT_TITLE,
+    OTHER_SYSTEM,
     SCAN_INTERVAL_SECONDS,
     TINY_AGY_STEPS_THRESHOLD,
     TINY_TOKEN_THRESHOLD,
+    TOOLS,
     VALID_RANGES,
     claude_weight,
     display_cwd,
     format_iso,
     get_paths,
+    is_excluded_folder,
     now_local,
-    opencode_weight,
     parse_timestamp,
     project_from_folder,
     range_bounds,
     resume_command,
     system_display_name,
+    token_units,
 )
+from .conversation import claude_log, log_folder, read_conversation, signature
 from .readers import read_swarm_detail, scan_agy, scan_claude, scan_opencode, scan_swarms
 
 _UPSERT_MESSAGE_SQL = """
@@ -64,6 +69,18 @@ WHERE excluded.output_tokens > messages.output_tokens
 """
 
 
+def _message_weight(
+    tool: str, model: str, input_tokens: int, output_tokens: int, reasoning_tokens: int,
+    cache_read_tokens: int, cache_5m_tokens: int, cache_1h_tokens: int, cache_creation_tokens: int,
+) -> float:
+    """How much one message counts: list price for Claude, the common unit for the others."""
+    if tool == "claude":
+        return claude_weight(
+            model, input_tokens, output_tokens, cache_read_tokens, cache_5m_tokens, cache_1h_tokens
+        )[0]
+    return token_units(input_tokens, output_tokens, reasoning_tokens, cache_read_tokens, cache_creation_tokens)
+
+
 class UniverseStore:
     def __init__(self, paths: dict[str, Path] | None = None):
         self.paths = paths or get_paths()
@@ -81,6 +98,9 @@ class UniverseStore:
         self._last_scan_duration = 0.0
         self._swarms: dict[str, dict[str, Any]] = {}
         self._swarms_lock = threading.RLock()
+        self._agy_seen: dict[str, tuple[int, ...]] = {}  # conversation -> file signature
+        self._removal_lock = threading.Lock()
+        self._trashed_notes: dict[str, list[str]] = {}  # note id -> names in the desktop trash, for undo
 
         self._init_db()
         self._state = self._load_state()
@@ -203,6 +223,8 @@ class UniverseStore:
                     );
                     """
                 )
+                conn.executescript(limits.SCHEMA)
+                conn.execute("UPDATE sessions SET title = ? WHERE title = '(chưa đặt tên)'", (DEFAULT_TITLE,))
                 # Migrate older scan_state tables missing hash columns.
                 cols = {r[1] for r in conn.execute("PRAGMA table_info(scan_state)").fetchall()}
                 if "head_hash" not in cols:
@@ -214,7 +236,7 @@ class UniverseStore:
                 conn.close()
 
     # ------------------------------------------------------------------
-    # state.json (destroyed sessions/swarms + note destroyed_at records)
+    # state.json (destroyed sessions and swarms)
     # ------------------------------------------------------------------
     def _backup_corrupt_state(self, state_path: Path) -> None:
         stamp = now_local().strftime("%Y%m%dT%H%M%S")
@@ -232,19 +254,17 @@ class UniverseStore:
     def _load_state(self) -> dict[str, Any]:
         state_path = self.paths["state_json"]
         if not state_path.exists():
-            return {"destroyed": {}, "destroyed_notes": {}}
+            return {"destroyed": {}}
         try:
             data = json.loads(state_path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             self._backup_corrupt_state(state_path)
-            return {"destroyed": {}, "destroyed_notes": {}}
+            return {"destroyed": {}}
         if not isinstance(data, dict):
             self._backup_corrupt_state(state_path)
-            return {"destroyed": {}, "destroyed_notes": {}}
+            return {"destroyed": {}}
         if not isinstance(data.get("destroyed"), dict):
             data["destroyed"] = {}
-        if not isinstance(data.get("destroyed_notes"), dict):
-            data["destroyed_notes"] = {}
         return data
 
     def _save_state(self) -> None:
@@ -513,8 +533,12 @@ class UniverseStore:
             )
             agy_stats = scan_agy(
                 self.paths["agy_db"],
+                self._upsert_messages,
                 self._upsert_sessions,
+                self._agy_seen,
             )
+            self._save_weekly_limits()
+            self._drop_returned(take_in=True)
             swarms = scan_swarms(self.paths["repos_dir"], home=self.paths["home"])
             with self._swarms_lock:
                 self._swarms = swarms
@@ -532,6 +556,18 @@ class UniverseStore:
         finally:
             self._is_scanning = False
             self._scan_lock.release()
+
+    def _save_weekly_limits(self) -> None:
+        windows = limits.read_weekly()
+        if not windows:
+            return
+        with self._db_lock:
+            conn = self._connect()
+            try:
+                limits.save_weekly(conn, windows)
+                conn.commit()
+            finally:
+                conn.close()
 
     def start_background_scan(self) -> None:
         if self._scan_thread and self._scan_thread.is_alive():
@@ -596,20 +632,16 @@ class UniverseStore:
         sess_meta: dict[tuple[str, str], sqlite3.Row],
         claude_titles: dict[str, str],
         overall_first_times: dict[tuple[str, str], str],
-    ) -> dict[str, Any]:
+    ) -> dict[tuple[str, str], dict[str, Any]]:
         home = self.paths["home"]
         per_session: dict[tuple[str, str], dict[str, Any]] = {}
-        day_tool: dict[tuple[str, str], dict[str, Any]] = {}
-        model_tool: dict[tuple[str, str], dict[str, Any]] = {}
-        tool_totals = {"claude": 0.0, "opencode": 0.0}
-        unknown_models: set[str] = set()
+        tool_totals = {tool: 0.0 for tool in TOOLS}
 
         for m in messages:
             tool = m["tool"]
-            if tool not in ("claude", "opencode"):
+            if tool not in tool_totals:
                 continue
             sid = m["session"]
-            day = m["day"]
             t_iso = m["time"]
             model = m["model"]
             folder = m["folder"]
@@ -621,12 +653,7 @@ class UniverseStore:
             c5 = int(m["cache_5m_tokens"])
             c1h = int(m["cache_1h_tokens"])
 
-            if tool == "claude":
-                w, is_unk = claude_weight(model, in_t, out_t, c_read, c5, c1h)
-                if is_unk:
-                    unknown_models.add(model)
-            else:
-                w = opencode_weight(in_t, out_t, reas_t, c_read, c_write)
+            w = _message_weight(tool, model, in_t, out_t, reas_t, c_read, c5, c1h, c_write)
 
             tool_totals[tool] += w
 
@@ -659,31 +686,6 @@ class UniverseStore:
             s["folders"][folder] += 1
             s["models"][model] += 1
 
-            dkey = (day, tool)
-            d = day_tool.get(dkey)
-            if d is None:
-                d = {
-                    "weight": 0.0,
-                    "messages": 0,
-                    "tokens": {"input": 0, "output": 0, "reasoning": 0, "cache_read": 0, "cache_write": 0},
-                }
-                day_tool[dkey] = d
-            d["weight"] += w
-            d["messages"] += 1
-            d["tokens"]["input"] += in_t
-            d["tokens"]["output"] += out_t
-            d["tokens"]["reasoning"] += reas_t
-            d["tokens"]["cache_read"] += c_read
-            d["tokens"]["cache_write"] += c_write
-
-            mkey = (tool, model)
-            mb = model_tool.get(mkey)
-            if mb is None:
-                mb = {"weight": 0.0, "messages": 0}
-                model_tool[mkey] = mb
-            mb["weight"] += w
-            mb["messages"] += 1
-
         for (tool, sid), s in per_session.items():
             meta = sess_meta.get((tool, sid))
             # Use true overall session start time, not just the first message in range.
@@ -706,17 +708,10 @@ class UniverseStore:
             s["title"] = title
             s["model"] = primary_model
             s["id"] = f"{tool}:{sid}"
-            s["resume"] = resume_command(tool, folder, sid)
             total_w = tool_totals[tool]
             s["share"] = (s["weight"] / total_w) if total_w > 0 else 0.0
 
-        return {
-            "sessions": per_session,
-            "day_tool": day_tool,
-            "model_tool": model_tool,
-            "tool_totals": tool_totals,
-            "unknown_models": sorted(unknown_models),
-        }
+        return per_session
 
     # ------------------------------------------------------------------
     # Public API queries
@@ -726,16 +721,19 @@ class UniverseStore:
             range_name = "7d"
         today = now_local().date()
         start_day, end_day = range_bounds(range_name, today=today)
+        self._drop_returned()
         destroyed = self._destroyed_ids()
         home = self.paths["home"]
 
         messages = self._load_messages(start_day, end_day)
         sess_meta, claude_titles, overall_first_times = self._load_sessions_meta()
-        agg = self._aggregate_token_sessions(messages, sess_meta, claude_titles, overall_first_times)
+        per_session = self._aggregate_token_sessions(messages, sess_meta, claude_titles, overall_first_times)
 
         planets: list[dict[str, Any]] = []
 
-        for s in agg["sessions"].values():
+        for s in per_session.values():
+            if s["tool"] == "agy":
+                continue  # below: agy sessions are chosen by their number of steps
             pid = s["id"]
             if pid in destroyed:
                 continue
@@ -759,7 +757,6 @@ class UniverseStore:
                     "steps": None,
                     "weight": s["weight"],
                     "share": s["share"],
-                    "resume": s["resume"],
                 }
             )
 
@@ -784,6 +781,7 @@ class UniverseStore:
             if start_day is None and last_day > end_day:
                 continue
             folder = meta["folder"] or ""
+            used = per_session.get(("agy", sid))
             planets.append(
                 {
                     "id": pid,
@@ -795,13 +793,12 @@ class UniverseStore:
                     "moons": [],
                     "tool": "agy",
                     "cwd": display_cwd(folder, home=home),
-                    "model": meta["model"],
-                    "turns": steps,
-                    "tokens": None,
+                    "model": used["model"] if used else None,
+                    "turns": used["turns"] if used else 0,
+                    "tokens": used["tokens"] if used else None,
                     "steps": steps,
-                    "weight": None,
-                    "share": None,
-                    "resume": resume_command("agy", folder, sid),
+                    "weight": used["weight"] if used else None,
+                    "share": used["share"] if used else None,
                 }
             )
 
@@ -831,8 +828,8 @@ class UniverseStore:
             )
 
         # Match note systems case-insensitively against existing system ids and display names
-        # (plus "khác" -> "Khác") without modifying the note files on disk.
-        canonical_systems: dict[str, str] = {"khác": "Khác"}
+        # (plus "khác", the Vietnamese name used before) without modifying the note files on disk.
+        canonical_systems: dict[str, str] = {"khác": OTHER_SYSTEM, OTHER_SYSTEM.casefold(): OTHER_SYSTEM}
         for p in planets:
             psys = p.get("system")
             if psys:
@@ -863,144 +860,125 @@ class UniverseStore:
             result["scanning"] = True
         return result
 
-    def get_stats(self, range_name: str = "7d") -> dict[str, Any]:
-        if range_name not in VALID_RANGES:
-            range_name = "7d"
-        today = now_local().date()
-        start_day, end_day = range_bounds(range_name, today=today)
-        home = self.paths["home"]
-
-        messages = self._load_messages(start_day, end_day)
-        sess_meta, claude_titles, overall_first_times = self._load_sessions_meta()
-        agg = self._aggregate_token_sessions(messages, sess_meta, claude_titles, overall_first_times)
-
-        agy_by_day: dict[str, dict[str, int]] = defaultdict(lambda: {"sessions": 0, "steps": 0})
-        agy_systems: dict[str, int] = defaultdict(int)
-        earliest_day: str | None = None
-
-        for m in messages:
-            if earliest_day is None or m["day"] < earliest_day:
-                earliest_day = m["day"]
-
-        for (tool, sid), meta in sess_meta.items():
-            if tool != "agy":
+    def get_stats(self) -> dict[str, Any]:
+        """Tokens of every day with use, per tool and model, and how much of a weekly limit they were."""
+        with self._db_lock:
+            conn = self._connect()
+            try:
+                week = limits.weekly_limits(conn, format_iso(now_local()))
+                rows = conn.execute(
+                    """
+                    SELECT day, tool, model, SUM(input_tokens) AS input, SUM(output_tokens) AS output,
+                           SUM(reasoning_tokens) AS reasoning, SUM(cache_read_tokens) AS cache_read,
+                           SUM(cache_creation_tokens) AS cache_write
+                    FROM messages GROUP BY day, tool, model ORDER BY day, tool, model
+                    """
+                ).fetchall()
+            finally:
+                conn.close()
+        today = now_local().date().isoformat()
+        days: dict[str, dict[str, Any]] = {}
+        unknown_models: set[str] = set()
+        for r in rows:
+            tool = r["tool"]
+            if tool not in TOOLS or r["day"] > today:
                 continue
-            last_dt = parse_timestamp(meta["last"] or meta["started"])
-            if last_dt is None:
-                continue
-            d = last_dt.date().isoformat()
-            if start_day is not None and (d < start_day or d > end_day):
-                continue
-            if d > end_day:
-                continue
-            if earliest_day is None or d < earliest_day:
-                earliest_day = d
-            steps = int(meta["steps"] or 0)
-            agy_by_day[d]["sessions"] += 1
-            agy_by_day[d]["steps"] += steps
-            sys_id = project_from_folder(meta["folder"] or "", home=home)
-            agy_systems[sys_id] += 1
-
-        if start_day is None:
-            s_date = dt.date.fromisoformat(earliest_day) if earliest_day else today
-        else:
-            s_date = dt.date.fromisoformat(start_day)
-        days: list[dict[str, Any]] = []
-        day_tool = agg["day_tool"]
-        tool_totals = agg["tool_totals"]
-        cur = s_date
-        while cur <= today:
-            d_str = cur.isoformat()
-            entry: dict[str, Any] = {"date": d_str}
-            for tool in ("claude", "opencode"):
-                bucket = day_tool.get((d_str, tool))
-                if bucket is None:
-                    entry[tool] = {
-                        "weight": 0.0,
-                        "share": 0.0,
-                        "messages": 0,
-                        "tokens": {"input": 0, "output": 0, "reasoning": 0, "cache_read": 0, "cache_write": 0},
-                    }
-                else:
-                    tw = tool_totals[tool]
-                    entry[tool] = {
-                        "weight": bucket["weight"],
-                        "share": (bucket["weight"] / tw) if tw > 0 else 0.0,
-                        "messages": bucket["messages"],
-                        "tokens": dict(bucket["tokens"]),
-                    }
-            agy_d = agy_by_day.get(d_str)
-            entry["agy"] = {"sessions": agy_d["sessions"], "steps": agy_d["steps"]} if agy_d else {"sessions": 0, "steps": 0}
-            days.append(entry)
-            cur += dt.timedelta(days=1)
-
-        sessions_out: list[dict[str, Any]] = []
-        for tool in ("claude", "opencode"):
-            group = [s for s in agg["sessions"].values() if s["tool"] == tool]
-            group.sort(key=lambda x: (-x["share"], -x["weight"], x["id"]))
-            for s in group[:50]:
-                sessions_out.append(
-                    {
-                        "id": s["id"],
-                        "tool": s["tool"],
-                        "title": s["title"],
-                        "system": s["system"],
-                        "last": s["last"],
-                        "turns": s["turns"],
-                        "weight": s["weight"],
-                        "share": s["share"],
-                        "tokens": dict(s["tokens"]),
-                    }
-                )
-
-        sys_claude: dict[str, float] = defaultdict(float)
-        sys_opencode: dict[str, float] = defaultdict(float)
-        sys_counts: dict[str, int] = defaultdict(int)
-        for s in agg["sessions"].values():
-            sys_id = s["system"]
-            sys_counts[sys_id] += 1
-            if s["tool"] == "claude":
-                sys_claude[sys_id] += s["weight"]
-            else:
-                sys_opencode[sys_id] += s["weight"]
-        for sys_id, cnt in agy_systems.items():
-            sys_counts[sys_id] += cnt
-
-        all_sys = sorted(sys_counts.keys())
-        systems_out = [
-            {
-                "system": sys_id,
-                "claude_share": (sys_claude[sys_id] / tool_totals["claude"]) if tool_totals["claude"] > 0 else 0.0,
-                "opencode_share": (sys_opencode[sys_id] / tool_totals["opencode"]) if tool_totals["opencode"] > 0 else 0.0,
-                "sessions": sys_counts[sys_id],
-            }
-            for sys_id in all_sys
-        ]
-
-        models_out: list[dict[str, Any]] = []
-        for tool in ("claude", "opencode"):
-            tw = tool_totals[tool]
-            tool_models = [(model, bucket) for (t, model), bucket in agg["model_tool"].items() if t == tool]
-            tool_models.sort(key=lambda x: (-x[1]["weight"], x[0]))
-            for model, bucket in tool_models:
-                models_out.append(
-                    {
-                        "tool": tool,
-                        "model": model,
-                        "weight": bucket["weight"],
-                        "share": (bucket["weight"] / tw) if tw > 0 else 0.0,
-                        "messages": bucket["messages"],
-                    }
-                )
-
+            tokens = {k: int(r[k]) for k in ("input", "output", "reasoning", "cache_read", "cache_write")}
+            units = token_units(*tokens.values())
+            if tool == "claude" and claude_weight(r["model"], 0, 0, 0, 0, 0)[1]:
+                unknown_models.add(r["model"])
+            total = sum(tokens.values())
+            full = (week.get(tool) or {}).get("week_tokens")
+            used = total / full if full else None
+            day = days.setdefault(r["day"], {"date": r["day"], "units": 0.0, "tools": {}})
+            entry = day["tools"].setdefault(
+                tool,
+                {
+                    "units": 0.0, "used": 0.0 if full else None,
+                    "tokens": dict.fromkeys(tokens, 0), "models": [],
+                },
+            )
+            day["units"] += units
+            entry["units"] += units
+            if used is not None:
+                entry["used"] += used
+            for key, value in tokens.items():
+                entry["tokens"][key] += value
+            entry["models"].append({"model": r["model"], "units": units, "used": used, "tokens": total})
         return {
-            "range": range_name,
-            "days": days,
-            "sessions": sessions_out,
-            "systems": systems_out,
-            "models": models_out,
-            "unknown_models": agg["unknown_models"],
+            "today": today, "week": week, "days": list(days.values()), "unknown_models": sorted(unknown_models),
         }
+
+    def _session_folder(self, tool: str, session: str) -> tuple[str, str] | None:
+        """(folder, title) of a session this app knows; excluded sessions were never stored."""
+        with self._db_lock:
+            conn = self._connect()
+            try:
+                if tool == "claude":
+                    row = conn.execute(
+                        "SELECT folder FROM messages WHERE tool = 'claude' AND session = ? "
+                        "GROUP BY folder ORDER BY COUNT(*) DESC LIMIT 1",
+                        (session,),
+                    ).fetchone()
+                    title = conn.execute("SELECT title FROM claude_titles WHERE session = ?", (session,)).fetchone()
+                else:
+                    row = title = conn.execute(
+                        "SELECT folder, title FROM sessions WHERE tool = ? AND session = ?", (tool, session)
+                    ).fetchone()
+            finally:
+                conn.close()
+        if row is None or is_excluded_folder(row["folder"]):
+            return None
+        return row["folder"], (title["title"] if title else "") or DEFAULT_TITLE
+
+    def get_conversation(self, item_id: str, before: int | None = None) -> dict[str, Any] | None:
+        tool, _, session = item_id.partition(":")
+        if tool not in TOOLS or self._session_folder(tool, session) is None:
+            return None
+        changed = signature(self.paths, tool, session)  # first: what is written meanwhile must count as a change
+        chat = read_conversation(self.paths, tool, session, before)
+        return None if chat is None else chat | {"changed": changed}
+
+    def _resume(self, item_id: str) -> tuple[str, str, str, str, str]:
+        """(tool, session, folder, title, command) to continue a session. The command never comes from the page."""
+        tool, _, session = item_id.partition(":")
+        known = self._session_folder(tool, session) if tool in TOOLS else None
+        if known is None or self._trashed(item_id):
+            raise KeyError(item_id)
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", session):
+            raise orca.OrcaError("The id of this session is not valid.")  # a leading - would be an option
+        folder, title = known
+        if tool == "claude" and (log := claude_log(self.paths["claude_dir"], session)):
+            folder = log_folder(log) or folder  # Claude finds it only from the folder it was started in
+        if folder and not Path(folder).is_dir():
+            raise orca.OrcaError(f"The folder {display_cwd(folder, home=self.paths['home'])} is no longer on this computer.")
+        folder = folder or str(self.paths["home"])
+        if not folder.isprintable():
+            raise orca.OrcaError("The folder name of this session has characters that cannot be used in a command.")
+        return tool, session, folder, title, resume_command(tool, folder, session)
+
+    def open_session(self, item_id: str) -> str | None:
+        """Show a session in Orca; returns the workspace name if a new tab was needed."""
+        return talk.show(*self._resume(item_id))
+
+    def post_to_session(self, item_id: str, text: str) -> str | None:
+        """Write to a session in Orca; returns the workspace name if a new tab was needed."""
+        return talk.send(*self._resume(item_id), text)
+
+    def get_session_state(self, item_id: str) -> dict[str, Any] | None:
+        """What changes while a conversation is on the screen: {"changed", "state"}."""
+        tool, _, session = item_id.partition(":")
+        if tool not in TOOLS or self._session_folder(tool, session) is None:
+            return None
+        changed = signature(self.paths, tool, session)
+        return None if changed is None else {"changed": changed, "state": talk.state(tool, session)}
+
+    def post_to_swarm(self, swarm_id: str, text: str, new_boss: bool = False) -> dict[str, Any]:
+        with self._swarms_lock:
+            summary = self._swarms.get(swarm_id)
+        if summary is None or not (Path(summary["abs_path"]) / "state.json").is_file():
+            raise KeyError(swarm_id)
+        return board.post_message(Path(summary["abs_path"]), text, self.paths["claude_dir"], new_boss)
 
     def get_swarm(self, swarm_id: str) -> dict[str, Any] | None:
         normalized = swarm_id if swarm_id.startswith("swarm:") else f"swarm:{swarm_id}"
@@ -1009,107 +987,120 @@ class UniverseStore:
         if sw is None:
             return None
         try:
-            return read_swarm_detail(sw)
+            detail = read_swarm_detail(sw)
         except (OSError, ValueError):
             return None
+        try:
+            detail["live"] = board.live_status(Path(sw["abs_path"]), detail["posts"])
+        except (board.BoardError, AttributeError, TypeError, ValueError):  # the last three: a format we do not know
+            detail["live"] = None
+        return detail
 
-    def _lookup_title_and_kind(self, item_id: str) -> tuple[str, str] | None:
-        if item_id.startswith("swarm:"):
-            with self._swarms_lock:
-                sw = self._swarms.get(item_id)
-            if sw is not None:
-                return "swarm", sw["title"]
-            return "swarm", item_id
-        if item_id.startswith(("claude:", "opencode:", "agy:")):
-            tool, sid = item_id.split(":", 1)
-            with self._db_lock:
-                conn = self._connect()
-                try:
-                    excl = conn.execute(
-                        "SELECT 1 FROM excluded_sessions WHERE tool = ? AND session = ?",
-                        (tool, sid),
-                    ).fetchone()
-                    if excl is not None:
-                        return "session", DEFAULT_TITLE
-                    if tool == "claude":
-                        row = conn.execute("SELECT title FROM claude_titles WHERE session = ?", (sid,)).fetchone()
-                        if row:
-                            return "session", row["title"]
-                    else:
-                        row = conn.execute(
-                            "SELECT title FROM sessions WHERE tool = ? AND session = ?",
-                            (tool, sid),
-                        ).fetchone()
-                        if row:
-                            return "session", row["title"]
-                finally:
-                    conn.close()
-            return "session", DEFAULT_TITLE
-        return None
-
-    def destroy_item(self, item_id: str) -> None:
+    def destroy_item(self, item_id: str) -> bool:
+        """Move a note, a session or a swarm run to the desktop trash; False if there was no log left to move."""
         if not isinstance(item_id, str) or ":" not in item_id:
-            raise ValueError("Mã đối tượng không hợp lệ.")
-        if item_id.startswith("note:"):
-            stem = item_id[len("note:") :]
-            trashed_id, title = notes_mod.destroy_note(self.paths["ideas_dir"], stem)
+            raise ValueError("The id is not valid.")
+        kind, _, key = item_id.partition(":")
+        if kind == "note":
+            name = notes_mod.destroy_note(self.paths["ideas_dir"], key, self.paths["trash_dir"])
+            self._trashed_notes.setdefault(item_id, []).append(name)
+            return True
+        if kind != "swarm" and kind not in TOOLS:
+            raise ValueError("The id is not valid.")
+        with self._removal_lock:
+            if self._trashed(item_id):
+                return True  # asked twice
+            if kind == "swarm":
+                with self._swarms_lock:
+                    summary = self._swarms.get(item_id)
+                if summary is None:
+                    raise KeyError("Swarm run not found.")
+                title = summary["title"]
+                trashed = removal.remove_board(self.paths, Path(summary["abs_path"]))
+            else:
+                known = self._session_folder(kind, key)
+                if known is None:
+                    raise KeyError("Session not found.")
+                title = known[1]
+                trashed = removal.remove_session(self.paths, kind, key)
             with self._state_lock:
-                self._state.setdefault("destroyed_notes", {})[trashed_id] = {
-                    "id": trashed_id,
-                    "kind": "note",
+                self._state.setdefault("destroyed", {})[item_id] = {
+                    "id": item_id,
+                    "kind": "swarm" if kind == "swarm" else "session",
                     "title": title,
                     "destroyed_at": format_iso(now_local()),
+                    "trashed": trashed,
                 }
                 self._save_state()
-            return
-        info = self._lookup_title_and_kind(item_id)
-        if info is None:
-            raise ValueError("Mã đối tượng không hợp lệ.")
-        kind, title = info
+        return bool(trashed)
+
+    def _trashed(self, item_id: str) -> list[dict[str, str]]:
         with self._state_lock:
-            self._state.setdefault("destroyed", {})[item_id] = {
-                "id": item_id,
-                "kind": kind,
-                "title": title,
-                "destroyed_at": format_iso(now_local()),
-            }
-            self._save_state()
+            return self._state.get("destroyed", {}).get(item_id, {}).get("trashed") or []
+
+    def _drop_returned(self, take_in: bool = False) -> None:
+        """What the user got back from the desktop trash is not destroyed any more."""
+        for item_id in self._destroyed_ids():
+            entries, tool = self._trashed(item_id), item_id.partition(":")[0]
+            try:
+                if take_in and tool == "opencode" and entries and removal.exported(entries):
+                    with self._removal_lock:
+                        removal.put_back(self.paths, tool, entries)
+                if not removal.is_back(self.paths, tool, entries):
+                    continue
+            except removal.RemovalError:
+                continue
+            with self._state_lock:
+                if self._state["destroyed"].get(item_id, {}).get("trashed") == entries:
+                    del self._state["destroyed"][item_id]
+                    self._save_state()
 
     def restore_item(self, item_id: str) -> None:
         if not isinstance(item_id, str) or ":" not in item_id:
-            raise ValueError("Mã đối tượng không hợp lệ.")
+            raise ValueError("The id is not valid.")
         if item_id.startswith("note:"):
             stem = item_id[len("note:") :]
-            notes_mod.restore_note(self.paths["ideas_dir"], stem)
-            with self._state_lock:
-                dn = self._state.setdefault("destroyed_notes", {})
-                if item_id in dn:
-                    del dn[item_id]
-                    self._save_state()
+            names = self._trashed_notes.get(item_id)
+            if not names:
+                raise KeyError("Get this note back from the computer's trash.")
+            try:
+                notes_mod.restore_note(self.paths["ideas_dir"], stem, self.paths["trash_dir"], names[-1])
+            except notes_mod.NoteError as exc:
+                if exc.status == 404:
+                    names.pop()  # gone from the trash: the next undo tries the one before it
+                raise
+            names.pop()
             return
-        with self._state_lock:
-            destroyed = self._state.setdefault("destroyed", {})
-            if item_id not in destroyed:
-                raise KeyError("Không tìm thấy mục trong thùng rác.")
-            del destroyed[item_id]
-            self._save_state()
+        with self._removal_lock:
+            if item_id not in self._destroyed_ids():
+                raise KeyError("This item is not destroyed.")
+            if entries := self._trashed(item_id):
+                removal.put_back(self.paths, item_id.partition(":")[0], entries)
+            with self._state_lock:
+                self._state["destroyed"].pop(item_id, None)
+                self._save_state()
+        if item_id.startswith("swarm:"):
+            swarms = scan_swarms(self.paths["repos_dir"], home=self.paths["home"])
+            with self._swarms_lock:
+                self._swarms = swarms
 
     def get_trash(self) -> dict[str, Any]:
+        """Destroyed sessions and swarm runs that can come back. Notes have only the desktop trash."""
+        self._drop_returned()
         items: list[dict[str, Any]] = []
-        recorded_note_times: dict[str, str] = {}
         with self._state_lock:
             for item_id, info in self._state.get("destroyed", {}).items():
+                trashed = info.get("trashed") or []
+                if trashed and not removal.in_trash(self.paths, trashed):
+                    continue  # the user emptied the trash
                 items.append(
                     {
                         "id": item_id,
                         "kind": info.get("kind", "session"),
                         "title": info.get("title", item_id),
                         "destroyed_at": info.get("destroyed_at", ""),
+                        "in_trash": bool(trashed),
                     }
                 )
-            for note_id, info in self._state.get("destroyed_notes", {}).items():
-                if isinstance(info, dict) and info.get("destroyed_at"):
-                    recorded_note_times[note_id] = str(info["destroyed_at"])
-        items.extend(notes_mod.list_trashed_notes(self.paths["ideas_dir"], recorded_times=recorded_note_times))
         items.sort(key=lambda x: x.get("destroyed_at") or "", reverse=True)
         return {"items": items}

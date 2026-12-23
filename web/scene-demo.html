@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -43,13 +43,13 @@
 <body>
 <div id="scene"></div>
 <div id="bar">
-  <button id="btn-focus" type="button">Focus ghi chú</button>
-  <button id="btn-overview" type="button">Về tổng quan</button>
-  <button id="btn-explode" type="button">Nổ hành tinh</button>
-  <button id="btn-add" type="button">Thêm hành tinh</button>
-  <button id="btn-pause" type="button">Tạm dừng</button>
+  <button id="btn-focus" type="button">Focus note</button>
+  <button id="btn-overview" type="button">Overview</button>
+  <button id="btn-explode" type="button">Explode</button>
+  <button id="btn-add" type="button">Add planet</button>
+  <button id="btn-pause" type="button">Pause</button>
 </div>
-<div id="status">Đang tải…</div>
+<div id="status">Loading…</div>
 <div id="errors"></div>
 
 <script type="module">
@@ -80,12 +80,12 @@ let planetCount = 0;
 
 function refreshStatus() {
   statusEl.textContent =
-    'Hành tinh: ' + planetCount +
-    ' · Đã chọn: ' + (selected ? selected.title : 'không có') +
-    ' · Hover: ' + (hovered ? hovered.title : 'không có') +
-    ' · Trạng thái: ' + (paused ? 'tạm dừng' : 'đang chạy') +
-    ' · Thao tác: ' + lastAction +
-    (errorLines.length ? ' · LỖI: ' + errorLines.length : '');
+    'Planets: ' + planetCount +
+    ' · Selected: ' + (selected ? selected.title : 'none') +
+    ' · Hover: ' + (hovered ? hovered.title : 'none') +
+    ' · State: ' + (paused ? 'paused' : 'running') +
+    ' · Last action: ' + lastAction +
+    (errorLines.length ? ' · ERRORS: ' + errorLines.length : '');
 }
 
 const data = await (await fetch('/mock/universe.json')).json();
@@ -110,7 +110,7 @@ function extraPlanet() {
   return {
     id: 'claude:demo-added',
     kind: 'session',
-    title: 'Phiên thêm để thử setData',
+    title: 'Extra session to test setData',
     system: 'MON-A',
     started: '2026-12-23T16:00:00+07:00',
     last: '2026-12-23T17:10:00+07:00',
@@ -148,13 +148,13 @@ document.getElementById('btn-explode').addEventListener('click', () => {
     } else {
       planetCount = Math.max(0, planetCount - 1);
     }
-    lastAction = 'explode(' + id + ') xong';
+    lastAction = 'explode(' + id + ') done';
     refreshStatus();
   });
 });
 document.getElementById('btn-add').addEventListener('click', () => {
   const extra = extraPlanet();
-  lastAction = 'setData thêm claude:demo-added';
+  lastAction = 'setData added claude:demo-added';
   scene.setData({
     systems: data.systems,
     planets: data.planets.concat([extra]),
@@ -166,7 +166,7 @@ document.getElementById('btn-add').addEventListener('click', () => {
 document.getElementById('btn-pause').addEventListener('click', () => {
   paused = !paused;
   scene.setPaused(paused);
-  document.getElementById('btn-pause').textContent = paused ? 'Tiếp tục' : 'Tạm dừng';
+  document.getElementById('btn-pause').textContent = paused ? 'Resume' : 'Pause';
   lastAction = paused ? 'setPaused(true)' : 'setPaused(false)';
   refreshStatus();
 });

@@ -1,20 +1,15 @@
 // scene.js - the 3D universe for the universe page.
-// Contract: createScene(container, { onSelect, onHover }) -> { setData, focus, explode, setPaused, dispose }.
+// Contract: createScene(container, { onSelect, onHover }) -> { setData, focus, back, select, rearrange, explode, setPaused, dispose }.
+// Nothing orbits: every star and planet floats on its own and can be dragged or thrown.
 // Everything shared (geometry, materials, textures) to stay light on an integrated GPU.
 
 import * as THREE from 'three';
+import { dressPlanet, makePlanetMaterial, PALETTES } from './planets.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const TAU = Math.PI * 2;
 
 // ---- palette ----------------------------------------------------------------
-const SESSION_COLOR = {
-  claude: 0xa9705c,   // clay
-  opencode: 0x5b7496, // slate blue
-  agy: 0x7c9083,      // grey green
-};
-const SESSION_FALLBACK = 0x74808f;
-const SWARM_COLOR = 0x8a86b4;
 const SWARM_RING_COLOR = 0x9fb4d9;
 const STAR_COLOR = 0xdce8ff;
 const STAR_GLOW_COLOR = 0xbfd6ff;
@@ -28,24 +23,42 @@ const NOTE_HEX = {
   violet: 0xb388ff,
 };
 
-const SESSION_R_MIN = 0.15;
+const SESSION_R_MIN = 0.2;
 const SESSION_R_MAX = 0.70;
-const AGY_RADIUS = 0.22;
+const UNKNOWN_RADIUS = 0.25; // no token counts in this range
 const SWARM_RADIUS = 0.52;
 const NOTE_RADIUS = 0.60;
 const NOTE_DONE_RADIUS = 0.44;
 const MAX_MOONS = 12;
+const AIR_SIZE = 3.3;          // glow around a planet, in radii
 
 // A session share is a fraction of one tool's weight; 6% reaches the max radius.
 const SESSION_SHARE_FULL = 0.06;
 
-// orbit layout constants (world units)
-const ORBIT_BASE = 2.0;
-const ORBIT_SPAN = 4.8;
-const ORBIT_STEP_MAX = 0.36;
-const SYSTEM_MARGIN = 11.0;
-const FREE_ORBIT_BASE = 2.4;
-const FREE_ORBIT_STEP = 0.92;
+// tidy arrangement (world units): planets spiral out from their star, systems fill the plane
+const STAR_RADIUS = 0.8;
+const CLUSTER_BASE = 1.5;
+const CLUSTER_STEP = 1.25;
+const CLUSTER_GAP = 2.6;
+const NOTE_GAP = 0.9;
+const STAR_SHIFT = 0.9;        // how far Rearrange moves a star aside, so a project stays easy to find
+const DRAWS = 24;              // arrangements tried until no star or name covers another
+const STAR_LEVELS = 3.6;       // how far stars sit above or below the middle
+const PLANET_LEVELS = 2.2;     // the same for planets, seen from their star
+const LAYOUT_STRETCH = 1.5; // wider than deep, like the screen
+const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+
+// floating
+const DRIFT_SPEED = 0.28;      // slow enough to click, and each one sways around its place
+const STAR_DRIFT = 0.45;       // stars sway less than planets
+const SETTLE_RATE = 2.6;       // how fast a thrown body slows down to its drift
+const MAX_THROW = 12;
+const FADE_STEPS = 10;         // shades between full and faded
+const FADED = 0.1;             // what is left of everything outside the opened project
+const FADE_TIME = 0.35;
+const HAND_RATE = 32;          // how closely a held body keeps up with the pointer
+const PUSH = 9;                // strength of bodies pushing each other apart
+const REARRANGE_DURATION = 1.4;
 
 const MAX_PARTICLES = 240;
 const FLASH_POOL = 6;
@@ -91,8 +104,8 @@ function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
 function isFiniteNumber(v) { return typeof v === 'number' && isFinite(v); }
 
 function sessionRadius(p) {
-  if (p.tool === 'agy') return AGY_RADIUS;
-  const share = isFiniteNumber(p.share) ? clamp(p.share, 0, 1) : 0;
+  if (!isFiniteNumber(p.share)) return UNKNOWN_RADIUS;
+  const share = clamp(p.share, 0, 1);
   const t = Math.cbrt(clamp(share / SESSION_SHARE_FULL, 0, 1));
   return SESSION_R_MIN + (SESSION_R_MAX - SESSION_R_MIN) * t;
 }
@@ -193,22 +206,19 @@ export function createScene(container, options = {}) {
   }
   const glowTex = makeGlowTexture();
 
-  const bodyGeo = own(new THREE.IcosahedronGeometry(1, 4));   // 500 triangles, smooth
+  const bodyGeo = own(new THREE.IcosahedronGeometry(1, 6));   // 980 triangles, a smooth outline
   const moonGeo = own(new THREE.IcosahedronGeometry(1, 1));   // 80 triangles
   const ringGeo = own(new THREE.RingGeometry(1.24, 1.58, 40));
 
-  const sessionMats = {};
-  for (const tool of Object.keys(SESSION_COLOR)) {
-    sessionMats[tool] = ownMat(new THREE.MeshPhongMaterial({
-      color: SESSION_COLOR[tool], specular: 0x2a2f3a, shininess: 18,
+  const planetMat = ownMat(makePlanetMaterial());
+  // A thin glow of air around every planet, in its own hue.
+  const airMats = {};
+  for (const name of Object.keys(PALETTES)) {
+    airMats[name] = ownMat(new THREE.SpriteMaterial({
+      map: glowTex, color: PALETTES[name][0][1], transparent: true, opacity: 0.55,
+      blending: THREE.AdditiveBlending, depthWrite: false,
     }));
   }
-  const sessionFallbackMat = ownMat(new THREE.MeshPhongMaterial({
-    color: SESSION_FALLBACK, specular: 0x2a2f3a, shininess: 18,
-  }));
-  const swarmMat = ownMat(new THREE.MeshPhongMaterial({
-    color: SWARM_COLOR, specular: 0x333a4a, shininess: 22,
-  }));
   const swarmRingMat = ownMat(new THREE.MeshBasicMaterial({
     color: SWARM_RING_COLOR, transparent: true, opacity: 0.55,
     side: THREE.DoubleSide, depthWrite: false,
@@ -242,6 +252,26 @@ export function createScene(container, options = {}) {
     checkBright: ownMat(new THREE.MeshBasicMaterial({ color: 0xfff0b8 })),
     checkDone: ownMat(new THREE.MeshBasicMaterial({ color: 0x474d61 })),
   };
+
+  // Materials are shared, so fading a body means giving it a more transparent copy.
+  const fadedMats = new Map(); // material -> its copies, faintest last
+  function setMaterial(obj, mat) {
+    obj.userData.mat = mat;
+    obj.material = mat;
+  }
+  function fadedMat(mat, step) {
+    if (step === 0) return mat;
+    if (!fadedMats.has(mat)) fadedMats.set(mat, []);
+    const copies = fadedMats.get(mat);
+    if (!copies[step]) {
+      const copy = ownMat(mat.clone());
+      copy.transparent = true;
+      copy.depthWrite = false;
+      copy.opacity = mat.opacity * (1 - (1 - FADED) * step / FADE_STEPS);
+      copies[step] = copy;
+    }
+    return copies[step];
+  }
 
   // ---- quiet star field (one shared Points object, seeded) -------------------
   {
@@ -320,28 +350,23 @@ export function createScene(container, options = {}) {
   const universeGroup = new THREE.Group();
   scene.add(universeGroup);
   const systemGroup = new THREE.Group();   // holds star systems
-  const freeGroup = new THREE.Group();     // "Ý tưởng" zone at the centre
+  const planetGroup = new THREE.Group();
   universeGroup.add(systemGroup);
-  universeGroup.add(freeGroup);
+  universeGroup.add(planetGroup);
 
-  const FREE_KEY = '\u0000free';
-  const sysRecords = new Map();   // id -> { id, name, group, label, labelTex, labelMat, labelY }
+  const sysRecords = new Map();   // id -> { id, name, root, label, labelTex, labelMat, labelY, ...body }
   const records = new Map();      // planet id -> record
   const planetList = [];          // records currently alive (not exploding)
 
   let hasData = false;
   let lastSysSig = null;
-  let lastLayoutSig = null;
+  let lastRange;
   let systemsOrder = [];
   let selectedId = null;
   let hoveredRec = null;
   let focusedId = null;
   let followLast = new THREE.Vector3();
   let followActive = false;
-  let freeLabelSprite = null;
-  let freeLabelTex = null;
-  let freeLabelMat = null;
-  let freeLabelY = -1;
   let fitCircles = [];
   let labelMaxF = 2.0;
   let atOverview = true;
@@ -372,6 +397,26 @@ export function createScene(container, options = {}) {
   const tmpV3 = new THREE.Vector3();
   const ndcVec = new THREE.Vector2();
   const raycaster = new THREE.Raycaster();
+
+  const MAX_LINKS = 400;
+  const linkPos = new Float32Array(MAX_LINKS * 6);
+  const linkGeo = own(new THREE.BufferGeometry());
+  const linkAttr = new THREE.BufferAttribute(linkPos, 3);
+  linkAttr.setUsage(THREE.DynamicDrawUsage);
+  linkGeo.setAttribute('position', linkAttr);
+  const links = new THREE.LineSegments(linkGeo, ownMat(new THREE.LineBasicMaterial({
+    color: STAR_GLOW_COLOR, transparent: true, opacity: 0.32, depthWrite: false,
+  })));
+  links.frustumCulled = false;
+  links.visible = false;
+  scene.add(links);
+
+  const selectRing = new THREE.Mesh(own(new THREE.RingGeometry(1, 1.045, 64)), ownMat(new THREE.MeshBasicMaterial({
+    color: 0x8ec5ff, transparent: true, opacity: 0.95, side: THREE.DoubleSide, depthTest: false, depthWrite: false,
+  })));
+  selectRing.renderOrder = 20;
+  selectRing.visible = false;
+  scene.add(selectRing);
 
   // ---- label sprites (face the camera automatically) -------------------------
   const LABEL_W = 7.0;
@@ -409,48 +454,53 @@ export function createScene(container, options = {}) {
     if (lbl.tex) lbl.tex.dispose();
   }
 
+  // What every floating thing has: a place, a speed, a home in the tidy arrangement, its own sway.
+  function makeBody(rootGroup, seed, radius) {
+    return {
+      root: rootGroup, radius: radius,
+      vel: new THREE.Vector3(), home: new THREE.Vector3(), from: new THREE.Vector3(),
+      sway: ['x', 'y', 'z'].map(function (axis) {
+        return { w: 0.13 + hash01(seed, 'w' + axis) * 0.13, p: hash01(seed, 'p' + axis) * TAU };
+      }),
+      placed: false, fade: 0, fadeStep: 0,
+    };
+  }
+
   function ensureSystemRecord(sys) {
     let rec = sysRecords.get(sys.id);
     const displayName = (sys.name != null && String(sys.name).length) ? String(sys.name) : String(sys.id);
     if (!rec) {
       const group = new THREE.Group();
-      const star = new THREE.Mesh(bodyGeo, starMat);
-      star.scale.setScalar(0.8);
+      const star = new THREE.Mesh(bodyGeo);
+      setMaterial(star, starMat);
+      star.scale.setScalar(STAR_RADIUS);
       group.add(star);
-      const glow = new THREE.Sprite(starGlowMat);
+      const glow = new THREE.Sprite();
+      setMaterial(glow, starGlowMat);
       glow.scale.set(5.4, 5.4, 1);
       group.add(glow);
       const label = makeLabel(displayName, '#e6edff', 68);
       label.sprite.position.set(0, 3.3, 0);
       group.add(label.sprite);
       systemGroup.add(group);
-      rec = {
-        id: sys.id, name: displayName, group: group,
-        label: label.sprite, labelTex: label.tex, labelMat: label.mat, labelY: 2.95,
+      rec = Object.assign(makeBody(group, 'star|' + sys.id, STAR_RADIUS), {
+        id: sys.id, isStar: true, name: displayName, star: star,
+        label: label.sprite, labelTex: label.tex, labelMat: label.mat, labelY: 0,
         labelScale: 1,
-      };
+      });
       sysRecords.set(sys.id, rec);
     } else if (rec.name !== displayName) {
       disposeLabel({ sprite: rec.label, mat: rec.labelMat, tex: rec.labelTex });
       const label = makeLabel(displayName, '#e6edff', 68);
       label.sprite.position.set(0, rec.labelY, 0);
-      rec.group.add(label.sprite);
+      rec.root.add(label.sprite);
       rec.name = displayName;
       rec.label = label.sprite;
       rec.labelTex = label.tex;
       rec.labelMat = label.mat;
+      rec.fadeStep = -1;
     }
     return rec;
-  }
-
-  function ensureFreeLabel() {
-    if (!freeLabelSprite) {
-      const label = makeLabel('Ý tưởng', '#a9bcff', 68);
-      freeGroup.add(label.sprite);
-      freeLabelSprite = label.sprite;
-      freeLabelTex = label.tex;
-      freeLabelMat = label.mat;
-    }
   }
 
   // ---- planet visuals ---------------------------------------------------------
@@ -462,6 +512,7 @@ export function createScene(container, options = {}) {
         radius: done ? NOTE_DONE_RADIUS : NOTE_RADIUS,
         material: done ? noteDoneMats[colorName] : noteActiveMats[colorName],
         haloMat: done ? null : haloMats[colorName],
+        haloSize: 8.2,
         pulse: !done,
         ring: false,
         glowHex: NOTE_HEX[colorName],
@@ -471,22 +522,26 @@ export function createScene(container, options = {}) {
     if (p.kind === 'swarm') {
       return {
         radius: SWARM_RADIUS,
-        material: swarmMat,
-        haloMat: null,
+        material: planetMat,
+        look: 'swarm',
+        haloMat: airMats.swarm,
+        haloSize: AIR_SIZE,
         pulse: false,
         ring: true,
-        glowHex: SWARM_COLOR,
+        glowHex: PALETTES.swarm[0][1],
         moonSize: 0.115,
       };
     }
-    const tool = SESSION_COLOR[p.tool] !== undefined ? p.tool : null;
+    const look = PALETTES[p.tool] ? p.tool : 'other';
     return {
       radius: sessionRadius(p),
-      material: tool ? sessionMats[tool] : sessionFallbackMat,
-      haloMat: null,
+      material: planetMat,
+      look: look,
+      haloMat: airMats[look],
+      haloSize: AIR_SIZE,
       pulse: false,
       ring: false,
-      glowHex: tool ? SESSION_COLOR[tool] : SESSION_FALLBACK,
+      glowHex: PALETTES[look][0][1],
       moonSize: 0.1,
     };
   }
@@ -542,7 +597,8 @@ export function createScene(container, options = {}) {
       const pivot = new THREE.Group();
       pivot.rotation.x = (layer - 1) * 0.36 + (hash01(rec.id + ':m' + i, 'x') - 0.5) * 0.2;
       pivot.rotation.z = (hash01(rec.id + ':m' + i, 'z') - 0.5) * 0.25;
-      const mesh = new THREE.Mesh(moonGeo, mat);
+      const mesh = new THREE.Mesh(moonGeo);
+      setMaterial(mesh, mat);
       mesh.position.x = dist;
       const mr = rec.moonSize * (0.85 + hash01(rec.id + ':m' + i, 'r') * 0.35);
       mesh.scale.setScalar(mr);
@@ -564,23 +620,30 @@ export function createScene(container, options = {}) {
     rec.moonSize = vis.moonSize;
     rec.pulse = vis.pulse;
     rec.glowHex = vis.glowHex;
-    rec.body.material = vis.material;
+    setMaterial(rec.body, vis.material);
+    if (vis.look) {
+      dressPlanet(rec.body, vis.look, hash01(rec.id, 'look'), function () {
+        const star = systemOf(rec.data);
+        return star && star.root.position;
+      });
+    }
     if (vis.haloMat) {
       if (!rec.halo) {
-        rec.halo = new THREE.Sprite(vis.haloMat);
+        rec.halo = new THREE.Sprite();
         rec.halo.renderOrder = 4;
         rec.root.add(rec.halo);
-      } else {
-        rec.halo.material = vis.haloMat;
       }
+      setMaterial(rec.halo, vis.haloMat);
       rec.halo.visible = true;
-      rec.halo.scale.set(rec.radius * 8.2, rec.radius * 8.2, 1);
+      rec.haloSize = vis.haloSize;
+      rec.halo.scale.set(rec.radius * vis.haloSize, rec.radius * vis.haloSize, 1);
     } else if (rec.halo) {
       rec.halo.visible = false;
     }
     if (vis.ring) {
       if (!rec.ring) {
-        rec.ring = new THREE.Mesh(ringGeo, swarmRingMat);
+        rec.ring = new THREE.Mesh(ringGeo);
+        setMaterial(rec.ring, swarmRingMat);
         rec.ring.rotation.set(-Math.PI / 2 + 0.26, 0.12, 0.18);
         rec.ring.renderOrder = 3;
         rec.root.add(rec.ring);
@@ -593,35 +656,28 @@ export function createScene(container, options = {}) {
     rec.body.scale.setScalar(rec.radius);
     rec.msig = moonsSig(p);
     if (rebuildMoons) buildMoons(rec, p);
+    rec.fadeStep = 0; // the materials above are the full ones
   }
 
-  function createPlanet(p, orbitKey) {
+  function createPlanet(p) {
     const id = String(p.id);
     const vis = visualFor(p);
-    const pivot = new THREE.Group();
-    pivot.rotation.x = (hash01(id, 'tx') - 0.5) * 0.3;
-    pivot.rotation.z = (hash01(id, 'tz') - 0.5) * 0.3;
     const rootGroup = new THREE.Group();
-    pivot.add(rootGroup);
     const body = new THREE.Mesh(bodyGeo, vis.material);
     rootGroup.add(body);
     const moonsGroup = new THREE.Group();
     rootGroup.add(moonsGroup);
-    const parent = orbitKey === FREE_KEY ? freeGroup : sysRecords.get(orbitKey).group;
-    parent.add(pivot);
-    const rec = {
-      id: id, kind: p.kind, data: p, sig: planetSig(p), msig: moonsSig(p),
-      pivot: pivot, root: rootGroup, body: body, ring: null, halo: null,
+    planetGroup.add(rootGroup);
+    const rec = Object.assign(makeBody(rootGroup, id, vis.radius), {
+      id: id, isStar: false, kind: p.kind, data: p, sig: planetSig(p), msig: moonsSig(p),
+      body: body, ring: null, halo: null,
       moonsGroup: moonsGroup, moons: [],
-      angle: hash01(id, 'anchor') * TAU,
-      angleInit: hash01(id, 'anchor') * TAU,
-      speed: (p.kind === 'note' ? 0.03 : 0.045) + hash01(id, 'speed') * 0.045,
-      orbitR: 1.7, orbitKey: orbitKey,
-      radius: vis.radius, moonSize: vis.moonSize, pulse: vis.pulse, glowHex: vis.glowHex,
+      moonSize: vis.moonSize, pulse: vis.pulse, glowHex: vis.glowHex,
       pulsePhase: hash01(id, 'pulse') * TAU,
       hoverScale: 1, exploding: false,
-      initialised: false,
-    };
+      spin: (0.12 + hash01(id, 'spin') * 0.2) * (hash01(id, 'way') < 0.8 ? 1 : -1),
+    });
+    body.rotation.set((hash01(id, 'tilt') - 0.5) * 0.9, hash01(id, 'turn') * TAU, (hash01(id, 'lean') - 0.5) * 0.9, 'ZXY');
     applyVisual(rec, p, true);
     records.set(id, rec);
     planetList.push(rec);
@@ -639,8 +695,8 @@ export function createScene(container, options = {}) {
   // detach a record and free anything it owns (all planet geometry/materials are
   // shared; if a per-planet owned resource is ever added, release it here)
   function releaseRoot(rec) {
-    if (rec.pivot.parent) rec.pivot.parent.remove(rec.pivot);
-    rec.pivot.traverse(function (obj) {
+    if (rec.root.parent) rec.root.parent.remove(rec.root);
+    rec.root.traverse(function (obj) {
       if (obj.userData && obj.userData.owned) {
         if (obj.geometry) obj.geometry.dispose();
         if (obj.material) {
@@ -664,75 +720,212 @@ export function createScene(container, options = {}) {
       onSelect(null);
     }
     if (hoveredRec === rec) setHover(null);
+    if (drag && drag.rec === rec) endDrag();
     if (focusedId === rec.id) {
       focusedId = null;
       followActive = false;
     }
+    leaveSpot(rec);
   }
 
   function setHover(rec) {
     if (hoveredRec === rec) return;
     hoveredRec = rec;
     if (rec) {
+      // A star already carries its name.
       tooltip.textContent = rec.data && rec.data.title != null ? String(rec.data.title) : '';
-      tooltip.style.display = 'block';
+      tooltip.style.display = rec.isStar ? 'none' : 'block';
       canvas.style.cursor = 'pointer';
     } else {
       tooltip.style.display = 'none';
       canvas.style.cursor = '';
     }
-    onHover(rec ? rec.data : null);
+    onHover(rec && !rec.isStar ? rec.data : null);
   }
 
-  // ---- layout / orbit indexing -------------------------------------------------
-  let orbitStep = ORBIT_STEP_MAX;
-  let freeLabelScale = 1;
+  // ---- tidy arrangement --------------------------------------------------------
   let lastW = 0, lastH = 0;
+  const bounds = { x: 0, z: 0, rx: 20, ry: 7 + STAR_LEVELS, rz: 14 }; // where things may float freely
 
-  function orbitKeyOf(p, sysIds) {
-    if (p.kind !== 'note' && p.kind !== 'session' && p.kind !== 'swarm') return FREE_KEY;
-    if (p.system != null && sysIds.has(p.system)) return p.system;
-    return FREE_KEY;
+  function systemOf(p) {
+    return p.system != null && sysRecords.has(p.system) ? sysRecords.get(p.system) : null;
   }
 
-  function placeRecord(rec) {
-    const a = rec.angle;
-    rec.root.position.set(Math.cos(a) * rec.orbitR, 0, Math.sin(a) * rec.orbitR);
+  // Every press of Rearrange draws another number, so the result differs a little each time.
+  // It stays the same in between: new data must not move the homes.
+  let shuffle = 0;
+  function chance(id, what) { return hash01(id, what + shuffle); }
+  function level(id) { return chance(id, 'level') * 2 - 1; } // -1 lowest, 1 highest
+
+  // Newest nearest to the star, on a spiral that keeps neighbours apart, each at its own height.
+  function layCluster(center, list) {
+    list.sort(function (a, b) {
+      const x = String(a.data.last || ''), y = String(b.data.last || '');
+      return x < y ? 1 : (x > y ? -1 : (a.id < b.id ? -1 : 1));
+    });
+    for (let i = 0; i < list.length; i++) {
+      const rec = list[i];
+      const d = CLUSTER_BASE + CLUSTER_STEP * Math.sqrt(i + 0.4) + (chance(rec.id, 'far') - 0.5) * 0.5;
+      const a = i * GOLDEN_ANGLE + chance(center.id, 'turn') * TAU + (chance(rec.id, 'aside') - 0.5) * 0.5;
+      const y = level(rec.id) * Math.min(PLANET_LEVELS, 0.7 + d * 0.3);
+      rec.home.set(Math.cos(a) * d, y, Math.sin(a) * d).add(center.home);
+    }
+  }
+  function clusterRadius(count) {
+    return count > 0 ? CLUSTER_BASE + CLUSTER_STEP * Math.sqrt(count) + 0.6 : 1.4;
   }
 
-  function reindexOrbits() {
-    const groups = new Map();
+  // First free spot on a spiral from the middle: the biggest circles first, the loose notes in the gaps.
+  function packCircles(circles) {
+    const done = [];
+    for (let i = 0; i < circles.length; i++) {
+      const c = circles[i];
+      for (let k = 0; ; k++) {
+        const d = 0.9 * Math.sqrt(k), a = k * GOLDEN_ANGLE + 0.6;
+        c.x = Math.cos(a) * d * LAYOUT_STRETCH;
+        c.z = Math.sin(a) * d;
+        let free = true;
+        for (let j = 0; j < done.length && free; j++) {
+          const o = done[j], gap = c.r + o.r + Math.min(c.gap, o.gap);
+          free = (c.x - o.x) * (c.x - o.x) + (c.z - o.z) * (c.z - o.z) >= gap * gap;
+        }
+        if (free) break;
+      }
+      done.push(c);
+    }
+  }
+
+  // Give every star and planet its home. Nothing moves here.
+  function computeHomes() {
+    const members = new Map();
+    const loose = [];
     for (let i = 0; i < planetList.length; i++) {
       const rec = planetList[i];
-      let arr = groups.get(rec.orbitKey);
-      if (!arr) { arr = []; groups.set(rec.orbitKey, arr); }
-      arr.push(rec);
+      const sys = systemOf(rec.data);
+      if (!sys) { loose.push(rec); continue; }
+      if (!members.has(sys)) members.set(sys, []);
+      members.get(sys).push(rec);
     }
-    groups.forEach(function (arr, key) {
-      arr.sort(function (a, b) { return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0); });
-      const isFree = key === FREE_KEY;
-      const base = isFree ? FREE_ORBIT_BASE : ORBIT_BASE;
-      const step = isFree ? FREE_ORBIT_STEP : orbitStep;
-      for (let i = 0; i < arr.length; i++) {
-        const rec = arr[i];
-        rec.orbitR = base + i * step + hash01(rec.id, isFree ? 'fr' : 'sr') * 0.14;
-        rec.initialised = true;
-        placeRecord(rec);
-      }
+    const circles = systemsOrder.map(function (id) {
+      const sys = sysRecords.get(id);
+      const list = members.get(sys) || [];
+      return { rec: sys, list: list, r: clusterRadius(list.length), gap: CLUSTER_GAP };
     });
+    circles.sort(function (a, b) { return b.r - a.r || (a.rec.id < b.rec.id ? -1 : 1); });
+    loose.sort(function (a, b) { return a.id < b.id ? -1 : 1; });
+    for (let i = 0; i < loose.length; i++) circles.push({ rec: loose[i], list: null, r: 1.1, gap: NOTE_GAP });
+    packCircles(circles);
+
+    fitCircles = [];
+    labelMaxF = 2.2;
+    let rx = 8, rz = 6;
+    for (let i = 0; i < circles.length; i++) {
+      const c = circles[i];
+      const shift = c.list ? STAR_SHIFT : NOTE_GAP / 2;
+      c.x += (chance(c.rec.id, 'x') * 2 - 1) * shift;
+      c.z += (chance(c.rec.id, 'z') * 2 - 1) * shift;
+      if (c.list) {
+        c.rec.home.set(c.x, level(c.rec.id) * STAR_LEVELS, c.z);
+        layCluster(c.rec, c.list);
+        const ly = 2.1 + c.r * 0.35;
+        if (c.rec.labelY !== ly) {
+          c.rec.labelY = ly;
+          c.rec.label.position.set(0, ly, 0);
+          c.rec.labelScale = 0;
+        }
+      } else {
+        c.rec.home.set(c.x, level(c.rec.id) * STAR_LEVELS, c.z);
+      }
+      fitCircles.push({
+        x: c.x, y: c.rec.home.y, z: c.z, r: c.r + 1.2, labelY: c.list ? c.rec.home.y + c.rec.labelY : null,
+      });
+      rx = Math.max(rx, Math.abs(c.x) + c.r);
+      rz = Math.max(rz, Math.abs(c.z) + c.r);
+    }
+    bounds.rx = rx + 5;
+    bounds.rz = rz + 5;
+    applyOverviewFit();
   }
 
-  function updateFreeLabel(freeCount) {
-    if (freeCount > 0) {
-      ensureFreeLabel();
-      freeLabelSprite.visible = true;
-      if (freeLabelSprite.position.y !== freeLabelY) {
-        freeLabelSprite.position.set(0, freeLabelY, 0);
-        freeLabelScale = 0;
-      }
-    } else if (freeLabelSprite) {
-      freeLabelSprite.visible = false;
+  // How much the stars, notes and names cover each other in the overview; 0 when all are clear.
+  function clashes() {
+    const boxes = [];
+    function add(owner, x, y, z, halfW, halfH, isName) {
+      const dx = x - overviewPos.x, dy = y - overviewPos.y, dz = z - overviewPos.z;
+      const depth = Math.max(1, -(dy * CAM_SIN_E + dz * CAM_COS_E));
+      const f = isName ? clamp(depth * camera.aspect * LABEL_SCALE_PER_ASPECT_DIST, LABEL_MIN_SCALE, labelMaxF) : 1;
+      boxes.push({
+        owner: owner, isName: isName, u: dx / depth, v: (dy * CAM_COS_E - dz * CAM_SIN_E) / depth,
+        w: halfW * f / depth, h: halfH * f / depth,
+      });
     }
+    for (let i = 0; i < fitCircles.length; i++) {
+      const c = fitCircles[i], size = c.labelY != null ? STAR_RADIUS : NOTE_RADIUS;
+      add(i, c.x, c.y, c.z, size * 1.3, size * 1.3, false);
+      if (c.labelY != null) add(i, c.x, c.labelY, c.z, LABEL_W * 0.32, LABEL_H * 0.3, true);
+    }
+    let sum = 0;
+    for (let i = 0; i < boxes.length; i++) {
+      for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i], b = boxes[j];
+        if (a.owner === b.owner) continue;
+        const w = Math.min(a.w, b.w) * 2, h = Math.min(a.h, b.h) * 2;
+        const over = Math.min(w, a.w + b.w - Math.abs(a.u - b.u)) / w, down = Math.min(h, a.h + b.h - Math.abs(a.v - b.v)) / h;
+        if (over > 0 && down > 0) sum += over * down;
+      }
+    }
+    return sum;
+  }
+
+  // Draw arrangements until one is clear, else keep the clearest.
+  function drawHomes(fresh) {
+    let best = shuffle, least = Infinity;
+    for (let i = 0; i < DRAWS && least > 0; i++) {
+      if (fresh) shuffle = Math.random();
+      else if (i > 0) shuffle = i;
+      computeHomes();
+      const sum = clashes();
+      if (sum < least) { least = sum; best = shuffle; }
+    }
+    if (shuffle !== best) { shuffle = best; computeHomes(); }
+  }
+
+  // A star that arrives while things have been moved around: go outwards until no other star is near.
+  function makeRoom(star) {
+    const pos = star.root.position;
+    const near = function (o) { return o !== star && o.placed && o.root.position.distanceTo(pos) < 7; };
+    for (let k = 1; k < 200 && Array.from(sysRecords.values()).some(near); k++) {
+      const d = 1.6 * Math.sqrt(k), a = k * GOLDEN_ANGLE;
+      pos.set(star.home.x + Math.cos(a) * d, star.home.y, star.home.z + Math.sin(a) * d);
+    }
+  }
+
+  function forEachBody(fn) {
+    sysRecords.forEach(fn);
+    for (let i = 0; i < planetList.length; i++) fn(planetList[i]);
+  }
+
+  let arranging = 0; // seconds left of the glide back home
+  let touched = false; // something was dragged since the last arrangement
+  function sendHome(jump) {
+    endDrag();
+    forEachBody(function (rec) {
+      rec.vel.set(0, 0, 0);
+      rec.tow = null;
+      rec.loose = false;
+      if (jump || !rec.placed) rec.root.position.copy(rec.home);
+      rec.from.copy(rec.root.position);
+      rec.placed = true;
+    });
+    arranging = jump ? 0 : REARRANGE_DURATION;
+    touched = false;
+  }
+
+  function rearrange() {
+    if (disposed || !hasData) return;
+    drawHomes(true);
+    sendHome(reducedMotion);
+    focus(null);
   }
 
   // Fit the overview camera so systems + labels fill VIEW_FILL of the width or
@@ -742,6 +935,7 @@ export function createScene(container, options = {}) {
     const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const sinE = CAM_SIN_E, cosE = CAM_COS_E;
     const circles = fitCircles;
+    if (!circles.length) return; // nothing to show yet
     let xMin = 0, xMax = 0, zMin = 0, zMax = 0, any = false;
     for (let i = 0; i < circles.length; i++) {
       const c = circles[i];
@@ -764,13 +958,13 @@ export function createScene(container, options = {}) {
       for (let i = 0; i < circles.length; i++) {
         const c = circles[i];
         const relCx = c.x - cx, relCz = c.z - cz;
-        // footprint of the whole orbital disc
+        // footprint of the whole cluster
         for (let k = 0; k < 24; k++) {
           const ang = k * TAU / 24;
           const rx = Math.cos(ang) * c.r, rz = Math.sin(ang) * c.r;
           const u = relCx + rx;
-          const v = -(relCz + rz) * sinE;
-          const dep = (relCz + rz) * cosE;
+          const v = c.y * cosE - (relCz + rz) * sinE;
+          const dep = c.y * sinE + (relCz + rz) * cosE;
           const ax = dep + Math.abs(u) / kx;
           if (ax > Dx) Dx = ax;
           const av = dep + v / ky;
@@ -807,66 +1001,6 @@ export function createScene(container, options = {}) {
     }
   }
 
-  function computeLayout(systemsIn, planetsIn, sysIds) {
-    const counts = new Map();
-    let freeCount = 0;
-    for (let i = 0; i < planetsIn.length; i++) {
-      const p = planetsIn[i];
-      if (!p) continue;
-      const key = orbitKeyOf(p, sysIds);
-      if (key === FREE_KEY) freeCount++;
-      else counts.set(key, (counts.get(key) || 0) + 1);
-    }
-    let maxCount = 0;
-    counts.forEach(function (v) { if (v > maxCount) maxCount = v; });
-    orbitStep = maxCount > 1 ? Math.min(ORBIT_STEP_MAX, ORBIT_SPAN / (maxCount - 1)) : ORBIT_STEP_MAX;
-    const maxOrbit = ORBIT_BASE + (maxCount > 1 ? orbitStep * (maxCount - 1) : 0) + 0.35;
-    const spacing = 2 * maxOrbit + SYSTEM_MARGIN;
-    const freeOrbitMax = freeCount > 0 ? FREE_ORBIT_BASE + (freeCount - 1) * FREE_ORBIT_STEP + 0.2 : 0;
-    const freeR = freeCount > 0 ? freeOrbitMax + 0.66 : 0;
-    freeLabelY = freeCount > 0 ? freeR + 2.4 : 0;
-
-    const n = systemsIn.length;
-    const positions = new Map();
-    if (n === 1) {
-      const x = freeCount > 0 ? spacing * 0.62 : 0;
-      positions.set(systemsIn[0].id, { x: x, z: 0 });
-    } else if (n > 1) {
-      const layoutRadius = spacing / (2 * Math.sin(Math.PI / n));
-      for (let i = 0; i < n; i++) {
-        const id = systemsIn[i].id;
-        const baseAng = -Math.PI / 2 + i * TAU / n;
-        const ang = baseAng + (hash01(String(id), 'la') - 0.5) * (TAU / n) * 0.26;
-        const rad = layoutRadius + (hash01(String(id), 'lr') - 0.5) * spacing * 0.12;
-        positions.set(id, { x: Math.cos(ang) * rad, z: Math.sin(ang) * rad });
-      }
-    }
-    // label above the outermost orbit + planet + padding
-    labelMaxF = Math.max(0.28, spacing * 0.66 / LABEL_W);
-    const labelYs = new Map();
-    fitCircles = [];
-    for (let i = 0; i < systemsIn.length; i++) {
-      const id = systemsIn[i].id;
-      const cnt = counts.get(id) || 0;
-      const rOrbitMax = cnt > 0 ? ORBIT_BASE + (cnt - 1) * orbitStep + 0.14 : 0;
-      const rSys = cnt > 0 ? rOrbitMax + 0.72 : 1.35;
-      const ly = rSys + 2.4;
-      labelYs.set(id, ly);
-      const pos = positions.get(id) || { x: 0, z: 0 };
-      fitCircles.push({ x: pos.x, z: pos.z, r: rSys, labelY: ly });
-    }
-    if (freeCount > 0) fitCircles.push({ x: 0, z: 0, r: freeR, labelY: freeLabelY });
-    applyOverviewFit();
-    return {
-      positions: positions,
-      labelYs: labelYs,
-      maxCount: maxCount,
-      freeCount: freeCount,
-      freeR: freeR,
-      sig: systemsIn.map(function (s) { return s.id; }).join('\u0002') + '|' + maxCount + '|' + freeCount,
-    };
-  }
-
   // ---- setData -----------------------------------------------------------------
   function setData(data) {
     if (disposed) return;
@@ -879,14 +1013,14 @@ export function createScene(container, options = {}) {
     const incoming = new Map();
     for (let i = 0; i < planetsIn.length; i++) incoming.set(String(planetsIn[i].id), planetsIn[i]);
 
-    const sysSig = systemsIn.map(function (s) { return s.id + '\u0001' + (s.name == null ? '' : s.name); }).join('\u0002');
+    const sysSig = systemsIn.map(function (s) { return s.id; }).join('\u0002');
 
-    // 1. remove planets that disappeared, changed kind or moved zone
+    // 1. remove planets that disappeared or changed kind
     const current = planetList.slice();
     for (let i = 0; i < current.length; i++) {
       const rec = current[i];
       const p = incoming.get(rec.id);
-      if (!p || p.kind !== rec.kind || orbitKeyOf(p, sysIds) !== rec.orbitKey) {
+      if (!p || p.kind !== rec.kind) {
         removePlanetRecord(rec);
       }
     }
@@ -894,7 +1028,9 @@ export function createScene(container, options = {}) {
     // 2. systems: remove obsolete, add new, rename changed
     sysRecords.forEach(function (rec, id) {
       if (!sysIds.has(id)) {
-        systemGroup.remove(rec.group);
+        systemGroup.remove(rec.root);
+        if (hoveredRec === rec) setHover(null);
+        if (drag && drag.rec === rec) endDrag();
         disposeLabel({ sprite: rec.label, mat: rec.labelMat, tex: rec.labelTex });
         sysRecords.delete(id);
       }
@@ -902,26 +1038,8 @@ export function createScene(container, options = {}) {
     for (let i = 0; i < systemsIn.length; i++) ensureSystemRecord(systemsIn[i]);
     systemsOrder = systemsIn.map(function (s) { return s.id; });
 
-    // 3. layout (stars and orbits)
-    const layout = computeLayout(systemsIn, planetsIn, sysIds);
-    if (layout.sig !== lastLayoutSig) {
-      layout.positions.forEach(function (pos, id) {
-        const sr = sysRecords.get(id);
-        if (sr) sr.group.position.set(pos.x, 0, pos.z);
-      });
-      lastLayoutSig = layout.sig;
-    }
-    layout.labelYs.forEach(function (ly, id) {
-      const sr = sysRecords.get(id);
-      if (sr && sr.labelY !== ly) {
-        sr.labelY = ly;
-        sr.label.position.set(0, ly, 0);
-        sr.labelScale = 0;
-      }
-    });
-    updateFreeLabel(layout.freeCount);
-
-    // 4. add or update planets (existing orbit angles are kept)
+    // 3. add or update planets
+    let added = 0;
     for (let i = 0; i < planetsIn.length; i++) {
       const p = planetsIn[i];
       const id = String(p.id);
@@ -935,19 +1053,37 @@ export function createScene(container, options = {}) {
           updatePlanet(existing, p);
         }
       } else {
-        createPlanet(p, orbitKeyOf(p, sysIds));
+        createPlanet(p);
+        added++;
       }
     }
 
-    // 5. orbit radii for the current membership (angles untouched)
-    reindexOrbits();
+    // 4. everything keeps the place where it floats; new things start at home, next to their star.
+    // Another range or many new planets need a new arrangement; so does another set of projects, unless
+    // the user has moved things.
+    const anotherView = firstLoad || data.range !== lastRange || added > Math.max(3, planetList.length / 4);
+    const arrange = anotherView || (sysSig !== lastSysSig && !touched && !drag);
+    lastRange = data.range;
+    if (arrange) drawHomes(false);
+    else computeHomes();
+    if (arrange) sendHome(firstLoad || reducedMotion);
+    else {
+      forEachBody(function (rec) {
+        if (rec.placed) return;
+        rec.root.position.copy(rec.home);
+        if (rec.isStar) makeRoom(rec);
+        const sys = rec.isStar ? null : systemOf(rec.data);
+        if (sys) rec.root.position.add(sys.root.position).sub(sys.home);
+        rec.placed = true;
+      });
+    }
 
-    // 6. drop references to removed planets
+    // 5. drop references to removed planets
     if (selectedId != null && !records.has(selectedId)) {
       selectedId = null;
       onSelect(null);
     }
-    if (hoveredRec && !records.has(hoveredRec.id)) setHover(null);
+    if (hoveredRec && !hoveredRec.isStar && !records.has(hoveredRec.id)) setHover(null);
 
     lastSysSig = sysSig;
     if (firstLoad) {
@@ -958,26 +1094,33 @@ export function createScene(container, options = {}) {
       controls.update();
       lastTime = 0;
       renderNow();
+    } else if (closeUp && (spotId == null || !bodyOf(spotId))) {
+      focus(null); // what was open is gone
+    } else if (closeUp && arrange && focusedId == null) {
+      focus(spotId); // its project has glided somewhere else
+    } else if (arrange && !closeUp && (anotherView || atOverview)) {
+      focus(null);
     }
   }
 
   // ---- camera focus --------------------------------------------------------------
   const focusOffsetVec = new THREE.Vector3();
   function computeFocus(rec, outOffset) {
-    // target world position -> tmpV, camera offset -> outOffset
+    // Keep looking from the same side and only come closer, so that a click does not spin the view.
     rec.root.getWorldPosition(tmpV);
-    let cx = 0, cz = 0;
-    if (rec.orbitKey !== FREE_KEY) {
-      const sr = sysRecords.get(rec.orbitKey);
-      if (sr) { cx = sr.group.position.x; cz = sr.group.position.z; }
+    outOffset.copy(camera.position).sub(controls.target);
+    if (rec.isStar) {
+      // Far enough to see all its planets, but not one that was thrown far away.
+      let r = 3;
+      planetList.forEach(function (p) {
+        if (systemOf(p.data) === rec) r = Math.max(r, p.root.position.distanceTo(tmpV) + p.radius);
+      });
+      const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.min(1, camera.aspect);
+      outOffset.setLength(clamp((r + 1) / (half * VIEW_FILL), 11, 40));
+      return;
     }
-    outOffset.set(tmpV.x - cx, 0, tmpV.z - cz);
-    if (outOffset.lengthSq() < 0.01) outOffset.set(0.35, 0, 1);
-    outOffset.normalize();
-    outOffset.y = 0.48;
-    outOffset.normalize();
-    const dist = clamp(rec.radius * 12 + 3.4, 4.8, 13);
-    outOffset.multiplyScalar(dist);
+    const near = clamp(rec.radius * 14 + 9, 11, 19);
+    outOffset.setLength(Math.min(outOffset.length(), near));
   }
 
   function jumpTo(rec) {
@@ -1000,14 +1143,58 @@ export function createScene(container, options = {}) {
     controls.update();
   }
 
+  let closeUp = false; // a planet or star was opened and the view has not gone back yet
+  let spotId = null;   // that planet or star: everything outside its project is faded
+  function bodyOf(id) { return records.get(id) || sysRecords.get(id) || null; }
+  function spotStar() {
+    const rec = spotId == null ? null : bodyOf(spotId);
+    return !rec || rec.isStar ? rec : systemOf(rec.data);
+  }
+  // The opened planet is gone, its project stays open.
+  function leaveSpot(rec) {
+    if (spotId !== rec.id) return;
+    const sys = systemOf(rec.data);
+    spotId = sys ? sys.id : null;
+  }
+  function isLit(rec, star) {
+    if (spotId == null || !bodyOf(spotId)) return true;
+    return rec.id === spotId || (star !== null && (rec.isStar ? rec : systemOf(rec.data)) === star);
+  }
+  function updateFades(dt) {
+    const star = spotStar();
+    forEachBody(function (rec) {
+      const goal = isLit(rec, star) ? 0 : 1;
+      if (rec.fade !== goal) {
+        const change = reducedMotion ? 1 : dt / FADE_TIME;
+        rec.fade = goal > rec.fade ? Math.min(goal, rec.fade + change) : Math.max(goal, rec.fade - change);
+      }
+      const step = Math.round(rec.fade * FADE_STEPS);
+      if (step === rec.fadeStep) return;
+      rec.fadeStep = step;
+      rec.root.traverse(function (obj) {
+        if (obj.userData.mat) obj.material = fadedMat(obj.userData.mat, step);
+      });
+      if (rec.labelMat) rec.labelMat.opacity = 0.95 * (1 - 0.86 * step / FADE_STEPS);
+    });
+  }
+
+  // Back to the whole view; false when it is there already.
+  function back() {
+    if (!closeUp) return false;
+    focus(null);
+    return true;
+  }
+
   function focus(id) {
     if (disposed) return;
     const pid = id == null ? null : String(id);
     let rec = null;
     if (pid != null) {
-      rec = records.get(pid) || null;
+      rec = bodyOf(pid);
       if (!rec || rec.exploding) return;
     }
+    closeUp = !!rec;
+    spotId = pid;
     if (reducedMotion) {
       jumpTo(rec);
       return;
@@ -1093,6 +1280,7 @@ export function createScene(container, options = {}) {
     }
     if (hoveredRec === rec) setHover(null);
     if (focusedId === rec.id) { focusedId = null; followActive = false; }
+    leaveSpot(rec);
     e.resolve();
   }
 
@@ -1133,20 +1321,128 @@ export function createScene(container, options = {}) {
     return promise;
   }
 
+  // ---- floating --------------------------------------------------------------------
+  const bodies = [];
+  function moveBodies(dt) {
+    if (dt <= 0) return;
+    bodies.length = 0;
+    forEachBody(function (rec) { bodies.push(rec); });
+    if (drag) moveHeld(dt);
+
+    const gliding = arranging > 0;
+    let ease = 1;
+    if (gliding) {
+      arranging = Math.max(0, arranging - dt);
+      const e = 1 - arranging / REARRANGE_DURATION;
+      ease = e * e * (3 - 2 * e);
+    }
+
+    // Bodies that touch push each other apart; stars and whatever is held stay put.
+    for (let i = 0; i < bodies.length && !gliding; i++) {
+      const a = bodies[i], pa = a.root.position;
+      for (let j = i + 1; j < bodies.length; j++) {
+        const b = bodies[j], pb = b.root.position;
+        const reach = a.radius + b.radius + 0.45;
+        const dx = pa.x - pb.x;
+        if (dx > reach || dx < -reach) continue;
+        const dz = pa.z - pb.z;
+        if (dz > reach || dz < -reach) continue;
+        const dy = pa.y - pb.y;
+        const d2 = dx * dx + dy * dy + dz * dz;
+        if (d2 >= reach * reach) continue;
+        const d = Math.sqrt(d2);
+        const f = PUSH * dt * (1 - d / reach) / (d || 1);
+        const ux = d ? dx * f : f, uy = dy * f, uz = dz * f;
+        if (!a.isStar) { a.vel.x += ux; a.vel.y += uy; a.vel.z += uz; }
+        if (!b.isStar) { b.vel.x -= ux; b.vel.y -= uy; b.vel.z -= uz; }
+      }
+    }
+
+    for (let i = 0; i < bodies.length; i++) {
+      const rec = bodies[i], v = rec.vel, p = rec.root.position;
+      if (drag && drag.rec === rec) continue;
+      if (gliding && !rec.loose) { p.lerpVectors(rec.from, rec.home, ease); continue; }
+      if (rec.tow && towed(rec, dt)) continue;
+      // The one being pointed at or read holds still, so it is easy to click.
+      const still = reducedMotion || rec === hoveredRec || rec.id === selectedId;
+      const speed = still ? 0 : DRIFT_SPEED * (rec.isStar ? STAR_DRIFT : 1);
+      const s = rec.sway;
+      const k = 1 - Math.exp(-dt * (still ? 7 : SETTLE_RATE));
+      v.x += (speed * Math.sin(animTime * s[0].w + s[0].p) - v.x) * k;
+      v.y += (speed * 0.9 * Math.sin(animTime * s[1].w + s[1].p) - v.y) * k;
+      v.z += (speed * Math.sin(animTime * s[2].w + s[2].p) - v.z) * k;
+      // Far outside, a soft pull back so that nothing gets lost.
+      const ox = (p.x - bounds.x) / bounds.rx, oy = p.y / bounds.ry, oz = (p.z - bounds.z) / bounds.rz;
+      const out = Math.sqrt(ox * ox + oy * oy + oz * oz);
+      if (out > 1) {
+        const pull = Math.min(3, (out - 1) * 6) * dt;
+        v.x -= ox * pull; v.y -= oy * pull; v.z -= oz * pull;
+      }
+      p.addScaledVector(v, dt);
+    }
+  }
+
+  // The held body glides to the pointer; its speed is what a throw keeps.
+  function moveHeld(dt) {
+    const pos = drag.rec.root.position, v = drag.rec.vel;
+    tmpV.copy(drag.goal).sub(pos).multiplyScalar(reducedMotion ? 1 : 1 - Math.exp(-dt * HAND_RATE));
+    pos.add(tmpV);
+    v.lerp(tmpV.divideScalar(dt), 1 - Math.exp(-dt * 18)).clampLength(0, MAX_THROW);
+  }
+
+  // A planet follows its dragged star as if on a soft spring: it starts late, trails behind,
+  // swings a little and settles. Near and small ones keep up better. False = it floats freely again.
+  function towed(rec, dt) {
+    const tow = rec.tow, star = tow.star, p = rec.root.position, v = rec.vel;
+    if (systemOf(rec.data) !== star) { rec.tow = null; return false; }
+    tmpV.copy(star.root.position).add(tow.offset);
+    if (reducedMotion) { p.copy(tmpV); v.set(0, 0, 0); }
+    tmpV.sub(p);
+    const held = drag && drag.rec === star;
+    if (!held && tmpV.lengthSq() < 0.01 && v.lengthSq() < 0.1) { rec.tow = null; return false; }
+    const h = Math.min(dt, 0.04), w = tow.stiffness;
+    v.addScaledVector(tmpV, w * w * h).multiplyScalar(1 / (1 + 1.5 * w * h));
+    p.addScaledVector(v, h);
+    return true;
+  }
+
+  // Thin lines from a star to its planets, for the one under the pointer or the selected one.
+  function updateLinks() {
+    const rec = (drag && drag.rec) || hoveredRec || records.get(selectedId) || null;
+    let n = 0;
+    if (rec) {
+      const sys = rec.isStar ? rec : systemOf(rec.data);
+      for (let i = 0; sys && i < planetList.length && n < MAX_LINKS; i++) {
+        const p = planetList[i];
+        if (rec.isStar ? systemOf(p.data) !== sys : p !== rec) continue;
+        const a = sys.root.position, b = p.root.position, k = n * 6;
+        linkPos[k] = a.x; linkPos[k + 1] = a.y; linkPos[k + 2] = a.z;
+        linkPos[k + 3] = b.x; linkPos[k + 4] = b.y; linkPos[k + 5] = b.z;
+        n++;
+      }
+    }
+    links.visible = n > 0;
+    if (n > 0) {
+      linkGeo.setDrawRange(0, n * 2);
+      linkAttr.needsUpdate = true;
+    }
+    const sel = records.get(selectedId);
+    selectRing.visible = !!sel && !sel.exploding;
+    if (selectRing.visible) {
+      selectRing.position.copy(sel.root.position);
+      selectRing.quaternion.copy(camera.quaternion);
+      selectRing.scale.setScalar(sel.radius * (sel.ring && sel.ring.visible ? 1.75 : 1.4) + 0.12);
+    }
+  }
+
   // ---- frame update ----------------------------------------------------------------
 
   function update(dt) {
     if (!reducedMotion) animTime += dt;
 
-    // planets: orbit, hover scale, halo pulse, moons
+    moveBodies(dt);
     for (let i = 0; i < planetList.length; i++) {
       const rec = planetList[i];
-      if (!reducedMotion) {
-        rec.angle += rec.speed * dt;
-        if (rec.angle > TAU) rec.angle -= TAU;
-      }
-      placeRecord(rec);
-
       const targetScale = rec === hoveredRec ? 1.18 : 1;
       if (rec.hoverScale !== targetScale) {
         const k = Math.min(1, dt * 12);
@@ -1157,11 +1453,12 @@ export function createScene(container, options = {}) {
       rec.body.scale.setScalar(rs);
       if (rec.ring && rec.ring.visible) rec.ring.scale.setScalar(rs);
       if (rec.halo && rec.halo.visible) {
-        let hs = rec.radius * 8.2 * (0.5 + 0.5 * rec.hoverScale);
+        let hs = rec.radius * rec.haloSize * (0.5 + 0.5 * rec.hoverScale);
         if (rec.pulse && !reducedMotion) hs *= 1 + 0.16 * Math.sin(animTime * 1.9 + rec.pulsePhase);
         rec.halo.scale.set(hs, hs, 1);
       }
       if (!reducedMotion) {
+        rec.body.rotation.y += rec.spin * dt;
         const ms = rec.moons;
         for (let j = 0; j < ms.length; j++) {
           const m = ms[j];
@@ -1179,7 +1476,7 @@ export function createScene(container, options = {}) {
       const ease = e * e * (3 - 2 * e);
       let targetRec = null;
       if (tw.id != null) {
-        targetRec = records.get(tw.id);
+        targetRec = bodyOf(tw.id);
         if (targetRec && targetRec.exploding) targetRec = null;
       }
       if (targetRec) {
@@ -1206,7 +1503,7 @@ export function createScene(container, options = {}) {
         }
       }
     } else if (followActive && focusedId != null) {
-      const rec = records.get(focusedId);
+      const rec = bodyOf(focusedId);
       if (rec && !rec.exploding) {
         rec.root.getWorldPosition(tmpV);
         tmpV2.copy(tmpV).sub(followLast);
@@ -1217,6 +1514,9 @@ export function createScene(container, options = {}) {
         followActive = false;
       }
     }
+
+    updateLinks();
+    updateFades(dt);
 
     // explosion timers
     for (let i = explosions.length - 1; i >= 0; i--) {
@@ -1292,24 +1592,15 @@ export function createScene(container, options = {}) {
     for (let i = 0; i < systemsOrder.length; i++) {
       const sr = sysRecords.get(systemsOrder[i]);
       if (!sr) continue;
-      const gx = sr.group.position.x, gz = sr.group.position.z;
-      const dx = camera.position.x - gx;
-      const dy = camera.position.y - sr.labelY;
-      const dz = camera.position.z - gz;
+      const at = sr.root.position;
+      const dx = camera.position.x - at.x;
+      const dy = camera.position.y - at.y - sr.labelY;
+      const dz = camera.position.z - at.z;
       const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
       const f = clamp(d * camera.aspect * LABEL_SCALE_PER_ASPECT_DIST, LABEL_MIN_SCALE, labelMaxF);
       if (Math.abs(f - sr.labelScale) > 0.015) {
         sr.labelScale = f;
         sr.label.scale.set(LABEL_W * f, LABEL_H * f, 1);
-      }
-    }
-    if (freeLabelSprite && freeLabelSprite.visible) {
-      const dx = camera.position.x, dy = camera.position.y - freeLabelY, dz = camera.position.z;
-      const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
-      const f = clamp(d * camera.aspect * LABEL_SCALE_PER_ASPECT_DIST, LABEL_MIN_SCALE, labelMaxF);
-      if (Math.abs(f - freeLabelScale) > 0.015) {
-        freeLabelScale = f;
-        freeLabelSprite.scale.set(LABEL_W * f, LABEL_H * f, 1);
       }
     }
   }
@@ -1374,31 +1665,88 @@ export function createScene(container, options = {}) {
   // ---- pointer interaction ------------------------------------------------------------
   let pointerDown = null;
 
-  function pickAt(clientX, clientY) {
+  let drag = null; // { rec, id, moved, grip, goal }
+  const dragPlane = new THREE.Plane();
+  const dragPoint = new THREE.Vector3();
+
+  function rayAt(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
-    if (rect.width < 1 || rect.height < 1) return null;
     ndcVec.x = ((clientX - rect.left) / rect.width) * 2 - 1;
     ndcVec.y = -((clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(ndcVec, camera);
-    const ray = raycaster.ray;
-    let best = null;
-    let bestT = Infinity;
-    for (let i = 0; i < planetList.length; i++) {
-      const rec = planetList[i];
-      if (rec.exploding) continue;
-      rec.root.getWorldPosition(tmpV);
-      tmpV2.copy(tmpV).sub(ray.origin);
-      const b = tmpV2.dot(ray.direction);
-      const pr = Math.max(rec.radius * 2.2, 0.7);
-      const c = tmpV2.lengthSq() - pr * pr;
-      if (c > 0 && b < 0) continue;
-      const disc = b * b - c;
-      if (disc < 0) continue;
-      let t = b - Math.sqrt(disc);
-      if (t < 0) t = b + Math.sqrt(disc);
-      if (t < 0) continue;
-      if (t < bestT) { bestT = t; best = rec; }
+    return raycaster.ray;
+  }
+
+  // Move in the plane that faces the camera, so the body stays under the pointer.
+  function startDrag(rec, e) {
+    camera.getWorldDirection(tmpV);
+    dragPlane.setFromNormalAndCoplanarPoint(tmpV, rec.root.position);
+    if (!rayAt(e.clientX, e.clientY).intersectPlane(dragPlane, dragPoint)) return;
+    drag = {
+      rec: rec, id: e.pointerId, moved: false,
+      grip: rec.root.position.clone().sub(dragPoint), goal: rec.root.position.clone(),
+    };
+    rec.vel.set(0, 0, 0);
+    rec.tow = null;
+    rec.loose = true;
+    controls.enabled = false; // before OrbitControls sees this press
+  }
+
+  // A star brings its planets along.
+  function towPlanets(star) {
+    planetList.forEach(function (p) {
+      if (p.exploding || systemOf(p.data) !== star) return;
+      p.loose = true;
+      if (p.tow) return; // still catching up with the last drag
+      const offset = arranging > 0 ? p.home.clone().sub(star.home) : p.root.position.clone().sub(star.root.position);
+      const pace = 0.88 + 0.24 * hash01(p.id, 'tow');
+      p.tow = { star: star, offset: offset, stiffness: pace * clamp(13 - offset.length() * 0.6 - p.radius * 3, 6, 12) };
+    });
+  }
+
+  function moveDrag(e) {
+    if (!drag.moved) {
+      const dx = e.clientX - pointerDown.x, dy = e.clientY - pointerDown.y;
+      if (dx * dx + dy * dy <= 36) return; // still a click
+      drag.moved = true;
+      touched = true;
+      camTween = null;
+      followActive = false;
+      focusedId = null;
+      atOverview = false;
+      canvas.style.cursor = 'grabbing';
+      if (drag.rec.isStar) towPlanets(drag.rec);
     }
+    if (!rayAt(e.clientX, e.clientY).intersectPlane(dragPlane, dragPoint)) return;
+    drag.goal.copy(dragPoint).add(drag.grip);
+  }
+
+  // Let go: the body keeps the speed of the hand, then settles into its drift.
+  function endDrag(e) {
+    if (!drag) return;
+    const d = drag;
+    drag = null;
+    controls.enabled = true;
+    canvas.style.cursor = '';
+    if (!d.moved || !e || reducedMotion) d.rec.vel.set(0, 0, 0);
+  }
+
+  // The body under the pointer. A near miss counts for small ones, but never hides one that is hit.
+  function pickAt(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width < 1 || rect.height < 1) return null;
+    const ray = rayAt(clientX, clientY);
+    const star = spotStar();
+    let best = null, bestMiss = Infinity, bestT = Infinity;
+    forEachBody(function (rec) {
+      if (!isLit(rec, star)) return; // faded: a click there is a click on empty space
+      tmpV2.copy(rec.root.position).sub(ray.origin);
+      const t = tmpV2.dot(ray.direction);
+      if (t < 0) return;
+      const miss = Math.max(0, Math.sqrt(Math.max(0, tmpV2.lengthSq() - t * t)) - rec.radius);
+      if (miss > 0.4 || miss > bestMiss || (miss === bestMiss && t > bestT)) return;
+      best = rec; bestMiss = miss; bestT = t;
+    });
     return best;
   }
 
@@ -1414,12 +1762,19 @@ export function createScene(container, options = {}) {
   }
 
   function onPointerDown(e) {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.target !== canvas || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (drag || !e.isPrimary) return; // a second finger zooms
     pointerDown = { x: e.clientX, y: e.clientY, button: e.button };
+    const rec = pickAt(e.clientX, e.clientY);
     setHover(null);
+    if (rec) {
+      startDrag(rec, e);
+      if (drag) canvas.setPointerCapture(e.pointerId);
+    }
   }
   function onPointerMove(e) {
-    if (pointerDown && e.pointerType === 'mouse' && (e.buttons & 1) === 0) pointerDown = null;
+    if (pointerDown && e.pointerType === 'mouse' && (e.buttons & 1) === 0) { pointerDown = null; endDrag(); }
+    if (drag) { if (e.pointerId === drag.id) moveDrag(e); return; }
     if (pointerDown) return; // rotating / panning: not a hover
     if (e.pointerType === 'touch') return;
     const rec = pickAt(e.clientX, e.clientY);
@@ -1428,18 +1783,27 @@ export function createScene(container, options = {}) {
   }
   function onPointerUp(e) {
     const d = pointerDown;
+    if (drag && e.pointerId !== drag.id) return;
+    const held = drag;
     pointerDown = null;
-    if (!d || d.button !== 0) return;
+    endDrag(e);
+    if (!d || d.button !== 0 || (held && held.moved)) return;
     const dx = e.clientX - d.x, dy = e.clientY - d.y;
     if (dx * dx + dy * dy > 36) return; // a drag is not a click
-    const rec = pickAt(e.clientX, e.clientY);
-    if (rec) {
+    const rec = held ? held.rec : null;
+    if (rec && rec.isStar) {
+      if (onSelect(null) === false) return;
+      selectedId = null;
+      focus(rec.id);
+    } else if (rec && !rec.exploding) {
+      if (onSelect(rec.data) === false) return; // the page keeps what it shows
       selectedId = rec.id;
-      onSelect(rec.data);
       focus(rec.id);
     } else {
+      // Empty space: put the planet back and return to the whole view.
+      if (onSelect(null) === false) return;
       selectedId = null;
-      onSelect(null);
+      back();
     }
   }
   function onPointerLeave() {
@@ -1447,6 +1811,7 @@ export function createScene(container, options = {}) {
   }
   function onPointerCancel() {
     pointerDown = null;
+    endDrag();
     setHover(null);
   }
   function onControlsStart() {
@@ -1457,7 +1822,7 @@ export function createScene(container, options = {}) {
     setHover(null);
   }
 
-  canvas.addEventListener('pointerdown', onPointerDown);
+  root.addEventListener('pointerdown', onPointerDown, true); // ahead of OrbitControls
   canvas.addEventListener('pointermove', onPointerMove);
   canvas.addEventListener('pointerup', onPointerUp);
   canvas.addEventListener('pointercancel', onPointerCancel);
@@ -1506,7 +1871,7 @@ export function createScene(container, options = {}) {
       if (mq.removeEventListener) mq.removeEventListener('change', onMotionChange);
       else if (mq.removeListener) mq.removeListener(onMotionChange);
     }
-    canvas.removeEventListener('pointerdown', onPointerDown);
+    root.removeEventListener('pointerdown', onPointerDown, true);
     canvas.removeEventListener('pointermove', onPointerMove);
     canvas.removeEventListener('pointerup', onPointerUp);
     canvas.removeEventListener('pointercancel', onPointerCancel);
@@ -1525,12 +1890,6 @@ export function createScene(container, options = {}) {
       disposeLabel({ sprite: rec.label, mat: rec.labelMat, tex: rec.labelTex });
     });
     sysRecords.clear();
-    if (freeLabelSprite) {
-      disposeLabel({ sprite: freeLabelSprite, mat: freeLabelMat, tex: freeLabelTex });
-      freeLabelSprite = null;
-      freeLabelTex = null;
-      freeLabelMat = null;
-    }
     records.clear();
     planetList.length = 0;
     hoveredRec = null;
@@ -1548,6 +1907,9 @@ export function createScene(container, options = {}) {
   return {
     setData: setData,
     focus: focus,
+    rearrange: rearrange,
+    back: back,
+    select: function (id) { selectedId = id == null ? null : String(id); },
     explode: explode,
     setPaused: setPaused,
     dispose: dispose,

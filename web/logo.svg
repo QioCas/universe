@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="universe">
+  <defs>
+    <radialGradient id="planet" cx="36%" cy="30%" r="78%">
+      <stop offset="0" stop-color="#fff0c2"/>
+      <stop offset=".34" stop-color="#ffb870"/>
+      <stop offset=".66" stop-color="#a765e8"/>
+      <stop offset="1" stop-color="#3b2a8f"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="0" x2="1">
+      <stop offset="0" stop-color="#4db1ff"/>
+      <stop offset=".5" stop-color="#a9d8ff"/>
+      <stop offset="1" stop-color="#7f8cff"/>
+    </linearGradient>
+  </defs>
+  <g transform="rotate(-24 32 32)" fill="none" stroke="url(#ring)" stroke-width="4.6">
+    <path d="M3 32a29 10 0 0 1 58 0" opacity=".6"/>
+    <circle cx="32" cy="32" r="19.5" fill="url(#planet)" stroke="none"/>
+    <path d="M3 32a29 10 0 0 0 58 0"/>
+  </g>
+  <!-- One moon for each tool: Claude, opencode, Antigravity -->
+  <circle cx="9" cy="13.5" r="4" fill="#f08a5d"/>
+  <circle cx="21" cy="5" r="3.2" fill="#4db1ff"/>
+  <circle cx="53" cy="53" r="4" fill="#3fc79a"/>
+</svg>

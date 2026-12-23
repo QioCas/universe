@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import unquote, urlparse
 
+from . import agy
 from .config import (
     DEFAULT_TITLE,
     MAX_SWARM_DEPTH,
@@ -497,9 +498,55 @@ def _first_workspace_path(workspace_uris_raw: Any) -> str:
     return uri
 
 
-def scan_agy(db_path: Path, upsert_sessions: Callable[[list[tuple]], None]) -> dict[str, int]:
-    """Read agy conversation_summaries table only in read-only mode."""
-    stats = {"sessions": 0, "skipped_bad_date": 0}
+def _scan_agy_calls(
+    db_path: Path,
+    owners: dict[str, tuple[str, str]],
+    upsert_messages: Callable[[list[tuple]], None],
+    signatures: dict[str, tuple[int, ...]],
+) -> int:
+    """Store the token counts of changed conversations; owners maps id -> (root session, folder)."""
+    pending: list[tuple[int, str, tuple[int, ...], list[dict[str, Any]]]] = []
+    for cid in owners:
+        path = agy.conversation_path(db_path, cid)
+        if path is None:
+            continue
+        sig = agy.signature(path)
+        if signatures.get(cid) == sig:
+            continue
+        try:
+            calls = agy.read_calls(path)
+        except (sqlite3.Error, ValueError, IndexError):
+            continue  # agy is writing, or an unknown format: try again on the next scan
+        pending.append((min((c["time"] for c in calls), default=0), cid, sig, calls))
+    count = 0
+    # Oldest conversation first: calls copied into a fork stay with the original.
+    for _, cid, sig, calls in sorted(pending, key=lambda p: (p[0], p[1])):
+        root_id, folder = owners[cid]
+        rows = []
+        for c in calls:
+            when = parse_timestamp(c["time"])
+            if when is None:
+                continue
+            rows.append(
+                (
+                    f"agy:{c['key']}", "agy", root_id, day_of(when), format_iso(when), c["model"], folder,
+                    c["input"], c["output"], c["reasoning"], c["cache_read"], c["cache_write"], 0, 0,
+                )
+            )
+        upsert_messages(rows)
+        signatures[cid] = sig
+        count += len(rows)
+    return count
+
+
+def scan_agy(
+    db_path: Path,
+    upsert_messages: Callable[[list[tuple]], None],
+    upsert_sessions: Callable[[list[tuple]], None],
+    signatures: dict[str, tuple[int, ...]],
+) -> dict[str, int]:
+    """Read agy's conversation list and the token counts of each conversation, read-only."""
+    stats = {"sessions": 0, "messages": 0, "skipped_bad_date": 0}
     if not db_path.exists():
         return stats
 
@@ -609,6 +656,13 @@ def scan_agy(db_path: Path, upsert_sessions: Callable[[list[tuple]], None]) -> d
 
     if session_rows:
         upsert_sessions(session_rows)
+    owners: dict[str, tuple[str, str]] = {}
+    for cid in raw_map:
+        root_id = _resolve_root(cid, all_parent_map)
+        root_id = root_id if root_id in raw_map else cid
+        if not is_excluded_folder(agg[root_id]["folder"]):
+            owners[cid] = (root_id, agg[root_id]["folder"])
+    stats["messages"] = _scan_agy_calls(db_path, owners, upsert_messages, signatures)
     return stats
 
 
