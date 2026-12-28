@@ -16,8 +16,11 @@ for t,n,f in (('claude',45,(4,20,.2,5)),('opencode',38,(1,5,.1,1.25)),('agy',30,
     T=sum(x['weight'] for x in g)
     for x in g: x['share']=x['weight']/T
     P+=g
-mem=[dict(name=n,role=r,model=m,state=s) for n,r,m,s in (('api','staff','gemini-helium-high','active'),('scene','intern','freellmapi/auto','active'),('panels','intern','freellmapi/auto','released'),('check','verifier','opus','starting'))]
+mem=[dict(name=n,role=r,model=m,state=s,tool=t) for n,r,m,s,t in (('api','staff','gemini-helium-high','active','agy'),('scene','intern','freellmapi/auto','active','opencode'),('panels','intern','freellmapi/auto','released','opencode'),('check','verifier','opus','starting','claude'))]
 P.append(dict(id='swarm:0123456789ab',kind='swarm',title='Demo team',system='repos',started=iso(now-dt.timedelta(hours=2)),last=iso(now),moons=mem,board_path='~/repos/x/.swarm/2026-12-23-demo',level='high',posts_count=7))
+for p in P:
+    if p['kind']=='session': p['swarm']=None
+for i,n in (('agy:fake-000','api'),('opencode:fake-004','scene'),('claude:fake-014','check')): next(p for p in P if p['id']==i)['swarm']=dict(id='swarm:0123456789ab',member=n)
 N=[('Idea: a drink-water reminder','gold',None,False,'Keep it small.\n\n- [x] Pick a name\n- [ ] Draw the screen\n- [ ] Try it on a phone'),('Study for MON-A','pink','MON-A',False,'Read **chapter 3** first.\n\n| Day | Work |\n|---|---|\n| 1 | Read |\n| 2 | Exercises |'),('Read the contrastive paper','cyan','Lab',False,'- [ ] Read the method section\n- [ ] Take notes'),('New course without a session','lime','MON-Z',False,'Only a note so far.'),('Finished work','violet','MON-B',True,'- [x] Done'),('Code injection <img src=x onerror=alert(1)>','orange',None,False,'<script>alert(1)</script> must not run')]
 for i,(t,c,s,d,b) in enumerate(N):
     m=[dict(text=l[6:],done=l[3]=='x') for l in b.splitlines() if l.startswith('- [')]

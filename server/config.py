@@ -14,6 +14,7 @@ from typing import Any
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 4321
 SCAN_INTERVAL_SECONDS = 30.0
+RENAME_SECONDS = 60.0  # for this long after /rename, /api/universe reads the logs before it answers
 TINY_TOKEN_THRESHOLD = 500
 TINY_AGY_STEPS_THRESHOLD = 5
 DEFAULT_TITLE = "(untitled)"
@@ -192,6 +193,23 @@ def display_cwd(folder: str | None, home: Path | None = None) -> str:
     return folder
 
 
+def _worktree_source(folder: str) -> str | None:
+    """The main folder of the repository that `folder` is a git worktree of."""
+    # shortcut: a removed worktree goes back to "Other", store the project at scan time if that matters
+    for place in (Path(folder), *Path(folder).parents):
+        link = place / ".git"
+        if link.is_dir():
+            return None
+        if link.is_file():
+            try:
+                target = link.read_text(encoding="utf-8").removeprefix("gitdir:").strip()
+            except (OSError, ValueError):
+                return None
+            source, found, _ = os.path.normpath(place / target).partition("/.git/worktrees/")
+            return source if found else None
+    return None
+
+
 def project_from_folder(folder: str | None, home: Path | None = None) -> str:
     """Map a session/board folder to its project system ID."""
     if not folder:
@@ -205,6 +223,8 @@ def project_from_folder(folder: str | None, home: Path | None = None) -> str:
     repos_str = str(home_path / "repos").rstrip("/")
     if norm == repos_str:
         return "repos"
+    if os.path.isabs(norm) and not norm.startswith(repos_str + "/"):
+        norm = _worktree_source(norm) or norm
     if not norm.startswith(repos_str + "/"):
         return OTHER_SYSTEM
     parts = [p.strip() for p in norm[len(repos_str) + 1 :].split("/")]
@@ -215,6 +235,20 @@ def project_from_folder(folder: str | None, home: Path | None = None) -> str:
 
 def system_display_name(system_id: str) -> str:
     return "Lab" if system_id == "lab" else system_id
+
+
+def project_folder(system: str, home: Path | None = None) -> Path | None:
+    """Where a new session of this project starts: the opposite of project_from_folder."""
+    home_path = home or Path.home()
+    repos = home_path / "repos"
+    if system in (OTHER_SYSTEM, "repos"):
+        return repos if system == "repos" else home_path
+    places = (repos / system, *(repos / group / system for group in GROUP_DIRS))
+    return next((p for p in places if p.is_dir()), None)
+
+
+def new_command(tool: str, folder: str) -> str:
+    return f"cd {shlex.quote(folder)} && exec {tool}"
 
 
 def resume_command(tool: str, cwd: str | None, session_id: str) -> str:

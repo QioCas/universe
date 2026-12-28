@@ -1,8 +1,8 @@
 // panels.js — side panel, note editor/modal, notes list, swarm board.
 import {
-  TOOL_COLOR, buildAvatar, buildChat, buildComposer, closeConversation, conversationState, openConversation, placeConversation, renderMarkdown, swarmMessages,
+  boardPerson, buildAvatar, buildChat, buildComposer, buildLogo, closeConversation, openConversation, placeConversation, renderMarkdown, swarmMessages,
 } from './chat.js';
-import { LOGOS } from './stats.js';
+import { askDialog, openMenu } from './menu.js';
 
 const COLOR_OPTIONS = [
   ['gold', 'Gold'],
@@ -16,7 +16,6 @@ const COLOR_OPTIONS = [
 const panel = {
   editing: false,
   draft: null,
-  confirm: false,
   busy: false,
   saving: false,
   error: null,
@@ -35,11 +34,11 @@ const modal = {
   token: 0,
 };
 
-// kind: what the list shows; showList: what a narrow screen shows; planet: the open session as last seen
-const chatsTab = { openId: null, kind: 'all', showList: true, fromHome: false, focus: false, planet: null };
+// focus: put the cursor in the writing box; reveal: scroll the list to the open chat; kind: what the list shows; showList: what a narrow screen shows; unfolded: projects and swarms that a chat was open in; shown: the chats in the order of the list
+const chatsTab = { openId: null, kind: 'all', showList: true, fromHome: false, focus: false, reveal: false, unfolded: new Set(), shown: [] };
 const drafts = new Map(); // board id -> { text, to } of a message being written
 const outbox = new Map(); // board id -> { items: [{ text, to, at, after, error }], running } of messages not on the board yet
-const notesTab = { filter: 'all', confirmId: null, busyId: null, conflict: null };
+const notesTab = { filter: 'all', busyId: null, conflict: null };
 
 let formCounter = 0;
 
@@ -130,31 +129,15 @@ export function requestCloseModal(app) {
   closeModal(app);
 }
 
-// Esc first closes an open "Destroy" question.
-export function cancelConfirm(app, tab) {
-  if (tab === 'notes' && notesTab.confirmId && !notesTab.busyId) {
-    notesTab.confirmId = null;
-    renderNotesTab(app);
-    return true;
-  }
-  if (tab === 'home' && panel.confirm && !panel.busy) {
-    panel.confirm = false;
-    renderSidePanel(app);
-    return true;
-  }
-  return false;
+// Where the reader of the open board is; null = at the end. New posts scroll into view only at the end.
+let postPlace = null;
+function placePosts(node) {
+  node.scrollTop = postPlace && !postPlace.atEnd ? postPlace.top : node.scrollHeight;
 }
-
-// Post lists are rebuilt on every refresh: keep the reader's place, follow new posts only at the end.
-const postScroll = {};
-function keepPostScroll(slot, id, node) {
-  const saved = postScroll[slot] && postScroll[slot].id === id ? postScroll[slot] : null;
-  queueMicrotask(() => {
-    node.scrollTop = saved && !saved.atEnd ? saved.top : node.scrollHeight;
-    node.addEventListener('scroll', () => {
-      if (!node.isConnected) return;
-      postScroll[slot] = { id, top: node.scrollTop, atEnd: node.scrollTop + node.clientHeight >= node.scrollHeight - 24 };
-    });
+function watchPosts(node) {
+  node.addEventListener('scroll', () => {
+    if (!node.isConnected || !node.clientHeight) return; // a hidden page forgets where it was scrolled to
+    postPlace = { top: node.scrollTop, atEnd: node.scrollTop + node.clientHeight >= node.scrollHeight - 24 };
   });
 }
 
@@ -292,14 +275,13 @@ export function isEditingNote() {
 export function resetPanel() {
   panel.editing = false;
   panel.draft = null;
-  panel.confirm = false;
   panel.busy = false;
   panel.saving = false;
   panel.error = null;
   panel.conflict = null;
   panel.token += 1;
-  const host = document.getElementById('side-panel');
-  if (host) host.scrollTop = 0;
+  const inner = document.querySelector('#side-panel .panel-inner');
+  if (inner) inner.scrollTop = 0;
 }
 
 function rerenderPanel(app) {
@@ -311,251 +293,150 @@ function buildPanelHeader(app, planet) {
     type: 'button', class: 'panel-close', 'aria-label': 'Close details', text: '×',
     onclick: () => app.closePanel(),
   });
+  const star = app.findStar(planet.system);
   return el('div', { class: 'panel-head' }, [
-    el('h2', { text: planet.title || planet.id || '' }),
+    star ? el('button', {
+      type: 'button', class: 'panel-up', 'aria-label': 'Back to ' + star.name,
+      onclick: () => {
+        if (!app.openStar(star.id, { focus: true })) return;
+        const row = app.els.sidePanel.querySelector('[data-chat="' + CSS.escape(planet.id) + '"]') || app.els.sidePanel.querySelector('.panel-close');
+        row.focus();
+      },
+    }, [el('span', { class: 'chevron', 'aria-hidden': 'true' }), star.name]) : null,
     close,
+    el('h2', { text: planet.title || planet.id || '' }),
   ]);
 }
 
-function destroyQuestion(planet) {
-  if (planet.kind === 'note') return 'Destroy this note? Its file goes to the computer\'s trash.';
-  return planet.kind === 'swarm'
-    ? 'Destroy this swarm run? The folder of its board goes to the computer\'s trash.'
-    : 'Destroy this session? Its log goes to the computer\'s trash. The statistics stay.';
+// What it runs on, under the title: "Antigravity · gemini-helium-high · 77 steps".
+function buildSubtitle(app, tool, facts) {
+  return el('p', { class: 'panel-sub' }, [buildLogo(app, tool, 16), el('span', { text: facts.filter(Boolean).join(' · ') })]);
 }
 
-// The list of what was destroyed, each with a way back.
-export function openTrash(app) {
-  const list = el('ul', { class: 'trash-list' });
-  const problem = el('div', { class: 'error-text', role: 'alert', hidden: true });
-  const closeBtn = el('button', { type: 'button', class: 'btn btn-small', text: 'Close', onclick: () => dialog.close() });
-  const dialog = el('dialog', { class: 'modal trash-dialog', 'aria-labelledby': 'trash-title' }, [
-    el('div', { class: 'modal-head' }, [el('h2', { id: 'trash-title', text: 'Destroyed' }), closeBtn]),
-    el('p', { text: 'Empty the computer\'s trash to delete these for good.' }),
-    problem,
-    list,
+function buildTokens(app, planet) {
+  if (!planet.tokens) return el('p', { class: 'muted small', text: 'This session has no token counts.' });
+  return el('table', { class: 'token-table' }, el('tbody', null, app.tokenRows(planet.tokens).map(([label, value]) => el('tr', null, [
+    el('th', { scope: 'row', text: label }),
+    el('td', { text: app.fmtShort(value), title: app.fmtNumber(value) }),
+  ]))));
+}
+
+// Each swarm with its sessions after it, and every other chat alone. From chats with the newest first,
+// a team gets the place of the newest in it.
+function chatTeams(chats) {
+  const ids = new Set(chats.map((c) => c.id));
+  const teams = new Map();
+  for (const chat of chats) {
+    const lead = chat.swarm && ids.has(chat.swarm.id) ? chat.swarm.id : chat.id;
+    if (!teams.has(lead)) teams.set(lead, []);
+    if (chat.id === lead) teams.get(lead).unshift(chat); else teams.get(lead).push(chat);
+  }
+  return Array.from(teams.values());
+}
+
+// What the user folds or unfolds stays that way; else a project or swarm is unfolded once one of its chats was open.
+function isUnfolded(key) { return layout.folds.has(key) ? layout.folds.get(key) : chatsTab.unfolded.has(key); }
+
+// The list of Chats or of a star. pick(chat) runs on a click, redraw() after a swarm was folded or unfolded.
+function buildPickList(app, chats, pick, redraw, currentId) {
+  const item = (chat) => buildChatButton(app, chat, () => pick(chat), chat.id === currentId);
+  return el('ul', { class: 'pick-list' }, chatTeams(chats).map(([lead, ...sessions]) => {
+    const row = item(lead);
+    if (!sessions.length) return row;
+    const open = isUnfolded(lead.id);
+    row.classList.add('pick-team');
+    row.append(el('button', {
+      type: 'button', class: 'team-fold' + (!open && sessions.some((c) => c.id === currentId) ? ' has-current' : ''),
+      'aria-expanded': String(open), 'aria-label': 'Sessions of ' + (lead.title || lead.id) + ': ' + sessions.length, title: open ? 'Hide its sessions' : 'Show its sessions',
+      onclick: () => { layout.folds.set(lead.id, !open); saveLayout(); redraw(); },
+    }, [String(sessions.length), el('span', { class: 'chevron', 'aria-hidden': 'true' })]));
+    if (open) row.append(el('ul', { class: 'pick-list', 'aria-label': 'Sessions of this swarm' }, sessions.map(item)));
+    return row;
+  }));
+}
+
+// One conversation in that list.
+function buildChatButton(app, chat, onclick, current) {
+  return el('li', null, el('button', {
+    type: 'button', class: 'room-pick', dataset: { chat: chat.id }, 'aria-current': current ? 'true' : null, onclick,
+    oncontextmenu: (ev) => openChatMenu(app, ev, chat),
+  }, [
+    buildLogo(app, chat.tool, 18, chat.kind === 'swarm' ? 'Swarm' : app.toolName(chat.tool)),
+    el('span', { class: 'room-pick-title', text: chat.title || chat.id, title: chat.title }),
+    liveNames(chat.moons || []).length ? el('span', { class: 'state-dot state-active', role: 'img', 'aria-label': 'working' }) : null,
+    el('span', { class: 'room-pick-meta', text: app.fmtWhen(chat.last), title: app.fmtDateTime(chat.last) }),
+  ]));
+}
+
+export function openChatMenu(app, ev, chat) {
+  const name = app.toolName(chat.tool);
+  openMenu(app, ev, chat.id, chat.title || chat.id, [
+    { label: 'Focus', run: () => { document.body.classList.add('focus-mode'); app.openChat(chat.id); } },
+    ...(chat.kind === 'swarm' ? [] : [
+      { label: 'Reveal in Orca', run: () => app.openInOrca(chat) },
+      { label: 'Fork', run: () => app.forkSession(chat) },
+      {
+        label: 'Rename',
+        run: () => askDialog(app, {
+          id: chat.id, title: 'Rename this session', text: 'The name goes to ' + name + ' as /rename. A closed session opens in Orca for this.', value: chat.title || '', action: 'Rename',
+          run: (title) => app.sendCommand(chat, '/rename ' + title),
+        }),
+      },
+      { label: 'Compact', run: () => app.sendCommand(chat, '/compact') },
+    ]),
+    { label: 'Delete', danger: true, run: () => deleteNow(app, chat) },
   ]);
+}
 
-  async function act(button, run) {
-    for (const b of list.querySelectorAll('button')) b.disabled = true;
-    button.textContent = 'Working…';
-    const res = await run();
-    problem.hidden = res.ok;
-    problem.textContent = res.error || '';
-    draw();
-  }
+// Nothing is asked first: the message after it offers Undo.
+function deleteNow(app, planet) {
+  app.toast('Deleting…');
+  return app.destroyPlanet(planet.id);
+}
 
-  function draw() {
-    const items = (app.state.trash && app.state.trash.items) || [];
-    if (!items.length) { dialog.close(); return; }
-    list.replaceChildren(...items.map((item) => {
-      const button = (text, run) => {
-        const b = el('button', { type: 'button', class: 'btn btn-small', text });
-        b.addEventListener('click', () => act(b, run));
-        return b;
-      };
-      const where = item.in_trash ? 'in the trash' : 'only hidden, not deleted';
-      return el('li', {}, [
-        el('div', { class: 'trash-what' }, [
-          el('strong', { text: item.title }),
-          el('span', { text: (item.kind === 'swarm' ? 'Swarm' : 'Session') + ' · ' + app.fmtWhen(item.destroyed_at) + ' · ' + where }),
-        ]),
-        ...(item.in_trash ? [] : [button('Move to trash', () => app.destroyPlanet(item.id))]),
-        button(item.in_trash ? 'Restore' : 'Show again', () => app.restorePlanet(item.id)),
-      ]);
-    }));
-  }
-
-  dialog.addEventListener('close', () => dialog.remove());
-  document.body.append(dialog);
-  dialog.showModal();
-  draw();
+// The next chat takes the place of a deleted one, with its Delete under the pointer and in focus: a double click or a held key must not reach it.
+function buildDeleteButton(app, planet, small) {
+  return el('button', {
+    type: 'button', class: 'btn btn-danger' + (small ? ' btn-small' : ''), text: 'Delete',
+    onclick: (ev) => { if (ev.detail < 2) deleteNow(app, planet); },
+    onkeydown: (ev) => { if (ev.repeat) ev.preventDefault(); },
+  });
 }
 
 function buildDestroySection(app, parent, planet) {
-  const actions = el('div', { class: 'panel-actions' });
-  const destroyBtn = el('button', {
-    type: 'button', class: 'btn btn-danger', text: 'Destroy', disabled: panel.busy,
-    onclick: () => { panel.confirm = true; panel.error = null; rerenderPanel(app); },
-  });
-  actions.append(el('span', { class: 'spacer' }), destroyBtn);
-  parent.append(actions);
-
-  if (panel.confirm) {
-    const cancel = el('button', {
-      type: 'button', class: 'btn btn-small', text: 'Cancel', disabled: panel.busy,
-      onclick: () => { panel.confirm = false; panel.error = null; rerenderPanel(app); },
-    });
-    const okBtn = el('button', {
-      type: 'button', class: 'btn btn-danger-solid btn-small',
-      text: panel.busy ? 'Destroying…' : 'Destroy', disabled: panel.busy,
-    });
-    okBtn.addEventListener('click', async () => {
-      panel.busy = true;
-      panel.error = null;
-      rerenderPanel(app);
-      const token = panel.token;
-      const res = await app.destroyPlanet(planet.id);
-      if (res && !res.ok && token === panel.token) {
-        panel.busy = false;
-        panel.confirm = false;
-        panel.error = res.error || 'Could not destroy it.';
-        rerenderPanel(app);
-      }
-    });
-    const box = el('div', { class: 'confirm-box' }, [
-      el('p', { text: destroyQuestion(planet) }),
-      el('div', { class: 'confirm-actions' }, [cancel, okBtn]),
-    ]);
-    parent.append(box);
-  }
+  parent.append(el('div', { class: 'panel-actions' }, [el('span', { class: 'spacer' }), buildDeleteButton(app, planet)]));
   if (panel.error) {
     parent.append(el('div', { class: 'error-text', role: 'alert', text: panel.error }));
   }
 }
 
-function buildSessionPanel(app, planet) {
-  const inner = el('div', { class: 'panel-inner' });
-  inner.append(buildPanelHeader(app, planet));
-
-  const tool = planet.tool || '';
-  const badges = el('div', { class: 'badges' }, [
-    buildBadge(app.toolName(tool), 'badge-tool-' + tool),
-    buildBadge('Session'),
-    buildBadge(systemName(planet.system)),
+// The conversations of one project, newest first.
+function buildStarPanel(app, star) {
+  const chats = chatsOf(app.shownPlanets()).filter((p) => p.system === star.id);
+  const swarms = chats.filter((p) => p.kind === 'swarm').length;
+  const count = (n, word) => (n ? n + ' ' + word + (n === 1 ? '' : 's') : null);
+  return el('div', { class: 'panel-inner' }, [
+    buildPanelHeader(app, { title: star.name }),
+    el('p', { class: 'panel-sub', text: [count(chats.length - swarms, 'conversation'), count(swarms, 'swarm')].filter(Boolean).join(' · ') || 'No conversations yet' }),
+    buildPickList(app, chats, (chat) => {
+      if (app.selectPlanet(chat.id, { focus: true })) app.els.sidePanel.querySelector('.panel-up').focus();
+    }, () => renderSidePanel(app)),
   ]);
-  inner.append(badges);
-
-  const shareLine = el('p', { class: 'share-line' });
-  if (planet.share != null) {
-    shareLine.append(
-      el('strong', { text: app.fmtPercent(planet.share) }),
-      ' of all ' + app.toolName(tool) + ' use ' + app.rangePhrase()
-    );
-  } else {
-    shareLine.textContent = app.toolName(tool) + ' has no usage numbers in this range.';
-  }
-  inner.append(shareLine);
-
-  inner.append(el('div', { class: 'session-actions' }, [
-    el('button', { type: 'button', class: 'btn btn-primary', text: 'Open conversation', onclick: () => app.openChat(planet.id) }),
-    el('button', { type: 'button', class: 'btn', text: 'Continue in Orca', onclick: () => app.openInOrca(planet) }),
-  ]));
-
-  const kv = el('dl', { class: 'kv' }, [
-    el('dt', { text: 'Model' }), el('dd', { text: planet.model || '—' }),
-    el('dt', { text: 'Project' }), el('dd', { text: systemName(planet.system) }),
-    el('dt', { text: 'Folder' }), el('dd', { class: 'mono', text: planet.cwd || '—' }),
-    el('dt', { text: 'Started' }), el('dd', { text: app.fmtDateTime(planet.started) }),
-    el('dt', { text: 'Last used' }), el('dd', { text: app.fmtDateTime(planet.last) }),
-  ]);
-  if (planet.steps != null) kv.append(el('dt', { text: 'Steps' }), el('dd', { text: app.fmtShort(planet.steps) }));
-  inner.append(kv);
-
-  const tokenSection = el('div', { class: 'panel-section' }, [
-    el('h3', { text: 'Tokens' }),
-  ]);
-  if (planet.tokens) {
-    const table = el('table', { class: 'token-table' });
-    const tbody = el('tbody');
-    for (const [label, value] of app.tokenRows(planet.tokens)) {
-      tbody.append(el('tr', null, [
-        el('th', { scope: 'row', text: label }),
-        el('td', { text: app.fmtShort(value), title: app.fmtNumber(value) }),
-      ]));
-    }
-    table.append(tbody);
-    tokenSection.append(table);
-  } else {
-    tokenSection.append(el('p', { class: 'muted', style: 'margin:0;font-size:13px;', text: 'This session has no token counts in this range.' }));
-  }
-  inner.append(tokenSection);
-
-  buildDestroySection(app, inner, planet);
-  return inner;
 }
 
-function buildSwarmPanel(app, planet) {
-  const inner = el('div', { class: 'panel-inner' });
-  inner.append(buildPanelHeader(app, planet));
-
-  inner.append(el('div', { class: 'badges' }, [
-    buildBadge('Swarm'),
-    buildBadge('Level: ' + app.swarmLevelLabel(planet.level)),
-    buildBadge(systemName(planet.system)),
-  ]));
-
-  inner.append(el('div', { class: 'session-actions' },
-    el('button', { type: 'button', class: 'btn btn-primary', text: 'Open conversation', onclick: () => app.openChat(planet.id) })));
-
-  inner.append(el('dl', { class: 'kv' }, [
-    el('dt', { text: 'Board' }), el('dd', { class: 'mono', text: planet.board_path || '—' }),
-    el('dt', { text: 'Started' }), el('dd', { text: app.fmtDateTime(planet.started) }),
-    el('dt', { text: 'Last used' }), el('dd', { text: app.fmtDateTime(planet.last) }),
-  ]));
-
-  let entry = app.getSwarmEntry(planet.id);
-  if (!entry) {
-    app.ensureSwarm(planet.id);
-    entry = app.getSwarmEntry(planet.id);
-  }
-
-  const membersData = (entry && entry.data && entry.data.members) ||
-    (Array.isArray(planet.moons) ? planet.moons : []);
-
-  const memberSection = el('div', { class: 'panel-section' }, [
-    el('h3', { text: 'Members' }),
+// Above the chat of a session or board in Home.
+function buildChatPanelHead(app, planet) {
+  const isSwarm = planet.kind === 'swarm';
+  return el('div', { class: 'panel-top' }, [
+    buildPanelHeader(app, planet),
+    isSwarm ? buildSubtitle(app, 'swarm', ['Swarm', 'Level ' + app.swarmLevelLabel(planet.level)])
+      : buildSubtitle(app, planet.tool, [app.toolName(planet.tool), planet.model]),
+    el('div', { class: 'panel-tools' }, [
+      el('button', { type: 'button', class: 'btn btn-small', text: 'Open conversation', onclick: () => app.openChat(planet.id) }),
+      isSwarm ? null : el('button', { type: 'button', class: 'btn btn-small', text: 'Reveal in Orca', onclick: () => app.openInOrca(planet) }),
+      buildDeleteButton(app, planet, true),
+    ]),
   ]);
-  if (membersData.length) {
-    const list = el('div', { class: 'member-list' });
-    for (const m of membersData) {
-      const state = m.state || 'idle';
-      list.append(el('div', { class: 'member' }, [
-        el('span', { class: 'state-dot state-' + state, 'aria-hidden': 'true' }),
-        el('span', { class: 'member-name', text: m.name || '—' }),
-        el('span', { class: 'member-role', text: m.role || '' }),
-        el('span', { class: 'state-label', text: app.swarmStateLabel(state) }),
-        el('span', { class: 'member-model', text: m.model || '' }),
-      ]));
-    }
-    memberSection.append(list);
-  } else {
-    memberSection.append(el('p', { class: 'muted', style: 'margin:0;font-size:13px;', text: 'No members yet.' }));
-  }
-  inner.append(memberSection);
-
-  const postSection = el('div', { class: 'panel-section' }, [
-    el('h3', { text: 'Messages' }),
-  ]);
-  let postsScroller = null;
-
-  if (!entry || (entry.loading && !entry.data)) {
-    postSection.append(el('p', { class: 'muted', style: 'margin:0;font-size:13px;', text: 'Loading the board…' }));
-  } else if (entry.error && !entry.data) {
-    const retry = el('button', {
-      type: 'button', class: 'btn btn-small', text: 'Try again',
-      onclick: () => {
-        app.ensureSwarm(planet.id, { force: true });
-        rerenderPanel(app);
-      },
-    });
-    postSection.append(el('p', { class: 'error-text', role: 'alert', text: entry.error }), retry);
-  } else if (entry.data) {
-    if (entry.error) {
-      postSection.append(el('div', { class: 'error-text', text: 'Could not refresh: ' + entry.error }));
-    }
-    const posts = entry.data.posts || [];
-    postsScroller = posts.length
-      ? buildChat(app, swarmMessages(planet.id, posts, entry.data.members || []), { compact: true, label: 'Messages on the swarm board' })
-      : el('p', { class: 'muted', style: 'margin:0;font-size:13px;', text: 'No messages yet.' });
-    postSection.append(postsScroller);
-  }
-  inner.append(postSection);
-
-  buildDestroySection(app, inner, planet);
-  const posts = inner.querySelector('.chat');
-  if (posts) keepPostScroll('panel', planet.id, posts);
-  return inner;
 }
 
 function applyFreshConflict(app, planet) {
@@ -682,7 +563,7 @@ function buildNotePanel(app, planet) {
     ]));
   }
 
-  // Destroy controls live below the note actions.
+  // The delete controls live below the note actions.
   buildDestroySection(app, inner, planet);
   return inner;
 }
@@ -814,26 +695,36 @@ function renderSidePanelNow(app) {
   let planet = app.findPlanet(id);
   // The note's file can disappear (Obsidian) while it is edited here: keep the form and its text.
   if (!planet && panel.editing && panel.note && panel.note.id === id) planet = panel.note;
-  if (!id || !planet) {
+  const star = planet ? null : app.findStar(app.state.starId);
+  if (!planet && !star) {
     host.hidden = true;
     host.replaceChildren();
+    app.syncInset();
     return;
   }
-  if (panel.editing && (!panel.draft || panel.draft._id !== planet.id)) {
+  if (planet && panel.editing && (!panel.draft || panel.draft._id !== planet.id)) {
     panel.editing = false;
     panel.draft = null;
     panel.conflict = null;
   }
-  const prevScroll = host.scrollTop;
+  if (planet && planet.kind !== 'note') {
+    host.hidden = false;
+    const room = getRoom(app, host, planet, buildChatPanelHead(app, planet));
+    if (room.parentNode !== host) host.replaceChildren(room);
+    host.classList.add('has-chat');
+    placeRoom(planet);
+    app.syncInset();
+    return;
+  }
+  host.classList.remove('has-chat');
+  const old = host.querySelector('.panel-inner');
+  const prevScroll = old ? old.scrollTop : 0;
   host.hidden = false;
-  let body;
-  if (planet.kind === 'session') body = buildSessionPanel(app, planet);
-  else if (planet.kind === 'swarm') body = buildSwarmPanel(app, planet);
-  else if (planet.kind === 'note') body = buildNotePanel(app, planet);
-  else body = el('div', { class: 'panel-inner' }, [buildPanelHeader(app, planet), el('p', { text: 'Unknown kind of planet.' })]);
+  const body = star ? buildStarPanel(app, star) : buildNotePanel(app, planet);
   if (panel.saving) lockFields(body);
   host.replaceChildren(body);
-  if (prevScroll > 0) host.scrollTop = prevScroll;
+  if (prevScroll > 0) body.scrollTop = prevScroll;
+  app.syncInset();
 }
 
 // ---------------------------------------------------------------------------
@@ -841,19 +732,34 @@ function renderSidePanelNow(app) {
 // ---------------------------------------------------------------------------
 const CHAT_KINDS = [['all', 'All'], ['session', 'Conversations'], ['swarm', 'Swarms']];
 
-export function getOpenBoardId() {
-  return chatsTab.openId && chatsTab.openId.startsWith('swarm:') ? chatsTab.openId : null;
+// The board whose chat is on the screen, in Home or in Chats.
+export function getOpenBoardId(app) {
+  const id = { home: app.state.selectedId, chats: chatsTab.openId }[app.state.tab];
+  return id && id.startsWith('swarm:') ? id : null;
 }
 
-// From a planet: Esc goes back to it.
-export function openChat(id) {
-  Object.assign(chatsTab, { openId: id, showList: false, fromHome: true, focus: true });
+// From a planet: Esc goes back to it. Its row must be in sight, also when the user had folded the project or chosen another kind.
+export function openChat(planet, fromHome) {
+  layout.folds.delete(String(planet.system));
+  if (planet.swarm) layout.folds.delete(planet.swarm.id);
+  saveLayout();
+  if (chatsTab.kind !== planet.kind) chatsTab.kind = 'all';
+  Object.assign(chatsTab, { openId: planet.id, showList: false, fromHome, focus: true, reveal: true });
 }
 
 export function leaveChat() {
   const back = chatsTab.fromHome;
   chatsTab.fromHome = false;
   return back;
+}
+
+// Focus mode: only the messages and the writing box, everything else is hidden by style.css.
+export function leaveFocus(app) {
+  if (!document.body.classList.contains('focus-mode')) return false;
+  document.body.classList.remove('focus-mode');
+  Object.assign(chatsTab, { reveal: true, focus: true }); // the hidden list forgot how far it was scrolled
+  renderChatsTab(app);
+  return true;
 }
 
 function boardFromId(app, id) {
@@ -864,7 +770,6 @@ function boardFromId(app, id) {
     planet,
     data,
     title: (data && data.title) || (planet && planet.title) || id,
-    level: (planet && planet.level) || (data && data.level) || '',
   };
 }
 
@@ -884,44 +789,173 @@ export function isLive(app, id) {
   return !!last && (last.from === 'user' || Date.now() - new Date(last.at) < 30 * 60 * 1000);
 }
 
-function chatsOf(app) {
-  return ((app.state.universe && app.state.universe.planets) || [])
-    .filter((p) => (chatsTab.kind === 'all' ? p.kind !== 'note' : p.kind === chatsTab.kind))
-    .sort((a, b) => new Date(b.last) - new Date(a.last));
+// Every session and swarm run, last used first.
+function chatsOf(planets) {
+  return planets.filter((p) => p.kind !== 'note').sort((a, b) => new Date(b.last) - new Date(a.last));
 }
 
-function buildChatList(app, chats) {
+// The chats of the list by project, the last used project first.
+function chatGroups(app) {
+  const groups = new Map();
+  for (const chat of chatsOf(app.getPlanets())) {
+    if (chatsTab.kind !== 'all' && chat.kind !== chatsTab.kind) continue;
+    if (!groups.has(chat.system)) groups.set(chat.system, []);
+    groups.get(chat.system).push(chat);
+  }
+  return groups;
+}
+
+function buildChatGroup(app, system, chats) {
+  const key = String(system);
+  const open = isUnfolded(key);
+  const hides = !open && chats.some((c) => c.id === chatsTab.openId);
+  return el('section', null, [
+    el('button', {
+      type: 'button', class: 'room-fold' + (hides ? ' has-current' : ''), 'aria-expanded': String(open),
+      dataset: { chat: 'project:' + key },
+      onclick: () => { layout.folds.set(key, !open); saveLayout(); renderChatsTab(app); },
+      oncontextmenu: (ev) => openMenu(app, ev, 'project:' + key, systemName(system), ['claude', 'opencode', 'agy'].map((tool) => (
+        { label: 'New ' + app.toolName(tool) + ' chat', run: () => app.newChat(system, systemName(system), tool) }))),
+    }, [
+      el('span', { class: 'chevron', 'aria-hidden': 'true' }),
+      el('span', { class: 'room-fold-name', text: systemName(system) }),
+      el('span', { class: 'room-fold-count', text: String(chats.length), 'aria-label': chats.length + (chats.length === 1 ? ' chat' : ' chats') }),
+    ]),
+    open ? buildPickList(app, chats, (chat) => {
+      Object.assign(chatsTab, { openId: chat.id, showList: false, fromHome: false });
+      renderChatsTab(app);
+    }, () => renderChatsTab(app), chatsTab.openId) : null,
+  ]);
+}
+
+function buildChatList(app) {
+  const groups = chatGroups(app);
+  chatsTab.shown = Array.from(groups.values()).flatMap((chats) => chatTeams(chats).flat());
   return el('nav', { class: 'room-list', 'aria-label': 'Chats' }, [
-    el('div', { class: 'range-switch', role: 'group', 'aria-label': 'Kind of chat' }, CHAT_KINDS.map(([kind, label]) => el('button', {
-      type: 'button', class: 'range-btn', text: label, 'aria-pressed': chatsTab.kind === kind ? 'true' : 'false',
+    el('div', { class: 'seg', role: 'group', 'aria-label': 'Kind of chat' }, CHAT_KINDS.map(([kind, label]) => el('button', {
+      type: 'button', text: label, 'aria-pressed': chatsTab.kind === kind ? 'true' : 'false',
       onclick: () => { chatsTab.kind = kind; renderChatsTab(app); },
     }))),
-    chats.length ? el('ul', null, chats.map((chat) => el('li', null, el('button', {
-      type: 'button', class: 'room-pick', 'aria-current': chat.id === chatsTab.openId ? 'true' : null,
-      onclick: () => {
-        Object.assign(chatsTab, { openId: chat.id, showList: false, fromHome: false });
-        renderChatsTab(app);
-      },
-    }, [
-      el('img', { src: './logos/' + (LOGOS[chat.tool] || 'swarm') + '.svg', alt: chat.kind === 'swarm' ? 'Swarm' : app.toolName(chat.tool), width: '18', height: '18' }),
-      el('span', { class: 'room-pick-title', text: chat.title || chat.id }),
-      liveNames(chat.moons || []).length ? el('span', { class: 'state-dot state-active', role: 'img', 'aria-label': 'working' }) : null,
-      el('span', { class: 'room-pick-meta', text: systemName(chat.system) + ' · ' + app.fmtWhen(chat.last), title: app.fmtDateTime(chat.last) }),
-    ])))) : el('p', { class: 'muted', text: 'No ' + (chatsTab.kind === 'swarm' ? 'swarms' : 'conversations') + ' in this time range.' }),
+    ...Array.from(groups, ([system, chats]) => buildChatGroup(app, system, chats)),
+    groups.size ? null : el('p', { class: 'muted small', text: chatsTab.kind === 'swarm' ? 'No swarms yet.' : 'No conversations yet.' }),
   ]);
+}
+
+// The chat below a deleted one in the same project, or the one above it.
+function nextChat(app, goneId) {
+  const at = chatsTab.shown.findIndex((c) => c.id === goneId);
+  if (at < 0) return null;
+  const near = [...chatsTab.shown.slice(at + 1), ...chatsTab.shown.slice(0, at).reverse()];
+  const next = near.find((c) => c.system === chatsTab.shown[at].system && app.findPlanet(c.id));
+  return next ? next.id : null;
+}
+
+// ---------------------------------------------------------------------------
+// Side columns of the Chats tab: width, list hidden or not, folded projects
+// ---------------------------------------------------------------------------
+const LAYOUT_KEY = 'universe.chats';
+const COLUMN = { min: 240, max: 480, chat: 340 }; // chat: what the middle keeps; as in style.css
+const layout = loadLayout();
+
+function loadLayout() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(LAYOUT_KEY)); } catch (e) { /* broken or blocked: the defaults */ }
+  const { list, side, noList, folds } = saved || {};
+  const width = (n, normal) => (Number.isFinite(n) ? Math.max(COLUMN.min, Math.min(COLUMN.max, n)) : normal);
+  return {
+    list: width(list, 280), side: width(side, 260), noList: noList === true,
+    folds: new Map(Object.entries(folds || {}).filter(([, open]) => typeof open === 'boolean')),
+  };
+}
+
+function saveLayout() {
+  try { localStorage.setItem(LAYOUT_KEY, JSON.stringify({ ...layout, folds: Object.fromEntries(layout.folds) })); } catch (e) { /* it lasts until the page closes */ }
+}
+
+function applyLayout(host) {
+  host.style.setProperty('--list-w', layout.list + 'px');
+  host.style.setProperty('--side-w', layout.side + 'px');
+  host.classList.toggle('no-list', layout.noList);
+  host.classList.toggle('no-side', !host.querySelector('.room-side'));
+  for (const [name, grip] of grips) { // the width on the screen, which is less than the wanted one in a small window
+    const column = host.querySelector(name === 'list' ? '.room-list' : '.room-side');
+    grip.setAttribute('aria-valuenow', (column && column.offsetWidth) || layout[name]);
+  }
+}
+
+export function toggleList(app) {
+  const host = app.els.tabChats;
+  const hadFocus = document.activeElement.closest('.room-list, .grip-list');
+  layout.noList = !layout.noList;
+  chatsTab.reveal = !layout.noList; // a hidden list forgets how far it was scrolled
+  saveLayout();
+  applyLayout(host);
+  renderChatsTab(app);
+  const box = hadFocus && host.querySelector('.composer textarea');
+  if (box) box.focus({ preventScroll: true });
+}
+
+// The edge between a side column and the chat. One node for the life of the page, so that a refresh does not end a drag.
+const grips = new Map();
+function getGrip(app, name) {
+  if (grips.has(name)) return grips.get(name);
+  const host = app.els.tabChats;
+  const outward = name === 'list' ? 1 : -1; // which way the pointer goes to make the column wider
+  const widthOf = (selector) => { const node = host.querySelector(selector); return node ? node.offsetWidth : 0; };
+  const own = name === 'list' ? '.room-list' : '.room-side';
+  const other = name === 'list' ? '.room-side' : '.room-list';
+  const resize = (px) => {
+    const room = host.clientWidth - widthOf(other) - COLUMN.chat;
+    layout[name] = Math.round(Math.max(COLUMN.min, Math.min(COLUMN.max, room, px)));
+    applyLayout(host);
+  };
+  const done = () => { saveLayout(); renderChatsTab(app); };
+
+  const grip = el('div', {
+    class: 'grip grip-' + name, role: 'separator', tabindex: '0', 'aria-orientation': 'vertical',
+    'aria-label': name === 'list' ? 'Width of the list' : 'Width of the right column',
+    'aria-valuemin': COLUMN.min, 'aria-valuemax': COLUMN.max,
+  });
+  grip.addEventListener('pointerdown', (ev) => {
+    if (ev.button) return;
+    ev.preventDefault();
+    grip.focus({ preventScroll: true });
+    const from = widthOf(own);
+    const move = (e) => resize(from + outward * (e.clientX - ev.clientX));
+    const end = () => {
+      window.removeEventListener('pointermove', move);
+      for (const type of ['pointerup', 'pointercancel', 'blur']) window.removeEventListener(type, end);
+      document.body.classList.remove('is-resizing');
+      done();
+    };
+    window.addEventListener('pointermove', move);
+    for (const type of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(type, end);
+    document.body.classList.add('is-resizing');
+  });
+  grip.addEventListener('focus', () => applyLayout(host)); // the window may have another size now
+  grip.addEventListener('keydown', (ev) => {
+    const step = { ArrowLeft: -16, ArrowRight: 16 }[ev.key];
+    const px = step ? widthOf(own) + outward * step : { Home: COLUMN.min, End: COLUMN.max }[ev.key];
+    if (px === undefined) return;
+    ev.preventDefault();
+    resize(px);
+    done();
+  });
+  grips.set(name, grip);
+  return grip;
 }
 
 function buildMember(app, m, index) {
   const state = m.state || 'idle';
   return el('li', { class: 'chat-member' }, [
-    buildAvatar(app, m.name || '?', index),
+    buildAvatar(app, m.name || '?', m.tool, index),
     el('span', { class: 'chat-member-text' }, [
       el('span', { class: 'member-name', text: m.name || '—' }),
       el('span', { class: 'member-model', text: [m.role, m.model].filter(Boolean).join(' · ') }),
     ]),
     el('span', { class: 'state-label' }, [
       el('span', { class: 'state-dot state-' + state, 'aria-hidden': 'true' }),
-      m.stateText || app.swarmStateLabel(state),
+      app.swarmStateLabel(state),
     ]),
   ]);
 }
@@ -948,7 +982,7 @@ function buildBoardComposer(app, id, live) {
     blocked: () => draft.to === gone,
     send: (text) => sendMessage(app, id, { text, to: draft.to }),
   });
-  Object.assign(form.dataset, { board: id, live: names.join() });
+  form.dataset.live = names.join();
   return form;
 }
 
@@ -959,14 +993,14 @@ async function sendMessage(app, id, item) {
   const { data } = boardFromId(app, id);
   Object.assign(item, { at: new Date().toISOString(), error: null, after: Math.max(0, ...((data && data.posts) || []).map((p) => p.seq)) });
   box.items = [...box.items.filter((i) => i !== item), item];
-  postScroll.tab = null; // show the end of the chat
-  renderChatsTab(app);
+  postPlace = null; // show the end of the chat
+  repaintRoom(app);
   if (box.running) return;
   box.running = true;
   for (let next; (next = box.items.find((i) => !i.error));) {
     next.error = await app.postToSwarm(id, '@' + next.to + ' ' + next.text);
     if (!next.error) box.items = box.items.filter((i) => i !== next);
-    if (chatsTab.openId === id) renderChatsTab(app);
+    repaintRoom(app);
   }
   box.running = false;
 }
@@ -983,7 +1017,7 @@ function unsentMessages(app, id, posts) {
       status: item.error ? 'Not sent: ' + item.error : 'Sending…', failed: !!item.error,
       actions: item.error ? [
         { label: 'Try again', run: () => sendMessage(app, id, item) },
-        { label: 'Remove', run: () => { box.items = box.items.filter((i) => i !== item); renderChatsTab(app); } },
+        { label: 'Remove', run: () => { box.items = box.items.filter((i) => i !== item); repaintRoom(app); } },
       ] : [],
     });
   }
@@ -994,33 +1028,81 @@ function liveNames(members) {
   return members.filter((m) => m.state === 'active' || m.state === 'starting').map((m) => m.name);
 }
 
-function buildBoardChat(app, id, data, members) {
-  const posts = data.posts || [];
-  const messages = swarmMessages(id, posts, members, data.live);
+// old: the chat on the screen, which stays when it shows the same.
+function buildBoardChat(app, id, data, members, old) {
+  const messages = swarmMessages(id, data.posts || [], members, data.live);
   messages.push(...unsentMessages(app, id, messages));
-  if (!messages.length) return el('div', { class: 'empty', text: 'No messages yet.' });
-  const thinking = ((data.live && data.live.working) || []).map((name) => ({ name, color: members.findIndex((m) => m.name === name) }));
-  const chat = buildChat(app, messages, { label: 'Messages on the board', thinking });
-  keepPostScroll('tab', id, chat);
+  const thinking = ((data.live && data.live.working) || []).map((name) => boardPerson(members, name));
+  const content = JSON.stringify([messages, thinking]);
+  if (old && old.content === content) return old;
+  const chat = messages.length ? buildChat(app, messages, { label: 'Messages on the board', thinking }) : el('div', { class: 'empty', text: 'No messages yet.' });
+  chat.content = content;
+  watchPosts(chat);
   return chat;
 }
 
 function buildMemberList(app, members) {
-  return el('ul', null, members.map((m, i) => buildMember(app, m, i)));
+  return el('ul', { class: 'member-list' }, members.map((m, i) => buildMember(app, m, i)));
 }
 
-// New messages must not take the writing box away while someone is typing in it.
-function updateOpenBoard(app, host, id) {
-  const composer = host.querySelector('.composer');
-  if (!composer || !composer.contains(document.activeElement) || composer.dataset.board !== id) return false;
-  const { planet, data } = boardFromId(app, id);
-  if (!data || !planet) return false;
-  const members = data.members || [];
-  if (composer.dataset.live !== ['boss', ...liveNames(members)].join()) return false;
-  host.querySelector('.room-main > .chat, .room-main > .empty').replaceWith(buildBoardChat(app, id, data, members));
-  host.querySelector('.room-side ul').replaceWith(buildMemberList(app, members));
-  replaceChatList(host, buildChatList(app, chatsOf(app)));
-  return true;
+// ---------------------------------------------------------------------------
+// The open chat: the middle of Chats, or the panel of a planet in Home
+// ---------------------------------------------------------------------------
+let openRoom = null; // there is only one, so that two writing boxes never hold different versions of a draft
+
+// The chat of a session or board under this head. When it is open here already, everything else in it stays:
+// the text being typed, focus, caret, selection and the reader's place.
+function getRoom(app, host, planet, head) {
+  const { id } = planet;
+  const isSwarm = planet.kind === 'swarm';
+  if (openRoom && openRoom.dataset.room === id && host.contains(openRoom)) openRoom.firstElementChild.replaceWith(head);
+  else {
+    closeConversation();
+    postPlace = null;
+    openRoom = el('section', { class: 'room-main', dataset: { room: id } }, [head, ...(isSwarm ? [] : openConversation(app, planet))]);
+  }
+  openRoom.setAttribute('aria-label', planet.title || id);
+  if (isSwarm) fillBoard(app, openRoom, id);
+  return openRoom;
+}
+
+// Once it is on the page.
+function placeRoom(planet) {
+  if (planet.kind !== 'swarm') { placeConversation(); return; }
+  const chat = openRoom.querySelector('.chat');
+  if (chat) placePosts(chat);
+}
+
+function repaintRoom(app) {
+  if (app.state.tab === 'chats') renderChatsTab(app);
+  else if (app.state.tab === 'home' && !panel.editing) renderSidePanel(app);
+}
+
+function fillBoard(app, room, id) {
+  if (!app.getSwarmEntry(id)) app.ensureSwarm(id);
+  const { data, error } = app.getSwarmEntry(id);
+  let nodes;
+  if (data) {
+    const live = liveNames(data.members || []);
+    const composer = room.querySelector('.composer');
+    nodes = [
+      buildBoardChat(app, id, data, data.members || [], room.querySelector('.chat, .empty')),
+      composer && composer.dataset.live === ['boss', ...live].join() ? composer : buildBoardComposer(app, id, live),
+    ];
+    if (error) nodes.unshift(el('div', { class: 'error-text', text: 'Could not refresh: ' + error }));
+  } else if (error) {
+    nodes = [el('div', { class: 'error-box', role: 'alert' }, [
+      el('div', { text: 'Could not load the board: ' + error }),
+      el('button', {
+        type: 'button', class: 'btn btn-small', text: 'Try again',
+        onclick: () => { app.ensureSwarm(id, { force: true }); repaintRoom(app); },
+      }),
+    ])];
+  } else nodes = [el('div', { class: 'loading', text: 'Loading the board…' })];
+
+  // Moving a node would take its focus and its place away, so those that stay are not touched.
+  for (const old of [...room.children].slice(1)) if (!nodes.includes(old)) old.remove();
+  nodes.forEach((node, i) => { if (room.children[i + 1] !== node) room.insertBefore(node, room.children[i + 1] || null); });
 }
 
 function replaceChatList(host, list) {
@@ -1030,118 +1112,57 @@ function replaceChatList(host, list) {
   list.scrollTop = top;
 }
 
-function buildRoomHead(app, { id, title, sub, planet, action }) {
+function buildRoomHead(app, tool, title) {
   return el('div', { class: 'room-head' }, [
     el('button', {
       type: 'button', class: 'panel-close room-back', 'aria-label': 'Back to the list', text: '←',
       onclick: () => { chatsTab.showList = true; renderChatsTab(app); },
     }),
-    el('div', { class: 'convo-title' }, [el('h2', { id: 'room-title', text: title }), el('p', { text: sub })]),
-    action,
-    planet ? el('button', {
-      type: 'button', class: 'btn btn-small room-home', text: 'Show in Home',
-      onclick: () => app.selectPlanet(id, { focus: true }),
-    }) : null,
+    buildLogo(app, tool, 22, tool === 'swarm' ? 'Swarm' : app.toolName(tool)),
+    el('h2', { text: title, title }),
   ]);
 }
 
-const SESSION_STATE = {
-  working: ['active', 'working'], waiting: ['starting', 'waiting for your answer in Orca'], idle: ['idle', 'open'], closed: ['idle', 'closed'],
-};
+// The right column: what there is to know, and what can be done with the chat always in view under it.
+function buildSide(title, content, actions) {
+  return el('aside', { class: 'room-side', 'aria-labelledby': 'room-side-title' }, [
+    el('div', { class: 'room-side-body' }, [el('h2', { id: 'room-side-title', text: title }), content]),
+    el('div', { class: 'room-side-actions' }, actions),
+  ]);
+}
 
 function buildSessionSide(app, planet) {
-  const [state, stateText] = SESSION_STATE[conversationState()] || ['idle', 'not known'];
-  const facts = [
-    ['Project', systemName(planet.system)],
-    ['Folder', planet.cwd || '—'],
-    ['Started', app.fmtDateTime(planet.started)],
-    ['Last used', app.fmtDateTime(planet.last)],
-    planet.steps == null ? null : ['Steps', app.fmtShort(planet.steps)],
-  ];
-  return el('aside', { class: 'room-side', 'aria-labelledby': 'room-members' }, [
-    el('h2', { id: 'room-members', text: 'Member' }),
-    el('ul', null, buildMember(app, { name: app.toolName(planet.tool), model: planet.model, state, stateText }, TOOL_COLOR[planet.tool])),
-    el('h2', { text: 'About this chat' }),
-    el('dl', { class: 'kv' }, facts.filter(Boolean).flatMap(([name, value]) => [el('dt', { text: name }), el('dd', { text: value })])),
-    planet.tokens ? el('h2', { text: 'Tokens' }) : null,
-    planet.tokens ? el('dl', { class: 'kv' }, app.tokenRows(planet.tokens).flatMap(([name, n]) => [
-      el('dt', { text: name }), el('dd', { text: app.fmtShort(n), title: app.fmtNumber(n) }),
-    ])) : null,
+  return buildSide('Tokens', buildTokens(app, planet), [
+    el('button', { type: 'button', class: 'btn btn-wide', text: 'Reveal in Orca', onclick: () => app.openInOrca(planet) }),
+    el('button', {
+      type: 'button', class: 'btn', text: 'Compact', 'aria-disabled': app.isCompacting(planet.id) ? 'true' : null,
+      onclick: () => app.sendCommand(planet, '/compact'),
+    }),
+    buildDeleteButton(app, planet),
   ]);
 }
 
-function renderSession(app, host, id) {
-  const open = host.querySelector('.room-main');
-  const known = open && open.dataset.session === id;
-  // Outside the chosen time range now: go on with what was known when it was opened.
-  const planet = app.findPlanet(id) || (known ? chatsTab.planet : null);
-  if (!planet) return false;
-  chatsTab.planet = planet;
-  const tool = app.toolName(planet.tool);
-  const head = buildRoomHead(app, {
-    id, planet: app.findPlanet(id), title: planet.title || id, sub: [tool, planet.model, app.fmtDateTime(planet.last)].filter(Boolean).join(' · '),
-    action: el('button', { type: 'button', class: 'btn btn-primary btn-small', text: 'Continue in Orca', onclick: () => app.openInOrca(planet) }),
-  });
-  if (known) {
-    // The messages and the writing box look after themselves.
-    open.querySelector('.room-head').replaceWith(head);
-    host.querySelector('.room-side').replaceWith(buildSessionSide(app, planet));
-    replaceChatList(host, buildChatList(app, chatsOf(app)));
-  } else {
-    const chat = openConversation(app, planet, () => {
-      const side = host.querySelector('.room-side');
-      if (side && chatsTab.openId === id) side.replaceWith(buildSessionSide(app, chatsTab.planet));
-    });
-    showRoom(app, host, [el('section', { class: 'room-main', 'aria-labelledby': 'room-title', dataset: { session: id } }, [head, ...chat]), buildSessionSide(app, planet)]);
-  }
-  placeConversation();
-  return true;
+function buildBoardSide(app, planet) {
+  const { data } = boardFromId(app, planet.id);
+  return buildSide('Members', buildMemberList(app, (data && data.members) || planet.moons || []), buildDeleteButton(app, planet));
 }
 
 function showRoom(app, host, room) {
   const before = host.querySelector('.room-list');
   const top = before ? before.scrollTop : 0;
-  const list = buildChatList(app, chatsOf(app));
-  host.replaceChildren(list, ...room);
+  const list = buildChatList(app);
+  host.replaceChildren(list, getGrip(app, 'list'), ...room, ...(room.length > 1 ? [getGrip(app, 'side')] : []));
   list.scrollTop = top;
-}
-
-function buildRoom(app, id) {
-  const { planet, data, title, level } = boardFromId(app, id);
-  if (!app.getSwarmEntry(id)) app.ensureSwarm(id);
-  const entry = app.getSwarmEntry(id);
-  const started = (data && data.started) || (planet && planet.started) || '';
-  const boardPath = (data && data.board_path) || (planet && planet.board_path) || '';
-  const members = (data && data.members) || (planet && planet.moons) || [];
-
-  const main = el('section', { class: 'room-main', 'aria-labelledby': 'room-title' }, buildRoomHead(app, {
-    id, planet, title, sub: 'Level ' + app.swarmLevelLabel(level) + ' · started ' + app.fmtDateTime(started),
-  }));
-  if (!planet) main.append(el('div', { class: 'warn-box', text: 'This board is outside the chosen time range or was destroyed.' }));
-  if (data) {
-    if (entry.error) main.append(el('div', { class: 'error-text', text: 'Could not refresh: ' + entry.error }));
-    main.append(buildBoardChat(app, id, data, members));
-    main.append(buildBoardComposer(app, id, liveNames(members)));
-  } else if (entry && entry.error) {
-    main.append(el('div', { class: 'error-box', role: 'alert' }, [
-      el('div', { text: 'Could not load the board: ' + entry.error }),
-      el('button', {
-        type: 'button', class: 'btn btn-small', text: 'Try again',
-        onclick: () => { app.ensureSwarm(id, { force: true }); renderChatsTab(app); },
-      }),
-    ]));
-  } else main.append(el('div', { class: 'loading', text: 'Loading the board…' }));
-
-  const side = el('aside', { class: 'room-side', 'aria-labelledby': 'room-members' }, [
-    el('h2', { id: 'room-members', text: 'Members' }),
-    buildMemberList(app, members),
-    boardPath ? el('p', { class: 'room-path mono', text: boardPath }) : null,
-  ]);
-  return [main, side];
+  applyLayout(host);
 }
 
 export function renderChatsTab(app) {
   app.keepFocus(app.els.tabChats, () => renderChatsTabNow(app));
+  const pick = chatsTab.reveal && app.els.tabChats.querySelector('.room-pick[aria-current]');
+  if (pick && pick.offsetParent) { // on a narrow window the list comes later
+    chatsTab.reveal = false;
+    pick.scrollIntoView({ block: 'center' });
+  }
   const box = chatsTab.focus && app.els.tabChats.querySelector('.composer textarea');
   if (!box) return;
   chatsTab.focus = false;
@@ -1151,19 +1172,28 @@ export function renderChatsTab(app) {
 
 function renderChatsTabNow(app) {
   const host = app.els.tabChats;
-  const chats = chatsOf(app);
-  if (!chatsTab.openId && chats.length) chatsTab.openId = chats[0].id;
-  const id = chatsTab.openId;
+  if (app.state.universe) {
+    if (chatsTab.openId && !app.findPlanet(chatsTab.openId)) chatsTab.openId = nextChat(app, chatsTab.openId);
+    if (!chatsTab.openId) chatsTab.openId = ([...chatGroups(app).values()][0] || [{ id: null }])[0].id;
+  }
+  const planet = app.findPlanet(chatsTab.openId);
   host.classList.toggle('is-list', chatsTab.showList);
-  if (id && id === getOpenBoardId()) {
-    closeConversation();
-    if (!updateOpenBoard(app, host, id)) showRoom(app, host, buildRoom(app, id));
+  if (planet) {
+    chatsTab.unfolded.add(String(planet.system));
+    if (planet.swarm) chatsTab.unfolded.add(planet.swarm.id);
+    const isSwarm = planet.kind === 'swarm';
+    const title = isSwarm ? boardFromId(app, planet.id).title : planet.title || planet.id;
+    const room = getRoom(app, host, planet, buildRoomHead(app, isSwarm ? 'swarm' : planet.tool, title));
+    const side = isSwarm ? buildBoardSide(app, planet) : buildSessionSide(app, planet);
+    if (room.parentNode === host) {
+      host.querySelector('.room-side').replaceWith(side);
+      replaceChatList(host, buildChatList(app));
+    } else showRoom(app, host, [room, side]);
+    placeRoom(planet);
     return;
   }
-  if (id && renderSession(app, host, id)) return;
-  chatsTab.openId = null; // nothing to show, so look again next time
   if (app.state.universe) {
-    showRoom(app, host, [el('section', { class: 'room-main' }, el('div', { class: 'empty', text: 'Choose a chat on the left.' }))]);
+    showRoom(app, host, [el('section', { class: 'room-main' }, el('div', { class: 'empty', text: chatsOf(app.getPlanets()).length ? 'Choose a chat on the left.' : 'No chats yet.' }))]);
     return;
   }
   host.replaceChildren(app.state.errors.universe
@@ -1228,11 +1258,7 @@ function buildNoteCard(app, note) {
     }
     renderNotesTab(app);
   });
-  const destroyBtn = el('button', {
-    type: 'button', class: 'btn btn-danger btn-small', text: 'Destroy', disabled: busy,
-    onclick: () => { notesTab.confirmId = note.id; renderNotesTab(app); },
-  });
-  card.append(el('div', { class: 'note-actions' }, [editBtn, doneBtn, destroyBtn]));
+  card.append(el('div', { class: 'note-actions' }, [editBtn, doneBtn, buildDeleteButton(app, note, true)]));
 
   if (notesTab.conflict && String(notesTab.conflict.id) === String(note.id)) {
     const conflict = notesTab.conflict;
@@ -1272,29 +1298,6 @@ function buildNoteCard(app, note) {
     ]));
   }
 
-  if (notesTab.confirmId === note.id) {
-    const cancel = el('button', {
-      type: 'button', class: 'btn btn-small', text: 'Cancel', disabled: busy,
-      onclick: () => { notesTab.confirmId = null; renderNotesTab(app); },
-    });
-    const okBtn = el('button', {
-      type: 'button', class: 'btn btn-danger-solid btn-small',
-      text: busy ? 'Destroying…' : 'Destroy', disabled: busy,
-    });
-    okBtn.addEventListener('click', async () => {
-      if (notesTab.busyId) return;
-      notesTab.busyId = note.id;
-      renderNotesTab(app);
-      const res = await app.destroyPlanet(note.id);
-      notesTab.busyId = null;
-      if (res && res.ok) notesTab.confirmId = null;
-      renderNotesTab(app);
-    });
-    card.append(el('div', { class: 'confirm-box' }, [
-      el('p', { text: destroyQuestion(note) }),
-      el('div', { class: 'confirm-actions' }, [cancel, okBtn]),
-    ]));
-  }
   return card;
 }
 
@@ -1330,7 +1333,7 @@ function renderNotesTabNow(app) {
     seg.append(el('button', {
       type: 'button', text: label,
       'aria-pressed': notesTab.filter === value ? 'true' : 'false',
-      onclick: () => { notesTab.filter = value; notesTab.confirmId = null; renderNotesTab(app); },
+      onclick: () => { notesTab.filter = value; renderNotesTab(app); },
     }));
   }
   inner.append(el('div', { class: 'filters' }, [seg]));

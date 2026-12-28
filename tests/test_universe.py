@@ -9,7 +9,9 @@ import json
 import shlex
 import os
 import re
+import shutil
 import sqlite3
+import subprocess
 import tempfile
 import threading
 import time
@@ -17,7 +19,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from server import board, config, conversation, limits, notes, orca, removal, store, talk
+from server import board, commands, config, conversation, limits, notes, orca, readers, removal, store, talk
 from server.app import create_server
 
 
@@ -207,6 +209,34 @@ class TestWeightsAndMapping(unittest.TestCase):
             self.assertEqual(config.project_from_folder("/home/tester/repos/school/MON-A", home), "school")
         self.assertEqual(config.project_from_folder("/tmp/something", home), "Other")
 
+    def test_worktree_belongs_to_the_project_of_its_repository(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            tree = home / "orca" / "workspaces" / "App" / "fix"
+            (tree / "src").mkdir(parents=True)
+            link = tree / ".git"
+            for target, project in (
+                (home / "repos/school/MON-A/App/.git/worktrees/1", "MON-A"),
+                ("../../../../repos/school/MON-A/App/.git/worktrees/1", "MON-A"),
+                (home / "elsewhere/App/.git/worktrees/1", "Other"),
+                (home / "repos/school/MON-A/.git/modules/App", "Other"),
+            ):
+                link.write_text(f"gitdir: {target}\n", encoding="utf-8")
+                self.assertEqual(config.project_from_folder(str(tree), home), project)
+                self.assertEqual(config.project_from_folder(str(tree / "src"), home), project)
+            link.unlink()
+            self.assertEqual(config.project_from_folder(str(tree), home), "Other")
+
+    def test_project_folder(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(config, "GROUP_DIRS", ("school",)):
+            home = Path(tmp)
+            for name in ("app", "school/lab"):
+                (home / "repos" / name).mkdir(parents=True)
+            for system, folder in (("app", "repos/app"), ("lab", "repos/school/lab"), ("repos", "repos"), (config.OTHER_SYSTEM, "")):
+                self.assertEqual(config.project_folder(system, home), home / folder)
+                self.assertEqual(config.project_from_folder(str(home / folder), home), system)
+            self.assertIsNone(config.project_folder("gone", home))
+
     def test_group_dirs_file(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "config.local.json"
@@ -395,7 +425,7 @@ class TestStoreAndReaders(unittest.TestCase):
             ],
         )
 
-        # Tiny session (< 500 output+reasoning): hidden in universe, counted in stats
+        # Tiny Claude session (< 500 output+reasoning): a chat that just began, so it is shown
         _write_jsonl(
             tiny_log,
             [
@@ -438,7 +468,7 @@ class TestStoreAndReaders(unittest.TestCase):
 
         uni = st.get_universe("7d")
         claude_planets = [p for p in uni["planets"] if p.get("tool") == "claude"]
-        self.assertEqual([p["id"] for p in claude_planets], ["claude:sess-1"])
+        self.assertEqual({p["id"] for p in claude_planets}, {"claude:sess-1", "claude:sess-tiny"})
         p1 = claude_planets[0]
         self.assertEqual(p1["title"], "Custom final")
         self.assertEqual(p1["system"], "MON-A")  # 2 msgs in MON-A vs 1 in MON-B
@@ -448,7 +478,7 @@ class TestStoreAndReaders(unittest.TestCase):
 
         stats = st.get_stats()
         self.assertEqual(stats["unknown_models"], ["claude-next-99"])
-        # The tiny session counts here although it is no planet; the excluded one does not.
+        # The tiny session counts here; the excluded one does not.
         used = [d["tools"]["claude"] for d in stats["days"]]
         self.assertEqual({"claude:sess-1", "claude:sess-tiny"}, {f"claude:{sid}" for sid in self._stored_sessions(st)})
         self.assertGreater(sum(d["tokens"]["output"] for d in used), p1["tokens"]["output"])
@@ -456,7 +486,7 @@ class TestStoreAndReaders(unittest.TestCase):
     def _stored_sessions(self, st: store.UniverseStore) -> set[str]:
         conn = sqlite3.connect(str(self.paths["history_db"]))
         try:
-            return {r[0] for r in conn.execute("SELECT DISTINCT session FROM messages WHERE tool = 'claude'")}
+            return {r[0] for r in conn.execute("SELECT DISTINCT session FROM messages")}
         finally:
             conn.close()
 
@@ -567,6 +597,20 @@ class TestStoreAndReaders(unittest.TestCase):
         self.assertEqual(days[y_key]["claude"]["tokens"]["output"], 300)
         self.assertEqual(days[t_key]["claude"]["tokens"]["output"], 400)
 
+    def test_opencode_fork_is_counted_once(self) -> None:
+        now = int(time.time() * 1000)
+        def answer(key: str, session: str, at: int) -> tuple:
+            return key, session, "assistant", at, json.dumps({"time": {"created": at}, "tokens": {"input": 10, "output": 600}})
+        _make_opencode_db(self.paths["opencode_db"],
+                          [("one", "One", "/p", None, None, now - 9000, now), ("two", "One (fork #1)", "/p", None, None, now - 5000, now)],
+                          [answer("m1", "one", now - 8000), answer("m1-copy", "two", now - 8000), answer("m2", "two", now - 3000)])
+        with contextlib.closing(sqlite3.connect(self.paths["opencode_db"])) as conn, conn:
+            conn.execute("ALTER TABLE session_v2 ADD COLUMN fork_session_id TEXT")
+            conn.execute("UPDATE session_v2 SET fork_session_id = 'one' WHERE id = 'two'")
+        rows: list[tuple] = []
+        readers.scan_opencode(self.paths["opencode_db"], rows.extend, lambda _: None)
+        self.assertEqual([(r[0], r[2]) for r in rows], [("opencode:m1", "one"), ("opencode:m2", "two")])
+
     def test_opencode_and_agy_readers(self) -> None:
         now_ms = int(self.now.timestamp() * 1000)
         proj = str(self.home / "repos" / "lab")
@@ -577,8 +621,10 @@ class TestStoreAndReaders(unittest.TestCase):
                 ("oc-root", "OC Parent", proj, json.dumps({"providerID": "opencode", "id": "m1"}), None, now_ms - 5000, now_ms),
                 ("oc-child", "OC Child", proj, json.dumps({"providerID": "opencode", "id": "m1"}), "oc-root", now_ms - 4000, now_ms),
                 ("oc-cb", "Hidden", cb, json.dumps({"providerID": "opencode", "id": "m1"}), None, now_ms - 4000, now_ms),
+                ("oc-tiny", "models-probe", proj, json.dumps({"providerID": "opencode", "id": "m1"}), None, now_ms - 4000, now_ms),
             ],
             messages=[
+                ("om-tiny", "oc-tiny", "assistant", now_ms - 1000, json.dumps({"time": {"created": now_ms - 1000}, "tokens": {"output": 20}})),
                 (
                     "om-1",
                     "oc-root",
@@ -648,6 +694,8 @@ class TestStoreAndReaders(unittest.TestCase):
         self.assertNotIn("opencode:oc-cb", ids)
         self.assertIn("agy:agy-1", ids)
         self.assertNotIn("agy:agy-tiny", ids)
+        self.assertNotIn("opencode:oc-tiny", ids)
+        self.assertIn("oc-tiny", self._stored_sessions(st))
         self.assertNotIn("agy:agy-bad", ids)
         self.assertNotIn("agy:agy-cb", ids)
 
@@ -676,7 +724,7 @@ class TestStoreAndReaders(unittest.TestCase):
         entry = day["tools"]["agy"]
         self.assertEqual(sum(m["tokens"] for m in entry["models"]), sum(entry["tokens"].values()))
         total = sum(t["units"] for d in st.get_stats()["days"] for t in d["tools"].values())
-        self.assertAlmostEqual(total, own + fork + config.token_units(110, 500, 250, 50, 20), places=9)
+        self.assertAlmostEqual(total, own + fork + config.token_units(110, 520, 250, 50, 20), places=9)  # with the 20 of oc-tiny
 
         # Unchanged conversations are not read again; a changed one is
         with mock.patch("server.agy.read_calls") as read_calls:
@@ -864,7 +912,19 @@ class TestNotesAndHTTP(unittest.TestCase):
         with mock.patch.object(orca, "run") as run:
             st, _ = self._req("POST", "/api/open", {"id": "claude:unknown; rm -rf x"})
             self.assertEqual(st, 404)
+            for path, body in (("/api/fork", {"id": "opencode:x; rm"}), ("/api/new", {"system": "../../etc", "tool": "claude"})):
+                self.assertEqual(self._req("POST", path, body)[0], 404)
             run.assert_not_called()
+        with mock.patch.object(self.server.store, "get_universe", return_value={"systems": [{"id": "repos"}, {"id": "gone"}]}), \
+                mock.patch.object(orca, "open_terminal", return_value=("R", "t")) as opened:
+            home = self.server.store.paths["home"]
+            (home / "repos").mkdir(parents=True, exist_ok=True)
+            st, made = self._req("POST", "/api/new", {"system": "repos", "tool": "agy"})
+            self.assertEqual((st, made["opened"], made["id"][:8]), (201, "R", "agy:new-"))
+            self.assertEqual(opened.call_args.args, (f"cd {shlex.quote(str(home / 'repos'))} && exec agy", str(home / "repos"), "New chat"))
+            for body, status in (({"system": "repos", "tool": "sh; x"}, 404), ({"system": "gone", "tool": "claude"}, 502)):
+                self.assertEqual(self._req("POST", "/api/new", body)[0], status)
+            opened.assert_called_once()
         st, _ = self._req("GET", "/api/conversation/claude:unknown")
         self.assertEqual(st, 404)
         st, _ = self._req("POST", "/api/swarm/swarm%3Anone/message", {"text": "x"})
@@ -904,7 +964,8 @@ class TestNotesAndHTTP(unittest.TestCase):
                     "level": "high",
                     "started": now_iso,
                     "members": {
-                        "api": {"role": "staff", "model": "gemini", "state": "active"},
+                        "api": {"role": "staff", "model": "gemini", "state": "active", "agent": "antigravity"},
+                        "ui": {"agent": "claude"}, "fix": {"agent": "opencode"}, "new": {"agent": "codex"}, "old": {},
                     },
                 }
             ),
@@ -927,11 +988,13 @@ class TestNotesAndHTTP(unittest.TestCase):
         sw = swarms[0]
         self.assertEqual(sw["system"], "myproj")
         self.assertEqual(sw["posts_count"], 1)
-        self.assertEqual(len(sw["moons"]), 1)
+        tools = {"api": "agy", "ui": "claude", "fix": "opencode", "new": None, "old": None}
+        self.assertEqual({m["name"]: m["tool"] for m in sw["moons"]}, tools)
 
         st, detail = self._req("GET", f"/api/swarm/{sw['id']}")
         self.assertEqual(st, 200)
         self.assertEqual(detail["title"], "Test swarm")
+        self.assertEqual(detail["members"], sw["moons"])
         self.assertEqual(len(detail["posts"]), 1)
         self.assertEqual(detail["posts"][0]["to"], ["api"])
 
@@ -978,6 +1041,110 @@ class TestNotesAndHTTP(unittest.TestCase):
         trashed.rename(self.root / "emptied")
         self.assertEqual((ours(), listed()), ([], []))
         self.assertEqual(self._req("POST", "/api/restore", {"id": sw["id"]})[0], 404)
+
+
+    def test_members_belong_to_their_swarm(self) -> None:
+        board_dir = self.paths["repos_dir"] / "myproj" / ".swarm" / "2026-12-23-run"
+        board_dir.mkdir(parents=True)
+        now = config.format_iso(config.now_local())
+        (board_dir / "state.json").write_text(json.dumps({"title": "Team", "started": now, "members": {}}), encoding="utf-8")
+        def session(sid: str, text: str) -> None:
+            base = {"sessionId": sid, "timestamp": now, "cwd": "/home/tester/repos/other"}
+            _write_jsonl(self.paths["claude_dir"] / "-p" / f"{sid}.jsonl", [
+                base | {"type": "user", "uuid": f"u-{sid}", "message": {"role": "user", "content": text}},
+                base | {"type": "assistant", "uuid": f"a-{sid}", "message": {
+                    "id": f"m-{sid}", "model": "claude-opus-5-6", "content": [{"type": "text", "text": "ok"}],
+                    "usage": {"input_tokens": 5, "output_tokens": 5}}},
+            ])
+        session("member", f"Your work.\n\n    /x/swarm.py post {board_dir} --as ui '@name your message'\n")
+        session("boss", f"/x/swarm.py post {board_dir} --as boss '@ui hello'")
+        session("lost", "/x/swarm.py post /gone/.swarm/run --as ui 'hello'")  # its board is no longer there
+        session("alone", "hello")
+        self.server.store.scan_once()
+        planets = {p["id"]: p for p in self._req("GET", "/api/universe?range=all")[1]["planets"]}
+        swarm = next(i for i, p in planets.items() if p["kind"] == "swarm")
+        self.assertEqual({i: (p["swarm"], p["system"]) for i, p in planets.items() if p["kind"] == "session"}, {
+            "claude:member": ({"id": swarm, "member": "ui"}, "myproj"),
+            "claude:lost": ({"id": readers.swarm_id(Path("/gone/.swarm/run")), "member": "ui"}, "Other"),
+            "claude:boss": (None, "Other"), "claude:alone": (None, "Other"),
+        })
+        # Without its swarm it goes back to its own project, still marked as a member
+        self.assertEqual(self._req("POST", "/api/destroy", {"id": swarm})[0], 200)
+        planets = {p["id"]: p for p in self._req("GET", "/api/universe?range=all")[1]["planets"]}
+        self.assertEqual((planets["claude:member"]["swarm"]["id"], planets["claude:member"]["system"]), (swarm, "Other"))
+
+    def test_new_name_shows_at_once(self) -> None:
+        log = self.paths["claude_dir"] / "-p" / "abc-1.jsonl"
+        now = config.format_iso(config.now_local())
+        _write_jsonl(log, [
+            {"type": "ai-title", "sessionId": "abc-1", "aiTitle": "Old"},
+            {"type": "assistant", "sessionId": "abc-1", "cwd": str(self.home), "timestamp": now, "requestId": "r",
+             "message": {"id": "m", "model": "claude-opus-5-6", "usage": {"input_tokens": 1, "output_tokens": 900}}}])
+        self.server.store.scan_once()
+        title = lambda: self._req("GET", "/api/universe?range=all")[1]["planets"][0]["title"]
+        rename = lambda name: _append_jsonl(log, [{"type": "custom-title", "sessionId": "abc-1", "customTitle": name}])
+        say = lambda text: self._req("POST", "/api/conversation/claude:abc-1/message", {"text": text})[0]
+        with mock.patch.object(talk, "send", return_value=None):
+            self.assertEqual(say("hello"), 200)
+            rename("New")
+            self.assertEqual(title(), "Old")  # no scan is due yet
+            self.assertEqual(say("/rename New"), 200)
+            self.assertEqual(title(), "New")
+        rename("Newer")  # the log got it only after the first refresh of the page
+        self.assertEqual(title(), "Newer")
+
+
+    def test_commands_to_suggest(self) -> None:
+        def write(path: Path, *fields: str) -> None:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("---\n" + "\n".join(fields) + "\n---\nsecret body\n", encoding="utf-8")
+
+        root = self.paths["claude_dir"].parent
+        repo = self.home / "repos" / "thing"
+        (repo / ".git").mkdir(parents=True)
+        (repo / "sub").mkdir()
+        write(root / "skills" / "folded" / "SKILL.md", "name: folded", "description: >-", "  Two", "  lines: one text.", "argument-hint: '[x]'")
+        write(root / "skills" / "quiet" / "SKILL.md", "description: hidden", "user-invocable: false")
+        write(root / "skills" / "odd" / "SKILL.md", "name: a b; rm")
+        write(root / "skills" / "compact" / "SKILL.md", "description: not the built-in one")
+        write(repo / ".claude" / "commands" / "ui" / "check.md", "description: \"Look\"")
+        write(repo.parent / ".claude" / "commands" / "outside.md", "description: above the repository")
+        for name in ("on", "off"):
+            write(self.home / name / "skills" / "go" / "SKILL.md", "description: Go")
+        write(self.home / "on" / "extra" / "SKILL.md", "name: more")
+        (self.home / "on" / ".claude-plugin").mkdir()
+        (self.home / "on" / ".claude-plugin" / "plugin.json").write_text('{"skills": ["./extra", "./gone"]}')
+        (root / "plugins").mkdir()
+        (root / "plugins" / "installed_plugins.json").write_text(json.dumps({"plugins": {
+            name + "@market": [{"scope": "user", "installPath": str(self.home / name)}] for name in ("on", "off")}}))
+        (root / "settings.json").write_text('{"enabledPlugins": {"off@market": false}}')
+        _write_jsonl(self.paths["claude_dir"] / "-p" / "abc-1.jsonl", [
+            {"type": "assistant", "sessionId": "abc-1", "cwd": str(repo / "sub"), "timestamp": config.format_iso(config.now_local()),
+             "requestId": "r", "message": {"id": "m", "model": "claude-opus-5-6", "usage": {"input_tokens": 1, "output_tokens": 900}}}])
+        self.server.store.scan_once()
+        status, body = self._req("GET", "/api/conversation/claude:abc-1/commands")
+        self.assertEqual(status, 200)
+        built_in = [name for name, _, _ in commands.BUILT_IN["claude"]]
+        self.assertEqual([c["name"] for c in body["commands"]], [*built_in, "folded", "ui:check", "on:go", "on:more"])
+        own = {c["name"]: c for c in body["commands"]}
+        self.assertEqual(own["folded"], {"name": "folded", "hint": "[x]", "about": "Two lines: one text."})
+        self.assertEqual(own["ui:check"]["about"], "Look")
+        self.assertNotIn("built-in one", own["compact"]["about"])
+        self.assertNotIn("secret", json.dumps(body))
+        self.assertEqual(self._req("GET", "/api/conversation/claude:gone/commands")[0], 404)
+
+
+class TestSwarmPlaces(unittest.TestCase):
+    def test_boards_in_repos_and_in_orca_worktrees(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            for folder in ("repos/a", "orca/workspaces/a/fix", "orca/workspaces/a/node_modules/b", "elsewhere/a"):
+                board_dir = home / folder / ".swarm" / "run"
+                board_dir.mkdir(parents=True)
+                (board_dir / "state.json").write_text(json.dumps({"title": folder, "members": {}}), encoding="utf-8")
+            found = readers.scan_swarms(home / "repos", home=home)
+            self.assertEqual(sorted(s["title"] for s in found.values()), ["orca/workspaces/a/fix", "repos/a"])
+            self.assertEqual(len(readers.scan_swarms(home / "none", home=home)), 1)
 
 
 class TestRemoval(unittest.TestCase):
@@ -1365,6 +1532,18 @@ class TestConversationAndOrca(unittest.TestCase):
             calls.clear()
             self.assertIsNone(talk.show("claude", "abc-1", "/r", "T", resume))
             self.assertEqual(did(), ["switch"])
+            # In its Orca tab, which Orca has not loaded: shown first, and typed only when it is there
+            here["terminals"][0]["connected"] = False
+            with mock.patch.object(talk, "LOAD_SECONDS", 0), self.assertRaisesRegex(talk.TalkError, "not loaded"):
+                send("hi")
+            self.assertEqual(did(), ["switch"])
+            def load(*args, **kwargs):
+                if args[1] == "switch":
+                    here["terminals"][0]["connected"] = True
+                return run(*args, **kwargs)
+            with mock.patch.object(orca, "run", side_effect=load):
+                self.assertIsNone(send("hi"))
+            self.assertEqual(did(), ["switch", "send"])
             # Open somewhere else (another agent, tmux, not readable, gone), or nobody knows: nothing opened or typed
             for known in ([entry | {"pid": 2}], [entry | {"pid": 4}], [entry | {"pid": 5}], [entry | {"pid": 7}], [entry | {"pid": 97}], None):
                 sessions = known
@@ -1419,6 +1598,97 @@ class TestConversationAndOrca(unittest.TestCase):
             for text in ("  ", "x" * 8001):
                 with self.assertRaises(talk.TalkError):
                     send(text)
+
+    def test_sessions_begun_from_the_page(self) -> None:
+        tabs: list[tuple] = []
+        def open_terminal(command, folder, title, focus=True):
+            tabs.append((command.partition(" && exec ")[2], title, focus))
+            return "R", f"t-{len(tabs)}"
+        shown: dict[int, tuple[str, str]] = {}  # agy process -> (its tab, the conversation it shows)
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            (home / "repos" / "app").mkdir(parents=True)
+            paths = {"home": home, "repos_dir": home / "repos", "data_dir": home / "d", "claude_dir": home / "claude", "opencode_db": home / "oc.db",
+                     "agy_db": home / "agy" / "conversation_summaries.db", "ideas_dir": home / "ideas", "history_db": home / "h.db",
+                     "state_json": home / "s.json", "trash_dir": home / "trash"}
+            st = store.UniverseStore(paths)
+            self.addCleanup(st.stop)
+            folder = str(home / "repos" / "app")
+            log = home / "claude" / re.sub(r"[^A-Za-z0-9]", "-", folder) / "old.jsonl"
+            _write_jsonl(log, [{"type": "user", "sessionId": "old", "cwd": folder, "uuid": "u1", "timestamp": "2026-01-01T00:00:00Z",
+                                "message": {"role": "user", "content": "Hello"}}])
+            planet = lambda item: next((p for p in st.get_universe("all")["planets"] if p["id"] == item), None)
+            known = lambda tool, session: (folder, "Old") if session == "old" else None
+            real_folder = st._session_folder
+            with mock.patch.object(orca, "open_terminal", side_effect=open_terminal), mock.patch.dict(talk._tabs, clear=True), \
+                    mock.patch.object(st, "_session_folder", side_effect=lambda t, s: known(t, s) or real_folder(t, s)), \
+                    mock.patch.object(talk, "_processes", side_effect=lambda name: list(shown) if name == "agy" else []), \
+                    mock.patch.object(talk, "_terminal_of", side_effect=lambda pid: shown[pid][0]), \
+                    mock.patch.object(talk, "_agy_shows", side_effect=lambda pid: shown[pid][1]), \
+                    mock.patch.object(orca, "run", return_value={}) as run, mock.patch.object(talk, "send", return_value=None) as send:
+                # Claude: the copy has an id at once, and shows the chat of the original until it has a log
+                copy = st.fork_session("claude:old")["id"]
+                session = copy.partition(":")[2]
+                start = f"claude --resume old --fork-session --session-id {session}"
+                self.assertEqual(tabs[-1], (start, "Old (fork)", False))
+                self.assertEqual((planet(copy)["title"], planet(copy)["system"], planet(copy)["tokens"]), ("Old (fork)", "app", None))
+                chat = st.get_conversation(copy)
+                self.assertEqual(([m["text"] for m in chat["messages"]], chat["changed"]), (["Hello"], store.NO_LOG))
+                st.post_to_session(copy, "hi")
+                self.assertTrue(send.call_args.args[4].endswith(start))  # a tab that was closed starts in the same way
+                with self.assertRaises(talk.TalkError):
+                    st.fork_session(copy)
+                _write_jsonl(log.with_name(f"{session}.jsonl"), [{"type": "user", "cwd": folder, "message": {"role": "user", "content": "hi"}}])
+                st.post_to_session(copy, "more")
+                self.assertTrue(send.call_args.args[4].endswith(f"claude --resume {session}"))
+                self.assertNotEqual(st.get_conversation(copy)["changed"], store.NO_LOG)
+
+                # agy gives its id later: the page keeps the first one
+                new = st.new_session("app", "agy")["id"]
+                self.assertEqual(tabs[-1], ("agy", "New chat", False))
+                self.assertEqual(st.get_conversation(new), {"messages": [], "start": 0, "total": 0, "changed": store.NO_LOG})
+                st.post_to_session(new, "hi")
+                self.assertEqual(send.call_args.args[1], new.partition(":")[2])
+                shown[7] = ("t-2", "conv-9")
+                self.assertIsNotNone(planet(new))
+                self.assertIsNone(planet("agy:conv-9"))
+                st.post_to_session(new, "again")
+                self.assertEqual(send.call_args.args[1], "conv-9")
+                self.assertEqual(talk._tabs["agy:conv-9"].handle, "t-2")
+                # A copy by agy: /fork is typed only into the tab that shows the original
+                with mock.patch.object(talk, "START_SECONDS", 0), self.assertRaisesRegex(talk.TalkError, "did not make a copy"):
+                    st.fork_session("agy:old")
+                self.assertEqual([c.args[1] for c in run.call_args_list], ["close"])
+                run.reset_mock()
+                shown[8] = ("t-4", None)  # the original is open in another tab, which has the lock
+                def fork(*args, **_):
+                    if "--text=/fork" in args:
+                        shown[8] = ("t-4", "conv-10")
+                    return {}
+                run.side_effect = fork
+                with mock.patch.object(talk, "_agy_has_open", side_effect=lambda pid, session: (pid, session) == (8, "old")):
+                    self.assertEqual(st.fork_session("agy:old")["id"], "agy:conv-10")
+                self.assertEqual((tabs[-1][0], talk._tabs["agy:conv-10"].handle), ("agy --conversation old", "t-4"))
+                self.assertEqual([c.args[1] for c in run.call_args_list], ["wait", "send"])
+                run.side_effect = None
+
+                # opencode: its server makes the session
+                answer = mock.Mock(stdout='{"data": {"id": "ses_2"}}')
+                with mock.patch.object(talk.subprocess, "run", return_value=answer) as api:
+                    self.assertEqual(st.fork_session("opencode:old")["id"], "opencode:ses_2")
+                    self.assertEqual(api.call_args.args[0][3], "/api/session/old/fork")
+                    self.assertEqual(tabs[-1][0], "opencode --session ses_2")
+                    for text in ('{"_tag": "InvalidRequestError"}\nHTTP 400', '{"data": {"id": "-x; rm"}}', ""):
+                        answer.stdout = text
+                        with self.assertRaises(orca.OrcaError):
+                            st.new_session("app", "opencode")
+
+                # Deleting an empty one closes its tab
+                new = st.new_session("app", "claude")["id"]
+                self.assertIsNone(st.destroy_item(new))
+                run.assert_called_with("terminal", "close", "--terminal", f"t-{len(tabs)}")
+                self.assertIsNone(planet(new))
+                self.assertIsNone(st.get_conversation(new))
 
     def test_claude_sessions_of_every_account(self) -> None:
         asked = []
@@ -2345,6 +2615,14 @@ class TestReviewFixes(unittest.TestCase):
         # File on disk must NOT be rewritten
         self.assertEqual(lab_note.read_text(encoding="utf-8"), lab_note_raw)
         st.stop()
+
+
+@unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
+class TestFormulas(unittest.TestCase):
+    def test_formulas_in_text(self):
+        check = Path(__file__).with_name("math_check.mjs")
+        done = subprocess.run(["node", str(check)], capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.returncode, 0, done.stderr)
 
 
 if __name__ == "__main__":

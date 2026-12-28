@@ -18,25 +18,29 @@
    "name": "api",
    "role": "staff",
    "model": "gemini-helium-high",
-   "state": "active"
+   "state": "active",
+   "tool": "agy"
   },
   {
    "name": "scene",
    "role": "intern",
    "model": "freellmapi/auto",
-   "state": "active"
+   "state": "active",
+   "tool": "opencode"
   },
   {
    "name": "panels",
    "role": "intern",
    "model": "freellmapi/auto",
-   "state": "released"
+   "state": "released",
+   "tool": "opencode"
   },
   {
    "name": "check",
    "role": "verifier",
    "model": "opus",
-   "state": "starting"
+   "state": "starting",
+   "tool": "claude"
   }
  ],
  "posts": [

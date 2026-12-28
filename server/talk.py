@@ -2,21 +2,26 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
+import re
 import subprocess
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from . import orca
 
 MAX_LENGTH = 8000
 START_SECONDS = 40  # a long session takes a while to come back
+UNNAMED = "new-"  # starts our id of an agy conversation until agy gives it one, with its first message
 APPEAR_SECONDS = 5  # an agent that is ready shows which session it has open within this time
+LOAD_SECONDS = 5  # for Orca to load a tab again
+LATE = "The session has not started in its Orca tab yet. Look there: it may be asking you something."
 PROC = Path("/proc")
 
 
@@ -39,6 +44,7 @@ class Place:
     handle: str | None = None  # its terminal in Orca
     pid: int | None = None
     told: str = "idle"  # by Claude: "working", "waiting" or "idle"
+    loaded: bool = True  # False: Orca has the tab, but its window has not loaded it, so nothing can be typed there
 
 
 _tabs: dict[str, Tab] = {}  # "<tool>:<session>" -> the tab opened for it, by this page or for a swarm board
@@ -99,15 +105,27 @@ def claude_sessions() -> list[dict[str, Any]] | None:
     return None if None in lists else [a for part in lists for a in part or []]
 
 
-def _agy_process(session: str) -> int | None:
-    """The agy that shows this conversation now. (It keeps the files of earlier ones open, but not their lock.)"""
-    for pid in _processes("agy"):
-        try:
-            if any(os.readlink(fd).endswith(f"/presence/{session}.lock") for fd in (PROC / str(pid) / "fd").iterdir()):
-                return pid
-        except OSError:
-            continue
+def _agy_shows(pid: int) -> str | None:
+    """The conversation in this agy now. (It keeps the files of earlier ones open, but not their lock.)"""
+    try:
+        for fd in (PROC / str(pid) / "fd").iterdir():
+            if found := re.search(r"/presence/([^/]+)\.lock$", os.readlink(fd)):
+                return found[1]
+    except OSError:
+        pass
     return None
+
+
+def _agy_has_open(pid: int, session: str) -> bool:
+    """Has it loaded this conversation? If another agy shows it too, only the first one has the lock."""
+    try:
+        return any(os.readlink(fd).endswith(f"/conversations/{session}.db") for fd in (PROC / str(pid) / "fd").iterdir())
+    except OSError:
+        return False
+
+
+def _agy_process(session: str) -> int | None:
+    return next((pid for pid in _processes("agy") if _agy_shows(pid) == session), None)
 
 
 def _terminal_of(pid: Any) -> str | None:
@@ -133,6 +151,25 @@ def _terminal_of(pid: Any) -> str | None:
         return None
 
 
+def _is_loaded(handle: str) -> bool:
+    """Orca calls a tab connected once its window has loaded it: not yet after a restart, or in a workspace at rest."""
+    terminals = orca.run("terminal", "list").get("terminals") or []
+    return any(t.get("handle") == handle and t.get("connected") for t in terminals)
+
+
+def _load(handle: str) -> None:
+    late = "Orca has not loaded the tab of this session. Click that tab in Orca, then try again."
+    try:
+        orca.run("terminal", "switch", "--terminal", handle)
+    except orca.OrcaError as exc:
+        raise TalkError(late) from exc
+    end = time.monotonic() + LOAD_SECONDS
+    while not _is_loaded(handle):
+        if time.monotonic() > end:
+            raise TalkError(late)
+        time.sleep(0.3)
+
+
 def _find(tool: str, session: str) -> Place:
     tab = _tabs.get(f"{tool}:{session}")
     place = Place("closed")
@@ -154,11 +191,11 @@ def _find(tool: str, session: str) -> Place:
     if place.kind == "closed" and tab and (tool == "opencode" or not tab.seen):
         place.handle = tab.handle
     if place.handle:
-        terminals = orca.run("terminal", "list").get("terminals") or []
-        if any(t.get("handle") == place.handle and t.get("connected") for t in terminals):
+        loaded = _is_loaded(place.handle)
+        if loaded or place.pid:  # the process proves that the session is in this tab, whatever Orca has loaded
             if tab and tab.handle == place.handle and place.kind != "closed":
                 tab.seen = True
-            return Place("tab", place.handle, place.pid, place.told)
+            return Place("tab", place.handle, place.pid, place.told, loaded)
         if tab and tab.handle == place.handle and _tabs.get(f"{tool}:{session}") is tab:
             del _tabs[f"{tool}:{session}"]
     return Place(place.kind, None, place.pid, place.told)
@@ -188,8 +225,24 @@ def _told(handle: str) -> str | None:
     return next((a.get("state") for w in places for a in w.get("agents") or [] if a.get("address") == handle), None)
 
 
+def _wait_for_agent(tool: str, handle: str) -> None:
+    """Orca also calls a shell idle, but what is typed before it has started the agent can get lost."""
+    end = time.monotonic() + START_SECONDS
+    while True:
+        if any(_terminal_of(pid) == handle for pid in _processes(tool)):
+            # opencode fills the whole screen; until then it does not listen.
+            if tool != "opencode" or (orca.run("terminal", "read", "--terminal", handle).get("terminal") or {}).get("source") == "screen":
+                return
+        if time.monotonic() > end:
+            raise TalkError(LATE)
+        time.sleep(0.3)
+
+
 def _wait_until_ready(tool: str, session: str, tab: Tab) -> None:
-    late = "The session has not started in its Orca tab yet. Look there: it may be asking you something."
+    late = LATE
+    tells = tool != "opencode" and not session.startswith(UNNAMED)
+    if not tells:
+        _wait_for_agent(tool, tab.handle)
     if _told(tab.handle) != "working":  # at work: it takes messages, and may do so for hours
         try:
             answer = orca.run("terminal", "wait", "--terminal", tab.handle, "--for", "tui-idle",
@@ -199,7 +252,7 @@ def _wait_until_ready(tool: str, session: str, tab: Tab) -> None:
         if (answer.get("wait") or {}).get("satisfied") is False:
             raise TalkError("It is asking you something in its Orca tab. Answer there first.")
     end = time.monotonic() + APPEAR_SECONDS
-    while tool != "opencode" and not (_find(tool, session).handle == tab.handle and tab.seen):
+    while tells and not (_find(tool, session).handle == tab.handle and tab.seen):
         if time.monotonic() > end:
             raise TalkError(late)
         time.sleep(0.3)
@@ -216,6 +269,74 @@ def show(tool: str, session: str, folder: str, title: str, command: str) -> str 
         return _open(place, tool, session, folder, title, command, focus=True)[0]
 
 
+def opencode_session(folder: str, source: str | None = None) -> str:
+    """Make an empty opencode session, or a copy of one, through opencode's server. Returns its id."""
+    path = f"/api/session/{source}/fork" if source else "/api/session"
+    try:
+        done = subprocess.run(["opencode", "api", "POST", path, "--data", "{}"],
+                              capture_output=True, text=True, timeout=40, stdin=subprocess.DEVNULL, cwd=folder)
+        made = json.loads(done.stdout)["data"]["id"]
+    except (OSError, subprocess.TimeoutExpired, ValueError, KeyError, TypeError) as exc:
+        raise orca.OrcaError("opencode did not make the session.") from exc
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", str(made)):
+        raise orca.OrcaError("opencode did not make the session.")
+    return made
+
+
+def agy_in_tab(session: str) -> str | None:
+    """The conversation that agy shows in the tab opened for this one, which had no id of its own then."""
+    tab = _tabs.get(f"agy:{session}")
+    pids = _processes("agy") if tab else []
+    return next((shown for pid in pids if (shown := _agy_shows(pid)) and _terminal_of(pid) == tab.handle), None)
+
+
+def rename(tool: str, session: str, new: str) -> None:
+    if tab := _tabs.pop(f"{tool}:{session}", None):
+        _tabs[f"{tool}:{new}"] = tab
+
+
+def fork_agy(source: str, folder: str, title: str, command: str) -> tuple[str, str]:
+    """agy can only copy the conversation it shows: open the original once more and type /fork there.
+
+    Returns the id of the copy and the workspace name.
+    """
+    with lock("agy", source):  # meanwhile a message to the original could end up in this tab
+        opened, handle = orca.open_terminal(command, folder, title, focus=False)
+        key = UNNAMED + handle
+        remember("agy", key, handle)
+
+        def wait_for(look: Callable[[], Any]) -> Any:
+            end = time.monotonic() + START_SECONDS
+            while not (found := look()):
+                if time.monotonic() > end:
+                    raise TalkError("agy did not make a copy of this session.")
+                time.sleep(0.3)
+            return found
+
+        def new_one() -> str | None:
+            shown = agy_in_tab(key)
+            return shown if shown != source else None
+
+        try:
+            wait_for(lambda: any(_terminal_of(pid) == handle and _agy_has_open(pid, source) for pid in _processes("agy")))
+            orca.run("terminal", "wait", "--terminal", handle, "--for", "tui-idle",
+                     "--timeout-ms", str(START_SECONDS * 1000), timeout=START_SECONDS + 10)
+            orca.run("terminal", "send", "--terminal", handle, "--text=/fork", "--enter", timeout=30)
+            copy = wait_for(new_one)
+        except orca.OrcaError:
+            close("agy", key)
+            raise
+        rename("agy", key, copy)
+    return copy, opened
+
+
+def close(tool: str, session: str) -> None:
+    """Close the tab that this app opened for a session without messages."""
+    if tab := _tabs.pop(f"{tool}:{session}", None):
+        with contextlib.suppress(orca.OrcaError):  # closed already
+            orca.run("terminal", "close", "--terminal", tab.handle)
+
+
 def send(tool: str, session: str, folder: str, title: str, command: str, text: str) -> str | None:
     """Type the message into the session, as the user would; returns the workspace name if a new tab was needed."""
     text = text.replace("\0", "").encode("utf-8", "replace").decode("utf-8").strip()
@@ -228,6 +349,8 @@ def send(tool: str, session: str, folder: str, title: str, command: str, text: s
         opened = None
         if place.handle is None:
             opened, place.handle = _open(place, tool, session, folder, title, command, focus=False)
+        elif not place.loaded:
+            _load(place.handle)
         tab = _tabs.get(f"{tool}:{session}")
         if tab and tab.handle == place.handle and not tab.ready:
             _wait_until_ready(tool, session, tab)

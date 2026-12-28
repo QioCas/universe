@@ -57,7 +57,8 @@
    },
    "steps": null,
    "weight": 11.975868,
-   "share": 0.03328140280475811
+   "share": 0.03328140280475811,
+   "swarm": null
   },
   {
    "id": "claude:fake-001",
@@ -80,7 +81,8 @@
    },
    "steps": null,
    "weight": 8.566269199999999,
-   "share": 0.023805995171222075
+   "share": 0.023805995171222075,
+   "swarm": null
   },
   {
    "id": "claude:fake-002",
@@ -103,7 +105,8 @@
    },
    "steps": null,
    "weight": 1.1704463999999999,
-   "share": 0.0032527160536321062
+   "share": 0.0032527160536321062,
+   "swarm": null
   },
   {
    "id": "claude:fake-003",
@@ -126,7 +129,8 @@
    },
    "steps": null,
    "weight": 18.453292,
-   "share": 0.05128241594895839
+   "share": 0.05128241594895839,
+   "swarm": null
   },
   {
    "id": "claude:fake-004",
@@ -149,7 +153,8 @@
    },
    "steps": null,
    "weight": 0.831717,
-   "share": 0.0023113738809216167
+   "share": 0.0023113738809216167,
+   "swarm": null
   },
   {
    "id": "claude:fake-005",
@@ -172,7 +177,8 @@
    },
    "steps": null,
    "weight": 2.414583,
-   "share": 0.006710220038206938
+   "share": 0.006710220038206938,
+   "swarm": null
   },
   {
    "id": "claude:fake-006",
@@ -195,7 +201,8 @@
    },
    "steps": null,
    "weight": 1.667252,
-   "share": 0.004633358132290584
+   "share": 0.004633358132290584,
+   "swarm": null
   },
   {
    "id": "claude:fake-007",
@@ -218,7 +225,8 @@
    },
    "steps": null,
    "weight": 8.742658,
-   "share": 0.02429618650458079
+   "share": 0.02429618650458079,
+   "swarm": null
   },
   {
    "id": "claude:fake-008",
@@ -241,7 +249,8 @@
    },
    "steps": null,
    "weight": 14.304853,
-   "share": 0.03975374267283611
+   "share": 0.03975374267283611,
+   "swarm": null
   },
   {
    "id": "claude:fake-009",
@@ -264,7 +273,8 @@
    },
    "steps": null,
    "weight": 12.7214928,
-   "share": 0.03535352311453584
+   "share": 0.03535352311453584,
+   "swarm": null
   },
   {
    "id": "claude:fake-010",
@@ -287,7 +297,8 @@
    },
    "steps": null,
    "weight": 9.3814156,
-   "share": 0.02607131871046353
+   "share": 0.02607131871046353,
+   "swarm": null
   },
   {
    "id": "claude:fake-011",
@@ -310,7 +321,8 @@
    },
    "steps": null,
    "weight": 7.091764,
-   "share": 0.019708287890304287
+   "share": 0.019708287890304287,
+   "swarm": null
   },
   {
    "id": "claude:fake-012",
@@ -333,7 +345,8 @@
    },
    "steps": null,
    "weight": 13.615015199999998,
-   "share": 0.037836656605108224
+   "share": 0.037836656605108224,
+   "swarm": null
   },
   {
    "id": "claude:fake-013",
@@ -356,7 +369,8 @@
    },
    "steps": null,
    "weight": 10.670098,
-   "share": 0.02965261720522002
+   "share": 0.02965261720522002,
+   "swarm": null
   },
   {
    "id": "claude:fake-014",
@@ -379,7 +393,11 @@
    },
    "steps": null,
    "weight": 9.065171,
-   "share": 0.025192462671182737
+   "share": 0.025192462671182737,
+   "swarm": {
+    "id": "swarm:0123456789ab",
+    "member": "check"
+   }
   },
   {
    "id": "claude:fake-015",
@@ -402,7 +420,8 @@
    },
    "steps": null,
    "weight": 4.939289,
-   "share": 0.01372647617509736
+   "share": 0.01372647617509736,
+   "swarm": null
   },
   {
    "id": "claude:fake-016",
@@ -425,7 +444,8 @@
    },
    "steps": null,
    "weight": 8.1495928,
-   "share": 0.022648035254860567
+   "share": 0.022648035254860567,
+   "swarm": null
   },
   {
    "id": "claude:fake-017",
@@ -448,7 +468,8 @@
    },
    "steps": null,
    "weight": 12.264743,
-   "share": 0.03408419766148369
+   "share": 0.03408419766148369,
+   "swarm": null
   },
   {
    "id": "claude:fake-018",
@@ -471,7 +492,8 @@
    },
    "steps": null,
    "weight": 7.390806,
-   "share": 0.020539337235332175
+   "share": 0.020539337235332175,
+   "swarm": null
   },
   {
    "id": "claude:fake-019",
@@ -494,7 +516,8 @@
    },
    "steps": null,
    "weight": 11.573006,
-   "share": 0.03216183364311317
+   "share": 0.03216183364311317,
+   "swarm": null
   },
   {
    "id": "claude:fake-020",
@@ -517,7 +540,8 @@
    },
    "steps": null,
    "weight": 2.4384078,
-   "share": 0.006776430083737066
+   "share": 0.006776430083737066,
+   "swarm": null
   },
   {
    "id": "claude:fake-021",
@@ -540,7 +564,8 @@
    },
    "steps": null,
    "weight": 3.024863,
-   "share": 0.008406211886454412
+   "share": 0.008406211886454412,
+   "swarm": null
   },
   {
    "id": "claude:fake-022",
@@ -563,7 +588,8 @@
    },
    "steps": null,
    "weight": 9.1647544,
-   "share": 0.025469208811676882
+   "share": 0.025469208811676882,
+   "swarm": null
   },
   {
    "id": "claude:fake-023",
@@ -586,7 +612,8 @@
    },
    "steps": null,
    "weight": 7.652982,
-   "share": 0.02126793453297609
+   "share": 0.02126793453297609,
+   "swarm": null
   },
   {
    "id": "claude:fake-024",
@@ -609,7 +636,8 @@
    },
    "steps": null,
    "weight": 7.462134,
-   "share": 0.02073756052063039
+   "share": 0.02073756052063039,
+   "swarm": null
   },
   {
    "id": "claude:fake-025",
@@ -632,7 +660,8 @@
    },
    "steps": null,
    "weight": 1.6099523999999998,
-   "share": 0.004474120316029456
+   "share": 0.004474120316029456,
+   "swarm": null
   },
   {
    "id": "claude:fake-026",
@@ -655,7 +684,8 @@
    },
    "steps": null,
    "weight": 9.5071072,
-   "share": 0.0264206205538685
+   "share": 0.0264206205538685,
+   "swarm": null
   },
   {
    "id": "claude:fake-027",
@@ -678,7 +708,8 @@
    },
    "steps": null,
    "weight": 6.3901772,
-   "share": 0.017758550894764483
+   "share": 0.017758550894764483,
+   "swarm": null
   },
   {
    "id": "claude:fake-028",
@@ -701,7 +732,8 @@
    },
    "steps": null,
    "weight": 2.4625452,
-   "share": 0.00684350885682137
+   "share": 0.00684350885682137,
+   "swarm": null
   },
   {
    "id": "claude:fake-029",
@@ -724,7 +756,8 @@
    },
    "steps": null,
    "weight": 1.1888564,
-   "share": 0.0033038781594298323
+   "share": 0.0033038781594298323,
+   "swarm": null
   },
   {
    "id": "claude:fake-030",
@@ -747,7 +780,8 @@
    },
    "steps": null,
    "weight": 8.5956536,
-   "share": 0.023887655561314565
+   "share": 0.023887655561314565,
+   "swarm": null
   },
   {
    "id": "claude:fake-031",
@@ -770,7 +804,8 @@
    },
    "steps": null,
    "weight": 18.5982878,
-   "share": 0.0516853649147284
+   "share": 0.0516853649147284,
+   "swarm": null
   },
   {
    "id": "claude:fake-032",
@@ -793,7 +828,8 @@
    },
    "steps": null,
    "weight": 7.1734507999999995,
-   "share": 0.019935298683562166
+   "share": 0.019935298683562166,
+   "swarm": null
   },
   {
    "id": "claude:fake-033",
@@ -816,7 +852,8 @@
    },
    "steps": null,
    "weight": 10.5942416,
-   "share": 0.029441809320253448
+   "share": 0.029441809320253448,
+   "swarm": null
   },
   {
    "id": "claude:fake-034",
@@ -839,7 +876,8 @@
    },
    "steps": null,
    "weight": 13.3473938,
-   "share": 0.037092926329142156
+   "share": 0.037092926329142156,
+   "swarm": null
   },
   {
    "id": "claude:fake-035",
@@ -862,7 +900,8 @@
    },
    "steps": null,
    "weight": 9.346476800000001,
-   "share": 0.02597422242681087
+   "share": 0.02597422242681087,
+   "swarm": null
   },
   {
    "id": "claude:fake-036",
@@ -885,7 +924,8 @@
    },
    "steps": null,
    "weight": 6.291394599999999,
-   "share": 0.017484030208606175
+   "share": 0.017484030208606175,
+   "swarm": null
   },
   {
    "id": "claude:fake-037",
@@ -908,7 +948,8 @@
    },
    "steps": null,
    "weight": 3.24551,
-   "share": 0.009019398478412629
+   "share": 0.009019398478412629,
+   "swarm": null
   },
   {
    "id": "claude:fake-038",
@@ -931,7 +972,8 @@
    },
    "steps": null,
    "weight": 13.299731,
-   "share": 0.03696046955476867
+   "share": 0.03696046955476867,
+   "swarm": null
   },
   {
    "id": "claude:fake-039",
@@ -954,7 +996,8 @@
    },
    "steps": null,
    "weight": 15.11412,
-   "share": 0.04200272713088109
+   "share": 0.04200272713088109,
+   "swarm": null
   },
   {
    "id": "claude:fake-040",
@@ -977,7 +1020,8 @@
    },
    "steps": null,
    "weight": 1.564712,
-   "share": 0.0043483954854411115
+   "share": 0.0043483954854411115,
+   "swarm": null
   },
   {
    "id": "claude:fake-041",
@@ -1000,7 +1044,8 @@
    },
    "steps": null,
    "weight": 1.986242,
-   "share": 0.005519843744915054
+   "share": 0.005519843744915054,
+   "swarm": null
   },
   {
    "id": "claude:fake-042",
@@ -1023,7 +1068,8 @@
    },
    "steps": null,
    "weight": 9.7337,
-   "share": 0.027050330755204886
+   "share": 0.027050330755204886,
+   "swarm": null
   },
   {
    "id": "claude:fake-043",
@@ -1046,7 +1092,8 @@
    },
    "steps": null,
    "weight": 0.36486959999999996,
-   "share": 0.0010139868048654986
+   "share": 0.0010139868048654986,
+   "swarm": null
   },
   {
    "id": "claude:fake-044",
@@ -1069,7 +1116,8 @@
    },
    "steps": null,
    "weight": 14.68974,
-   "share": 0.04082335861059653
+   "share": 0.04082335861059653,
+   "swarm": null
   },
   {
    "id": "opencode:fake-000",
@@ -1092,7 +1140,8 @@
    },
    "steps": null,
    "weight": 3.4657522000000003,
-   "share": 0.041067037811891034
+   "share": 0.041067037811891034,
+   "swarm": null
   },
   {
    "id": "opencode:fake-001",
@@ -1115,7 +1164,8 @@
    },
    "steps": null,
    "weight": 3.2277962999999996,
-   "share": 0.0382474063498198
+   "share": 0.0382474063498198,
+   "swarm": null
   },
   {
    "id": "opencode:fake-002",
@@ -1138,7 +1188,8 @@
    },
    "steps": null,
    "weight": 2.0231945,
-   "share": 0.023973613875888172
+   "share": 0.023973613875888172,
+   "swarm": null
   },
   {
    "id": "opencode:fake-003",
@@ -1161,7 +1212,8 @@
    },
    "steps": null,
    "weight": 5.210432,
-   "share": 0.06174042332290434
+   "share": 0.06174042332290434,
+   "swarm": null
   },
   {
    "id": "opencode:fake-004",
@@ -1184,7 +1236,11 @@
    },
    "steps": null,
    "weight": 1.0347655,
-   "share": 0.012261336489937259
+   "share": 0.012261336489937259,
+   "swarm": {
+    "id": "swarm:0123456789ab",
+    "member": "scene"
+   }
   },
   {
    "id": "opencode:fake-005",
@@ -1207,7 +1263,8 @@
    },
    "steps": null,
    "weight": 2.0135378,
-   "share": 0.02385918790393378
+   "share": 0.02385918790393378,
+   "swarm": null
   },
   {
    "id": "opencode:fake-006",
@@ -1230,7 +1287,8 @@
    },
    "steps": null,
    "weight": 0.992483,
-   "share": 0.011760314799384402
+   "share": 0.011760314799384402,
+   "swarm": null
   },
   {
    "id": "opencode:fake-007",
@@ -1253,7 +1311,8 @@
    },
    "steps": null,
    "weight": 3.1354966,
-   "share": 0.03715371151787937
+   "share": 0.03715371151787937,
+   "swarm": null
   },
   {
    "id": "opencode:fake-008",
@@ -1276,7 +1335,8 @@
    },
    "steps": null,
    "weight": 2.6485495,
-   "share": 0.03138368705736235
+   "share": 0.03138368705736235,
+   "swarm": null
   },
   {
    "id": "opencode:fake-009",
@@ -1299,7 +1359,8 @@
    },
    "steps": null,
    "weight": 3.4042966,
-   "share": 0.040338826646374795
+   "share": 0.040338826646374795,
+   "swarm": null
   },
   {
    "id": "opencode:fake-010",
@@ -1322,7 +1383,8 @@
    },
    "steps": null,
    "weight": 0.625931,
-   "share": 0.007416898428178093
+   "share": 0.007416898428178093,
+   "swarm": null
   },
   {
    "id": "opencode:fake-011",
@@ -1345,7 +1407,8 @@
    },
    "steps": null,
    "weight": 1.8876922000000003,
-   "share": 0.022367994732748572
+   "share": 0.022367994732748572,
+   "swarm": null
   },
   {
    "id": "opencode:fake-012",
@@ -1368,7 +1431,8 @@
    },
    "steps": null,
    "weight": 3.912882,
-   "share": 0.04636525168979704
+   "share": 0.04636525168979704,
+   "swarm": null
   },
   {
    "id": "opencode:fake-013",
@@ -1391,7 +1455,8 @@
    },
    "steps": null,
    "weight": 1.564816,
-   "share": 0.018542109802498884
+   "share": 0.018542109802498884,
+   "swarm": null
   },
   {
    "id": "opencode:fake-014",
@@ -1414,7 +1479,8 @@
    },
    "steps": null,
    "weight": 1.9327428,
-   "share": 0.022901816710456144
+   "share": 0.022901816710456144,
+   "swarm": null
   },
   {
    "id": "opencode:fake-015",
@@ -1437,7 +1503,8 @@
    },
    "steps": null,
    "weight": 0.13815475,
-   "share": 0.001637049048729552
+   "share": 0.001637049048729552,
+   "swarm": null
   },
   {
    "id": "opencode:fake-016",
@@ -1460,7 +1527,8 @@
    },
    "steps": null,
    "weight": 1.933305,
-   "share": 0.02290847843562445
+   "share": 0.02290847843562445,
+   "swarm": null
   },
   {
    "id": "opencode:fake-017",
@@ -1483,7 +1551,8 @@
    },
    "steps": null,
    "weight": 3.458633,
-   "share": 0.04098267965853246
+   "share": 0.04098267965853246,
+   "swarm": null
   },
   {
    "id": "opencode:fake-018",
@@ -1506,7 +1575,8 @@
    },
    "steps": null,
    "weight": 1.83819175,
-   "share": 0.021781444761906563
+   "share": 0.021781444761906563,
+   "swarm": null
   },
   {
    "id": "opencode:fake-019",
@@ -1529,7 +1599,8 @@
    },
    "steps": null,
    "weight": 0.932048,
-   "share": 0.011044197117871673
+   "share": 0.011044197117871673,
+   "swarm": null
   },
   {
    "id": "opencode:fake-020",
@@ -1552,7 +1623,8 @@
    },
    "steps": null,
    "weight": 1.6946393,
-   "share": 0.020080436278917042
+   "share": 0.020080436278917042,
+   "swarm": null
   },
   {
    "id": "opencode:fake-021",
@@ -1575,7 +1647,8 @@
    },
    "steps": null,
    "weight": 4.042320800000001,
-   "share": 0.0478990220770526
+   "share": 0.0478990220770526,
+   "swarm": null
   },
   {
    "id": "opencode:fake-022",
@@ -1598,7 +1671,8 @@
    },
    "steps": null,
    "weight": 1.2137722000000002,
-   "share": 0.014382456089163609
+   "share": 0.014382456089163609,
+   "swarm": null
   },
   {
    "id": "opencode:fake-023",
@@ -1621,7 +1695,8 @@
    },
    "steps": null,
    "weight": 2.785109,
-   "share": 0.033001833372056436
+   "share": 0.033001833372056436,
+   "swarm": null
   },
   {
    "id": "opencode:fake-024",
@@ -1644,7 +1719,8 @@
    },
    "steps": null,
    "weight": 1.0440227,
-   "share": 0.012371028631929475
+   "share": 0.012371028631929475,
+   "swarm": null
   },
   {
    "id": "opencode:fake-025",
@@ -1667,7 +1743,8 @@
    },
    "steps": null,
    "weight": 3.7911031500000005,
-   "share": 0.04492224701172497
+   "share": 0.04492224701172497,
+   "swarm": null
   },
   {
    "id": "opencode:fake-026",
@@ -1690,7 +1767,8 @@
    },
    "steps": null,
    "weight": 1.3466858000000002,
-   "share": 0.015957400725111485
+   "share": 0.015957400725111485,
+   "swarm": null
   },
   {
    "id": "opencode:fake-027",
@@ -1713,7 +1791,8 @@
    },
    "steps": null,
    "weight": 3.1612325,
-   "share": 0.037458666147475526
+   "share": 0.037458666147475526,
+   "swarm": null
   },
   {
    "id": "opencode:fake-028",
@@ -1736,7 +1815,8 @@
    },
    "steps": null,
    "weight": 3.841625,
-   "share": 0.04552089994607978
+   "share": 0.04552089994607978,
+   "swarm": null
   },
   {
    "id": "opencode:fake-029",
@@ -1759,7 +1839,8 @@
    },
    "steps": null,
    "weight": 0.93820875,
-   "share": 0.01111719822660634
+   "share": 0.01111719822660634,
+   "swarm": null
   },
   {
    "id": "opencode:fake-030",
@@ -1782,7 +1863,8 @@
    },
    "steps": null,
    "weight": 0.097809,
-   "share": 0.0011589766577492903
+   "share": 0.0011589766577492903,
+   "swarm": null
   },
   {
    "id": "opencode:fake-031",
@@ -1805,7 +1887,8 @@
    },
    "steps": null,
    "weight": 3.582274,
-   "share": 0.04244774967193388
+   "share": 0.04244774967193388,
+   "swarm": null
   },
   {
    "id": "opencode:fake-032",
@@ -1828,7 +1911,8 @@
    },
    "steps": null,
    "weight": 0.20264790000000002,
-   "share": 0.0024012533186303143
+   "share": 0.0024012533186303143,
+   "swarm": null
   },
   {
    "id": "opencode:fake-033",
@@ -1851,7 +1935,8 @@
    },
    "steps": null,
    "weight": 2.028075,
-   "share": 0.024031444807378583
+   "share": 0.024031444807378583,
+   "swarm": null
   },
   {
    "id": "opencode:fake-034",
@@ -1874,7 +1959,8 @@
    },
    "steps": null,
    "weight": 1.323159,
-   "share": 0.01567862257553899
+   "share": 0.01567862257553899,
+   "swarm": null
   },
   {
    "id": "opencode:fake-035",
@@ -1897,7 +1983,8 @@
    },
    "steps": null,
    "weight": 2.6016466,
-   "share": 0.03082791646078382
+   "share": 0.03082791646078382,
+   "swarm": null
   },
   {
    "id": "opencode:fake-036",
@@ -1920,7 +2007,8 @@
    },
    "steps": null,
    "weight": 3.6650911500000003,
-   "share": 0.043429082102603066
+   "share": 0.043429082102603066,
+   "swarm": null
   },
   {
    "id": "opencode:fake-037",
@@ -1943,7 +2031,8 @@
    },
    "steps": null,
    "weight": 1.6524315,
-   "share": 0.0195802997375461
+   "share": 0.0195802997375461,
+   "swarm": null
   },
   {
    "id": "agy:fake-000",
@@ -1966,7 +2055,11 @@
    },
    "steps": 77,
    "weight": 3.2887999000000003,
-   "share": 0.040454941565050515
+   "share": 0.040454941565050515,
+   "swarm": {
+    "id": "swarm:0123456789ab",
+    "member": "api"
+   }
   },
   {
    "id": "agy:fake-001",
@@ -1989,7 +2082,8 @@
    },
    "steps": 134,
    "weight": 0.2977225,
-   "share": 0.003662231423718041
+   "share": 0.003662231423718041,
+   "swarm": null
   },
   {
    "id": "agy:fake-002",
@@ -2012,7 +2106,8 @@
    },
    "steps": 63,
    "weight": 6.2583201,
-   "share": 0.07698248043028737
+   "share": 0.07698248043028737,
+   "swarm": null
   },
   {
    "id": "agy:fake-003",
@@ -2035,7 +2130,8 @@
    },
    "steps": 17,
    "weight": 0.13912860000000002,
-   "share": 0.0017113961183917838
+   "share": 0.0017113961183917838,
+   "swarm": null
   },
   {
    "id": "agy:fake-004",
@@ -2058,7 +2154,8 @@
    },
    "steps": 121,
    "weight": 3.5516374500000003,
-   "share": 0.04368805943468772
+   "share": 0.04368805943468772,
+   "swarm": null
   },
   {
    "id": "agy:fake-005",
@@ -2081,7 +2178,8 @@
    },
    "steps": 126,
    "weight": 3.6171609,
-   "share": 0.044494051718040224
+   "share": 0.044494051718040224,
+   "swarm": null
   },
   {
    "id": "agy:fake-006",
@@ -2104,7 +2202,8 @@
    },
    "steps": 57,
    "weight": 5.278267800000001,
-   "share": 0.0649270317156382
+   "share": 0.0649270317156382,
+   "swarm": null
   },
   {
    "id": "agy:fake-007",
@@ -2127,7 +2226,8 @@
    },
    "steps": 78,
    "weight": 4.207542549999999,
-   "share": 0.05175623119932398
+   "share": 0.05175623119932398,
+   "swarm": null
   },
   {
    "id": "agy:fake-008",
@@ -2150,7 +2250,8 @@
    },
    "steps": 82,
    "weight": 2.8312434,
-   "share": 0.034826620586869673
+   "share": 0.034826620586869673,
+   "swarm": null
   },
   {
    "id": "agy:fake-009",
@@ -2173,7 +2274,8 @@
    },
    "steps": 30,
    "weight": 0.626716,
-   "share": 0.007709121846507657
+   "share": 0.007709121846507657,
+   "swarm": null
   },
   {
    "id": "agy:fake-010",
@@ -2196,7 +2298,8 @@
    },
    "steps": 124,
    "weight": 3.6063294000000004,
-   "share": 0.04436081536651825
+   "share": 0.04436081536651825,
+   "swarm": null
   },
   {
    "id": "agy:fake-011",
@@ -2219,7 +2322,8 @@
    },
    "steps": 79,
    "weight": 3.893414,
-   "share": 0.04789219187781828
+   "share": 0.04789219187781828,
+   "swarm": null
   },
   {
    "id": "agy:fake-012",
@@ -2242,7 +2346,8 @@
    },
    "steps": 24,
    "weight": 0.42338680000000006,
-   "share": 0.005208005586905342
+   "share": 0.005208005586905342,
+   "swarm": null
   },
   {
    "id": "agy:fake-013",
@@ -2265,7 +2370,8 @@
    },
    "steps": 135,
    "weight": 0.635816,
-   "share": 0.007821059325051718
+   "share": 0.007821059325051718,
+   "swarm": null
   },
   {
    "id": "agy:fake-014",
@@ -2288,7 +2394,8 @@
    },
    "steps": 105,
    "weight": 5.364747,
-   "share": 0.06599079694580386
+   "share": 0.06599079694580386,
+   "swarm": null
   },
   {
    "id": "agy:fake-015",
@@ -2311,7 +2418,8 @@
    },
    "steps": 41,
    "weight": 0.9075091000000001,
-   "share": 0.011163107737339563
+   "share": 0.011163107737339563,
+   "swarm": null
   },
   {
    "id": "agy:fake-016",
@@ -2334,7 +2442,8 @@
    },
    "steps": 88,
    "weight": 1.4193125,
-   "share": 0.017458710166600815
+   "share": 0.017458710166600815,
+   "swarm": null
   },
   {
    "id": "agy:fake-017",
@@ -2357,7 +2466,8 @@
    },
    "steps": 79,
    "weight": 3.15622975,
-   "share": 0.038824219771511174
+   "share": 0.038824219771511174,
+   "swarm": null
   },
   {
    "id": "agy:fake-018",
@@ -2380,7 +2490,8 @@
    },
    "steps": 97,
    "weight": 1.99027275,
-   "share": 0.024481990467027922
+   "share": 0.024481990467027922,
+   "swarm": null
   },
   {
    "id": "agy:fake-019",
@@ -2403,7 +2514,8 @@
    },
    "steps": 78,
    "weight": 4.459772,
-   "share": 0.05485886072103336
+   "share": 0.05485886072103336,
+   "swarm": null
   },
   {
    "id": "agy:fake-020",
@@ -2426,7 +2538,8 @@
    },
    "steps": 100,
    "weight": 1.459883,
-   "share": 0.01795776065816915
+   "share": 0.01795776065816915,
+   "swarm": null
   },
   {
    "id": "agy:fake-021",
@@ -2449,7 +2562,8 @@
    },
    "steps": 25,
    "weight": 5.93899775,
-   "share": 0.07305455310042319
+   "share": 0.07305455310042319,
+   "swarm": null
   },
   {
    "id": "agy:fake-022",
@@ -2472,7 +2586,8 @@
    },
    "steps": 78,
    "weight": 5.459267400000001,
-   "share": 0.06715347554437266
+   "share": 0.06715347554437266,
+   "swarm": null
   },
   {
    "id": "agy:fake-023",
@@ -2495,7 +2610,8 @@
    },
    "steps": 77,
    "weight": 0.21097465,
-   "share": 0.0025951615777709625
+   "share": 0.0025951615777709625,
+   "swarm": null
   },
   {
    "id": "agy:fake-024",
@@ -2518,7 +2634,8 @@
    },
    "steps": 105,
    "weight": 1.2160168500000001,
-   "share": 0.014958006599570499
+   "share": 0.014958006599570499,
+   "swarm": null
   },
   {
    "id": "agy:fake-025",
@@ -2541,7 +2658,8 @@
    },
    "steps": 61,
    "weight": 0.61234425,
-   "share": 0.007532337510544403
+   "share": 0.007532337510544403,
+   "swarm": null
   },
   {
    "id": "agy:fake-026",
@@ -2564,7 +2682,8 @@
    },
    "steps": 54,
    "weight": 5.9533475,
-   "share": 0.07323106681830643
+   "share": 0.07323106681830643,
+   "swarm": null
   },
   {
    "id": "agy:fake-027",
@@ -2587,7 +2706,8 @@
    },
    "steps": 99,
    "weight": 0.512928,
-   "share": 0.00630943593347781
+   "share": 0.00630943593347781,
+   "swarm": null
   },
   {
    "id": "agy:fake-028",
@@ -2610,7 +2730,8 @@
    },
    "steps": 110,
    "weight": 2.997517,
-   "share": 0.036871922513511846
+   "share": 0.036871922513511846,
+   "swarm": null
   },
   {
    "id": "agy:fake-029",
@@ -2633,7 +2754,8 @@
    },
    "steps": 76,
    "weight": 0.9807764,
-   "share": 0.012064355739727615
+   "share": 0.012064355739727615,
+   "swarm": null
   },
   {
    "id": "swarm:0123456789ab",
@@ -2647,25 +2769,29 @@
      "name": "api",
      "role": "staff",
      "model": "gemini-helium-high",
-     "state": "active"
+     "state": "active",
+     "tool": "agy"
     },
     {
      "name": "scene",
      "role": "intern",
      "model": "freellmapi/auto",
-     "state": "active"
+     "state": "active",
+     "tool": "opencode"
     },
     {
      "name": "panels",
      "role": "intern",
      "model": "freellmapi/auto",
-     "state": "released"
+     "state": "released",
+     "tool": "opencode"
     },
     {
      "name": "check",
      "role": "verifier",
      "model": "opus",
-     "state": "starting"
+     "state": "starting",
+     "tool": "claude"
     }
    ],
    "board_path": "~/repos/x/.swarm/2026-12-23-demo",

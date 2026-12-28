@@ -38,7 +38,7 @@ def remove_session(paths: Paths, tool: str, session: str) -> list[Entry]:
         raise RemovalError("The id of this session is not valid.", 400)
     with talk.lock(tool, session):  # no message from the page opens it meanwhile
         if talk.is_open(tool, session):
-            raise RemovalError("This session is still open, or it cannot be checked right now. Close it, then destroy it.")
+            raise RemovalError("This session is still open, or it cannot be checked right now. Close it, then delete it.")
         return {"claude": _remove_claude, "opencode": _remove_opencode, "agy": _remove_agy}[tool](paths, session)
 
 
@@ -48,7 +48,7 @@ def remove_board(paths: Paths, board_dir: Path) -> list[Entry]:
     except (board.BoardError, orca.OrcaError) as exc:
         raise RemovalError(str(exc)) from exc
     if busy:
-        raise RemovalError("This team is still at work. Let it finish, then destroy it.")
+        raise RemovalError("This team is still at work. Let it finish, then delete it.")
     return _to_trash(paths, [(board_dir, board_dir)])
 
 

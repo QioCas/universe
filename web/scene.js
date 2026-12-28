@@ -1,6 +1,7 @@
 // scene.js - the 3D universe for the universe page.
-// Contract: createScene(container, { onSelect, onHover }) -> { setData, focus, back, select, rearrange, explode, setPaused, dispose }.
-// Nothing orbits: every star and planet floats on its own and can be dragged or thrown.
+// Contract: createScene(container, { onSelect, onHover, onMenu }) ->
+// { setData, focus, back, select, setInset, rearrange, explode, setPaused, dispose }.
+// Every star and planet floats on its own and can be dragged or thrown; only the sessions of a swarm circle, around it.
 // Everything shared (geometry, materials, textures) to stay light on an integrated GPU.
 
 import * as THREE from 'three';
@@ -27,6 +28,7 @@ const SESSION_R_MIN = 0.2;
 const SESSION_R_MAX = 0.70;
 const UNKNOWN_RADIUS = 0.25; // no token counts in this range
 const SWARM_RADIUS = 0.52;
+const RING_OUTER = 1.58;       // of the ring of a swarm, times its radius
 const NOTE_RADIUS = 0.60;
 const NOTE_DONE_RADIUS = 0.44;
 const MAX_MOONS = 12;
@@ -59,6 +61,18 @@ const FADE_TIME = 0.35;
 const HAND_RATE = 32;          // how closely a held body keeps up with the pointer
 const PUSH = 9;                // strength of bodies pushing each other apart
 const REARRANGE_DURATION = 1.4;
+
+// the sessions of a swarm on their path around it
+const TEAM_SCALE = 0.7;        // they are drawn smaller than other sessions
+const TEAM_INSIDE = 1.8;       // free for the swarm, its ring and its dots
+const TEAM_GAP = 0.4;          // between two planets of a team, at least
+const TEAM_SPEED = 0.16;       // radians per second
+const TEAM_GLIDE = 2.6;        // how fast one gets to its place on the path
+const TEAM_LAG = 1.8;          // farthest that one falls behind its moving swarm; less than any path is wide
+const RING_TILT = new THREE.Euler(-Math.PI / 2 + 0.26, 0.12, 0.18); // the ring of a swarm and the paths around it
+const PATH_X = new THREE.Vector3(1, 0, 0).applyEuler(RING_TILT);
+const PATH_Y = new THREE.Vector3(0, 1, 0).applyEuler(RING_TILT);
+const PATH_UP = new THREE.Vector3(0, 0, 1).applyEuler(RING_TILT);
 
 const MAX_PARTICLES = 240;
 const FLASH_POOL = 6;
@@ -127,6 +141,7 @@ function makeTooltip() {
 // ---- main --------------------------------------------------------------------
 export function createScene(container, options = {}) {
   const onSelect = typeof options.onSelect === 'function' ? options.onSelect : () => {};
+  const onMenu = typeof options.onMenu === 'function' ? options.onMenu : () => {};
   const onHover = typeof options.onHover === 'function' ? options.onHover : () => {};
 
   if (getComputedStyle(container).position === 'static') {
@@ -208,7 +223,7 @@ export function createScene(container, options = {}) {
 
   const bodyGeo = own(new THREE.IcosahedronGeometry(1, 6));   // 980 triangles, a smooth outline
   const moonGeo = own(new THREE.IcosahedronGeometry(1, 1));   // 80 triangles
-  const ringGeo = own(new THREE.RingGeometry(1.24, 1.58, 40));
+  const ringGeo = own(new THREE.RingGeometry(1.24, RING_OUTER, 40));
 
   const planetMat = ownMat(makePlanetMaterial());
   // A thin glow of air around every planet, in its own hue.
@@ -357,6 +372,7 @@ export function createScene(container, options = {}) {
   const sysRecords = new Map();   // id -> { id, name, root, label, labelTex, labelMat, labelY, ...body }
   const records = new Map();      // planet id -> record
   const planetList = [];          // records currently alive (not exploding)
+  const swarmIds = new Set();     // of the swarms in the data
 
   let hasData = false;
   let lastSysSig = null;
@@ -375,6 +391,9 @@ export function createScene(container, options = {}) {
   const overviewPos = new THREE.Vector3(0, 46, 70);
   const overviewTarget = new THREE.Vector3(0, 0, 0);
   let camTween = null;
+
+  // what a panel covers on the right, in pixels: where the glide ends, where it began, where it is now
+  let insetPx = 0, insetFrom = 0, insetNow = 0, insetT = 1;
 
   // reduced motion
   const mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
@@ -463,6 +482,7 @@ export function createScene(container, options = {}) {
         return { w: 0.13 + hash01(seed, 'w' + axis) * 0.13, p: hash01(seed, 'p' + axis) * TAU };
       }),
       placed: false, fade: 0, fadeStep: 0,
+      reach: 0, // of a swarm with its team around it
     };
   }
 
@@ -504,6 +524,8 @@ export function createScene(container, options = {}) {
   }
 
   // ---- planet visuals ---------------------------------------------------------
+  function inTeam(p) { return p.kind === 'session' && !!p.swarm && swarmIds.has(String(p.swarm.id)); }
+
   function visualFor(p) {
     if (p.kind === 'note') {
       const colorName = NOTE_HEX[p.color] !== undefined ? p.color : 'gold';
@@ -534,7 +556,7 @@ export function createScene(container, options = {}) {
     }
     const look = PALETTES[p.tool] ? p.tool : 'other';
     return {
-      radius: sessionRadius(p),
+      radius: sessionRadius(p) * (inTeam(p) ? TEAM_SCALE : 1),
       material: planetMat,
       look: look,
       haloMat: airMats[look],
@@ -563,7 +585,7 @@ export function createScene(container, options = {}) {
 
   function planetSig(p) {
     let s = p.kind + '\u0001' + (p.title == null ? '' : p.title) + '\u0001'
-      + (p.system == null ? '' : p.system) + '\u0001' + (p.done ? '1' : '0');
+      + (p.system == null ? '' : p.system) + '\u0001' + (p.done ? '1' : '0') + (inTeam(p) ? 't' : '');
     if (p.kind === 'session') {
       s += '\u0001' + (p.tool == null ? '' : p.tool) + '\u0001'
         + (isFiniteNumber(p.share) ? p.share.toPrecision(6) : 'n');
@@ -644,7 +666,7 @@ export function createScene(container, options = {}) {
       if (!rec.ring) {
         rec.ring = new THREE.Mesh(ringGeo);
         setMaterial(rec.ring, swarmRingMat);
-        rec.ring.rotation.set(-Math.PI / 2 + 0.26, 0.12, 0.18);
+        rec.ring.rotation.copy(RING_TILT);
         rec.ring.renderOrder = 3;
         rec.root.add(rec.ring);
       }
@@ -675,6 +697,7 @@ export function createScene(container, options = {}) {
       moonSize: vis.moonSize, pulse: vis.pulse, glowHex: vis.glowHex,
       pulsePhase: hash01(id, 'pulse') * TAU,
       hoverScale: 1, exploding: false,
+      team: [], paths: [], pace: 0, orbit: null,
       spin: (0.12 + hash01(id, 'spin') * 0.2) * (hash01(id, 'way') < 0.8 ? 1 : -1),
     });
     body.rotation.set((hash01(id, 'tilt') - 0.5) * 0.9, hash01(id, 'turn') * TAU, (hash01(id, 'lean') - 0.5) * 0.9, 'ZXY');
@@ -689,7 +712,9 @@ export function createScene(container, options = {}) {
     rec.data = p;
     rec.sig = planetSig(p);
     const rebuild = rec.msig !== moonsSig(p);
+    const shown = rec.radius * rec.hoverScale;
     applyVisual(rec, p, rebuild);
+    rec.hoverScale = shown / rec.radius; // glides to the new size
   }
 
   // detach a record and free anything it owns (all planet geometry/materials are
@@ -743,6 +768,125 @@ export function createScene(container, options = {}) {
     onHover(rec && !rec.isStar ? rec.data : null);
   }
 
+  // ---- the sessions of a swarm ---------------------------------------------------
+  // The swarm that a planet circles around, or null. One that is exploding lets go of its team.
+  function leadOf(rec) {
+    const lead = rec.orbit ? rec.orbit.lead : null;
+    return lead && !lead.exploding && records.get(lead.id) === lead ? lead : null;
+  }
+  function headOf(rec) { return rec ? leadOf(rec) || rec : null; }
+  function sizeOf(rec) { return Math.max(rec.radius, rec.reach); }
+
+  // Who circles around whom, and how many paths that takes. Returns the planets that have left their swarm.
+  function formTeams() {
+    const left = [];
+    planetList.forEach(function (rec) { rec.team = []; rec.reach = 0; });
+    planetList.forEach(function (rec) {
+      const lead = inTeam(rec.data) ? records.get(String(rec.data.swarm.id)) : null;
+      if (lead && !lead.exploding) {
+        lead.team.push(rec);
+        if (rec.orbit && rec.orbit.lead === lead) return;
+        rec.orbit = {
+          lead: lead, angle: 0, dist: 0, off: new THREE.Vector3(), speed: new THREE.Vector3(),
+          hub: null, flow: new THREE.Vector3(), center: new THREE.Vector3(), // see trail()
+        };
+        rec.tow = null;
+        rec.loose = true;
+        rec.vel.set(0, 0, 0);
+      } else if (rec.orbit) {
+        rec.orbit = null;
+        left.push(rec);
+      }
+    });
+    planetList.forEach(function (lead) {
+      if (!lead.team.length) return;
+      const big = lead.team.reduce(function (max, rec) { return Math.max(max, rec.radius); }, 0);
+      lead.paths = [];
+      let r = TEAM_INSIDE + big;
+      for (let room = 0; room < lead.team.length; r += big * 2 + TEAM_GAP) {
+        const fits = Math.floor(Math.PI / Math.asin((big + TEAM_GAP / 2) / r));
+        lead.paths.push({ r: r, fits: fits });
+        lead.reach = r + big;
+        room += fits;
+      }
+    });
+    return left;
+  }
+
+  // Spread a team evenly over its paths. Everyone keeps its place in the round, so nobody has to pass another.
+  // `off` is how far it still is from its place: angle, distance, height. `dropped` was let go somewhere else.
+  function seatTeam(lead, dropped) {
+    let seats = lead.team.map(function (rec) {
+      const o = rec.orbit;
+      if (!o.hub) { o.hub = lead.root.position.clone(); o.center.copy(o.hub); }
+      if (!rec.placed) return { o: o, a: hash01(rec.id, 'seat') * TAU, d: lead.reach + 2.5, h: 0, key: Infinity };
+      tmpV.copy(rec.root.position).sub(o.center);
+      const x = tmpV.dot(PATH_X), y = tmpV.dot(PATH_Y), d = Math.hypot(x, y);
+      const moved = !o.dist || (rec === dropped && Math.abs(d - o.dist) > 0.5);
+      return { o: o, a: Math.atan2(y, x), d: d, h: tmpV.dot(PATH_UP), key: moved ? d : o.dist };
+    });
+    const byAngle = function (a, b) { return a.a - b.a; };
+    seats.sort(byAngle).forEach(function (seat, i) { seat.odd = i % 2; });
+    // Those farther out get the outer path; when one path becomes two, every other one moves out.
+    seats.sort(function (a, b) { return a.key === b.key ? a.odd - b.odd : a.key - b.key; });
+    let room = lead.paths.reduce(function (sum, path) { return sum + path.fits; }, 0);
+    lead.paths.forEach(function (path) {
+      const n = Math.round(seats.length * path.fits / room);
+      const mates = seats.slice(0, n).sort(byAngle);
+      seats = seats.slice(n);
+      room -= path.fits;
+      const start = mates.reduce(function (sum, seat, i) { return sum + seat.a - TAU * i / n; }, 0) / n;
+      mates.forEach(function (seat, i) {
+        seat.o.angle = start + TAU * i / n;
+        seat.o.dist = path.r;
+        seat.o.off.set(seat.a - seat.o.angle, seat.d - path.r, seat.h);
+      });
+    });
+    lead.team.forEach(function (rec) { rec.placed = true; });
+  }
+  function seatTeams() {
+    planetList.forEach(function (rec) { if (rec.team.length) seatTeam(rec); });
+  }
+
+  // The middle of a member's path (`center`) comes after the swarm as if on a soft spring, like the planets of a
+  // dragged star: it starts late, trails behind and catches up, each at its own pace. `hub` is the spring's free end.
+  function trail(rec, dt) {
+    const o = rec.orbit, at = o.lead.root.position;
+    const h = Math.min(dt, 0.04), w = 6.5 + 2.5 * hash01(rec.id, 'tow');
+    o.flow.addScaledVector(tmpV.copy(at).sub(o.hub), w * w * h).multiplyScalar(1 / (1 + 1.5 * w * h));
+    o.hub.addScaledVector(o.flow, h);
+    tmpV.copy(o.hub).sub(at);
+    o.center.copy(at).addScaledVector(tmpV, 1 / Math.hypot(1, tmpV.length() / TEAM_LAG));
+  }
+
+  // After everything else has moved: a team goes along with its swarm. `jump`: right to its place.
+  function moveTeams(dt, jump) {
+    for (let i = 0; i < planetList.length; i++) {
+      const lead = planetList[i];
+      if (!lead.team.length) continue;
+      const pace = isStill(lead) && !(drag && drag.moved && drag.rec === lead) ? 0 : TEAM_SPEED;
+      lead.pace = reducedMotion ? 0 : lead.pace + (pace - lead.pace) * (1 - Math.exp(-dt * 7));
+      for (let j = 0; j < lead.team.length; j++) {
+        const rec = lead.team[j], o = rec.orbit;
+        if (jump || reducedMotion) {
+          o.off.set(0, 0, 0); o.speed.set(0, 0, 0); o.flow.set(0, 0, 0);
+          o.hub.copy(lead.root.position); o.center.copy(o.hub);
+        } else trail(rec, dt);
+        if (rec.exploding || (drag && drag.rec === rec)) continue;
+        o.angle += lead.pace * dt;
+        o.speed.addScaledVector(o.off, -TEAM_GLIDE * TEAM_GLIDE * dt).multiplyScalar(1 / (1 + 2 * TEAM_GLIDE * dt));
+        o.off.addScaledVector(o.speed, dt);
+        const a = o.angle + o.off.x, d = o.dist + o.off.y;
+        tmpV.copy(o.center).sub(lead.root.position).addScaledVector(PATH_X, Math.cos(a) * d)
+          .addScaledVector(PATH_Y, Math.sin(a) * d).addScaledVector(PATH_UP, o.off.z);
+        // One in front of a moving swarm is pushed along by it, not run over.
+        const near = Math.min(d, lead.radius * RING_OUTER + rec.radius);
+        if (tmpV.lengthSq() < near * near) tmpV.setLength(near);
+        rec.root.position.copy(lead.root.position).add(tmpV);
+      }
+    }
+  }
+
   // ---- tidy arrangement --------------------------------------------------------
   let lastW = 0, lastH = 0;
   const bounds = { x: 0, z: 0, rx: 20, ry: 7 + STAR_LEVELS, rz: 14 }; // where things may float freely
@@ -757,19 +901,35 @@ export function createScene(container, options = {}) {
   function chance(id, what) { return hash01(id, what + shuffle); }
   function level(id) { return chance(id, 'level') * 2 - 1; } // -1 lowest, 1 highest
 
-  // Newest nearest to the star, on a spiral that keeps neighbours apart, each at its own height.
+  // Newest nearest to the star, on a spiral that keeps neighbours apart, each at its own height. A swarm with
+  // a team takes the first place with room for all of it. Homes are seen from the star here; returns the radius.
   function layCluster(center, list) {
     list.sort(function (a, b) {
       const x = String(a.data.last || ''), y = String(b.data.last || '');
       return x < y ? 1 : (x > y ? -1 : (a.id < b.id ? -1 : 1));
     });
+    const used = new Set(), done = [];
+    let count = list.length, r = 0;
     for (let i = 0; i < list.length; i++) {
       const rec = list[i];
-      const d = CLUSTER_BASE + CLUSTER_STEP * Math.sqrt(i + 0.4) + (chance(rec.id, 'far') - 0.5) * 0.5;
-      const a = i * GOLDEN_ANGLE + chance(center.id, 'turn') * TAU + (chance(rec.id, 'aside') - 0.5) * 0.5;
-      const y = level(rec.id) * Math.min(PLANET_LEVELS, 0.7 + d * 0.3);
-      rec.home.set(Math.cos(a) * d, y, Math.sin(a) * d).add(center.home);
+      for (let k = 0; ; k++) {
+        if (used.has(k)) continue;
+        const d = CLUSTER_BASE + CLUSTER_STEP * Math.sqrt(k + 0.4) + (chance(rec.id, 'far') - 0.5) * 0.5;
+        const a = k * GOLDEN_ANGLE + chance(center.id, 'turn') * TAU + (chance(rec.id, 'aside') - 0.5) * 0.5;
+        const x = Math.cos(a) * d, z = Math.sin(a) * d;
+        if (rec.reach && d < rec.reach + STAR_RADIUS + 0.8) continue;
+        if (done.some(function (o) {
+          return (rec.reach || o.reach) && Math.hypot(o.home.x - x, o.home.z - z) < sizeOf(rec) + sizeOf(o) + 0.8;
+        })) continue;
+        rec.home.set(x, level(rec.id) * Math.min(PLANET_LEVELS, 0.7 + d * 0.3), z);
+        used.add(k);
+        done.push(rec);
+        count = Math.max(count, k + 1);
+        if (rec.reach) r = Math.max(r, d + rec.reach + 0.3);
+        break;
+      }
     }
+    return Math.max(r, clusterRadius(count));
   }
   function clusterRadius(count) {
     return count > 0 ? CLUSTER_BASE + CLUSTER_STEP * Math.sqrt(count) + 0.6 : 1.4;
@@ -801,6 +961,7 @@ export function createScene(container, options = {}) {
     const loose = [];
     for (let i = 0; i < planetList.length; i++) {
       const rec = planetList[i];
+      if (leadOf(rec)) continue; // goes with its swarm
       const sys = systemOf(rec.data);
       if (!sys) { loose.push(rec); continue; }
       if (!members.has(sys)) members.set(sys, []);
@@ -809,11 +970,11 @@ export function createScene(container, options = {}) {
     const circles = systemsOrder.map(function (id) {
       const sys = sysRecords.get(id);
       const list = members.get(sys) || [];
-      return { rec: sys, list: list, r: clusterRadius(list.length), gap: CLUSTER_GAP };
+      return { rec: sys, list: list, r: layCluster(sys, list), gap: CLUSTER_GAP };
     });
     circles.sort(function (a, b) { return b.r - a.r || (a.rec.id < b.rec.id ? -1 : 1); });
     loose.sort(function (a, b) { return a.id < b.id ? -1 : 1; });
-    for (let i = 0; i < loose.length; i++) circles.push({ rec: loose[i], list: null, r: 1.1, gap: NOTE_GAP });
+    for (let i = 0; i < loose.length; i++) circles.push({ rec: loose[i], list: null, r: Math.max(1.1, loose[i].reach), gap: NOTE_GAP });
     packCircles(circles);
 
     fitCircles = [];
@@ -826,7 +987,7 @@ export function createScene(container, options = {}) {
       c.z += (chance(c.rec.id, 'z') * 2 - 1) * shift;
       if (c.list) {
         c.rec.home.set(c.x, level(c.rec.id) * STAR_LEVELS, c.z);
-        layCluster(c.rec, c.list);
+        c.list.forEach(function (rec) { rec.home.add(c.rec.home); });
         const ly = 2.1 + c.r * 0.35;
         if (c.rec.labelY !== ly) {
           c.rec.labelY = ly;
@@ -913,10 +1074,13 @@ export function createScene(container, options = {}) {
       rec.vel.set(0, 0, 0);
       rec.tow = null;
       rec.loose = false;
+      if (leadOf(rec)) { rec.loose = true; return; }
       if (jump || !rec.placed) rec.root.position.copy(rec.home);
       rec.from.copy(rec.root.position);
       rec.placed = true;
     });
+    seatTeams();
+    moveTeams(0, jump);
     arranging = jump ? 0 : REARRANGE_DURATION;
     touched = false;
   }
@@ -931,7 +1095,7 @@ export function createScene(container, options = {}) {
   // Fit the overview camera so systems + labels fill VIEW_FILL of the width or
   // height (whichever binds first), centred, for any aspect ratio and count.
   function applyOverviewFit() {
-    const aspect = Math.max(0.2, camera.aspect || 1.6);
+    const aspect = Math.max(0.2, camera.aspect || 1.6); // labels are sized by the whole view
     const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const sinE = CAM_SIN_E, cosE = CAM_COS_E;
     const circles = fitCircles;
@@ -950,7 +1114,7 @@ export function createScene(container, options = {}) {
     }
     const cx = any ? (xMin + xMax) / 2 : 0;
     const cz = any ? (zMin + zMax) / 2 : 0;
-    const kx = VIEW_FILL * tanHalf * aspect;
+    const kx = VIEW_FILL * tanHalf * freeAspect();
     const ky = VIEW_FILL * tanHalf;
     let D = 40, s = 0, A = 0, B = 0, Dx = 0;
     for (let iter = 0; iter < 8; iter++) {
@@ -1013,6 +1177,9 @@ export function createScene(container, options = {}) {
     const incoming = new Map();
     for (let i = 0; i < planetsIn.length; i++) incoming.set(String(planetsIn[i].id), planetsIn[i]);
 
+    swarmIds.clear();
+    incoming.forEach(function (p, id) { if (p.kind === 'swarm') swarmIds.add(id); });
+
     const sysSig = systemsIn.map(function (s) { return s.id; }).join('\u0002');
 
     // 1. remove planets that disappeared or changed kind
@@ -1064,18 +1231,27 @@ export function createScene(container, options = {}) {
     const anotherView = firstLoad || data.range !== lastRange || added > Math.max(3, planetList.length / 4);
     const arrange = anotherView || (sysSig !== lastSysSig && !touched && !drag);
     lastRange = data.range;
+    const left = formTeams();
     if (arrange) drawHomes(false);
     else computeHomes();
     if (arrange) sendHome(firstLoad || reducedMotion);
     else {
       forEachBody(function (rec) {
-        if (rec.placed) return;
+        if (rec.placed || leadOf(rec)) return;
         rec.root.position.copy(rec.home);
         if (rec.isStar) makeRoom(rec);
         const sys = rec.isStar ? null : systemOf(rec.data);
         if (sys) rec.root.position.add(sys.root.position).sub(sys.home);
         rec.placed = true;
       });
+      // Without its swarm a session glides back to a place near its star.
+      left.forEach(function (rec) {
+        const star = systemOf(rec.data);
+        if (!star || (drag && drag.rec === rec)) return;
+        rec.tow = { star: star, offset: rec.home.clone().sub(star.home), stiffness: 2.5, near: 1 };
+      });
+      seatTeams();
+      moveTeams(0);
     }
 
     // 5. drop references to removed planets
@@ -1103,20 +1279,53 @@ export function createScene(container, options = {}) {
     }
   }
 
+  // ---- panel on the right ----------------------------------------------------------
+  // A panel as wide as the view leaves nothing to centre in, so a fifth always counts as free.
+  function covered(px) { return Math.min(px, lastW * 0.8); }
+  function freeAspect() { return lastH ? Math.max(0.2, (lastW - covered(insetPx)) / lastH) : 1.6; }
+
+  // Shifts the picture, not the camera: the projection matrix stays right for picking and dragging.
+  function applyInset() {
+    if (insetNow > 0) camera.setViewOffset(lastW, lastH, covered(insetNow) / 2, 0, lastW, lastH);
+    else camera.clearViewOffset();
+  }
+
+  // Another free width: an opened star or team needs another distance to show its planets.
+  function refit() {
+    const id = camTween ? camTween.id : focusedId;
+    const rec = id == null ? null : bodyOf(id);
+    if (!rec || !(rec.isStar || rec.reach)) return;
+    if (camTween) computeFocus(rec, camTween.offset);
+    else focus(rec.id);
+  }
+
+  function setInset(px) {
+    const next = Number.isFinite(px) && px > 0 ? px : 0;
+    if (disposed || next === insetPx) return;
+    insetPx = next;
+    insetFrom = insetNow;
+    insetT = 0;
+    if (!hasData) return;
+    applyOverviewFit();
+    if (atOverview) focus(null);
+    else refit();
+  }
+
   // ---- camera focus --------------------------------------------------------------
   const focusOffsetVec = new THREE.Vector3();
   function computeFocus(rec, outOffset) {
     // Keep looking from the same side and only come closer, so that a click does not spin the view.
     rec.root.getWorldPosition(tmpV);
     outOffset.copy(camera.position).sub(controls.target);
-    if (rec.isStar) {
+    if (rec.isStar || rec.reach) {
       // Far enough to see all its planets, but not one that was thrown far away.
-      let r = 3;
+      let r = Math.max(3, rec.reach);
       planetList.forEach(function (p) {
-        if (systemOf(p.data) === rec) r = Math.max(r, p.root.position.distanceTo(tmpV) + p.radius);
+        if (rec.isStar && systemOf(p.data) === rec) r = Math.max(r, p.root.position.distanceTo(tmpV) + p.radius);
       });
-      const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.min(1, camera.aspect);
-      outOffset.setLength(clamp((r + 1) / (half * VIEW_FILL), 11, 40));
+      const narrow = Math.min(1, freeAspect());
+      const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * narrow;
+      outOffset.setLength(clamp((r + 1) / (half * VIEW_FILL), 11, 40 / narrow));
       return;
     }
     const near = clamp(rec.radius * 14 + 9, 11, 19);
@@ -1326,7 +1535,7 @@ export function createScene(container, options = {}) {
   function moveBodies(dt) {
     if (dt <= 0) return;
     bodies.length = 0;
-    forEachBody(function (rec) { bodies.push(rec); });
+    forEachBody(function (rec) { if (!leadOf(rec)) bodies.push(rec); });
     if (drag) moveHeld(dt);
 
     const gliding = arranging > 0;
@@ -1342,7 +1551,7 @@ export function createScene(container, options = {}) {
       const a = bodies[i], pa = a.root.position;
       for (let j = i + 1; j < bodies.length; j++) {
         const b = bodies[j], pb = b.root.position;
-        const reach = a.radius + b.radius + 0.45;
+        const reach = sizeOf(a) + sizeOf(b) + 0.45;
         const dx = pa.x - pb.x;
         if (dx > reach || dx < -reach) continue;
         const dz = pa.z - pb.z;
@@ -1355,6 +1564,7 @@ export function createScene(container, options = {}) {
         const ux = d ? dx * f : f, uy = dy * f, uz = dz * f;
         if (!a.isStar) { a.vel.x += ux; a.vel.y += uy; a.vel.z += uz; }
         if (!b.isStar) { b.vel.x -= ux; b.vel.y -= uy; b.vel.z -= uz; }
+        if (d && (a.reach || b.reach)) keepOut(a, b, dx / d, dy / d, dz / d);
       }
     }
 
@@ -1364,7 +1574,7 @@ export function createScene(container, options = {}) {
       if (gliding && !rec.loose) { p.lerpVectors(rec.from, rec.home, ease); continue; }
       if (rec.tow && towed(rec, dt)) continue;
       // The one being pointed at or read holds still, so it is easy to click.
-      const still = reducedMotion || rec === hoveredRec || rec.id === selectedId;
+      const still = reducedMotion || isStill(rec);
       const speed = still ? 0 : DRIFT_SPEED * (rec.isStar ? STAR_DRIFT : 1);
       const s = rec.sway;
       const k = 1 - Math.exp(-dt * (still ? 7 : SETTLE_RATE));
@@ -1380,6 +1590,26 @@ export function createScene(container, options = {}) {
       }
       p.addScaledVector(v, dt);
     }
+    moveTeams(dt);
+  }
+
+  // Pointed at, held or read: the body itself, or one of its team.
+  function isStill(rec) {
+    return rec === headOf(hoveredRec) || rec === headOf(drag && drag.rec) || rec === headOf(records.get(selectedId));
+  }
+
+  // Pushing is too soft to stop what flies at a team: it goes no deeper. A planet gives way to a team,
+  // a team to a star or to the one in the hand. (x, y, z) points from b to a.
+  function keepOut(a, b, x, y, z) {
+    const closing = (a.vel.x - b.vel.x) * x + (a.vel.y - b.vel.y) * y + (a.vel.z - b.vel.z) * z;
+    if (closing >= 0) return;
+    const weight = function (rec) { return rec.isStar || (drag && drag.rec === rec) ? 2 : (rec.reach ? 1 : 0); };
+    const wa = weight(a), wb = weight(b);
+    if (wa === 2 && wb === 2) return;
+    const share = wa === wb ? 0.5 : (wa < wb ? 1 : 0); // how much of it a gives up
+    a.vel.x -= x * closing * share; a.vel.y -= y * closing * share; a.vel.z -= z * closing * share;
+    const rest = closing * (1 - share);
+    b.vel.x += x * rest; b.vel.y += y * rest; b.vel.z += z * rest;
   }
 
   // The held body glides to the pointer; its speed is what a throw keeps.
@@ -1390,7 +1620,7 @@ export function createScene(container, options = {}) {
     v.lerp(tmpV.divideScalar(dt), 1 - Math.exp(-dt * 18)).clampLength(0, MAX_THROW);
   }
 
-  // A planet follows its dragged star as if on a soft spring: it starts late, trails behind,
+  // A planet follows its dragged star (or goes back to its star) as if on a soft spring: it starts late, trails behind,
   // swings a little and settles. Near and small ones keep up better. False = it floats freely again.
   function towed(rec, dt) {
     const tow = rec.tow, star = tow.star, p = rec.root.position, v = rec.vel;
@@ -1399,27 +1629,24 @@ export function createScene(container, options = {}) {
     if (reducedMotion) { p.copy(tmpV); v.set(0, 0, 0); }
     tmpV.sub(p);
     const held = drag && drag.rec === star;
-    if (!held && tmpV.lengthSq() < 0.01 && v.lengthSq() < 0.1) { rec.tow = null; return false; }
+    if (!held && tmpV.lengthSq() < tow.near && v.lengthSq() < 0.1) { rec.tow = null; return false; }
     const h = Math.min(dt, 0.04), w = tow.stiffness;
     v.addScaledVector(tmpV, w * w * h).multiplyScalar(1 / (1 + 1.5 * w * h));
     p.addScaledVector(v, h);
     return true;
   }
 
-  // Thin lines from a star to its planets, for the one under the pointer or the selected one.
+  // Thin lines from a star or swarm to its planets, for the one under the pointer or the selected one.
   function updateLinks() {
     const rec = (drag && drag.rec) || hoveredRec || records.get(selectedId) || null;
     let n = 0;
-    if (rec) {
-      const sys = rec.isStar ? rec : systemOf(rec.data);
-      for (let i = 0; sys && i < planetList.length && n < MAX_LINKS; i++) {
-        const p = planetList[i];
-        if (rec.isStar ? systemOf(p.data) !== sys : p !== rec) continue;
-        const a = sys.root.position, b = p.root.position, k = n * 6;
-        linkPos[k] = a.x; linkPos[k + 1] = a.y; linkPos[k + 2] = a.z;
-        linkPos[k + 3] = b.x; linkPos[k + 4] = b.y; linkPos[k + 5] = b.z;
-        n++;
-      }
+    for (let i = 0; rec && i < planetList.length && n < MAX_LINKS; i++) {
+      const p = planetList[i], hub = leadOf(p) || systemOf(p.data);
+      if (!hub || (p !== rec && hub !== rec)) continue;
+      const a = hub.root.position, b = p.root.position, k = n * 6;
+      linkPos[k] = a.x; linkPos[k + 1] = a.y; linkPos[k + 2] = a.z;
+      linkPos[k + 3] = b.x; linkPos[k + 4] = b.y; linkPos[k + 5] = b.z;
+      n++;
     }
     links.visible = n > 0;
     if (n > 0) {
@@ -1513,6 +1740,12 @@ export function createScene(container, options = {}) {
       } else {
         followActive = false;
       }
+    }
+
+    if (insetT < 1) {
+      insetT = reducedMotion ? 1 : Math.min(1, insetT + dt / FOCUS_DURATION);
+      insetNow = insetFrom + (insetPx - insetFrom) * insetT * insetT * (3 - 2 * insetT);
+      applyInset();
     }
 
     updateLinks();
@@ -1641,7 +1874,7 @@ export function createScene(container, options = {}) {
     lastW = w; lastH = h;
     if (w === 0 || h === 0) return;
     camera.aspect = w / h;
-    camera.updateProjectionMatrix();
+    applyInset(); // updates the projection matrix too
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(w, h, false);
     if (hasData) {
@@ -1650,7 +1883,7 @@ export function createScene(container, options = {}) {
         camera.position.copy(overviewPos);
         controls.target.copy(overviewTarget);
         controls.update();
-      }
+      } else refit();
     }
     renderNow();
   }
@@ -1695,12 +1928,12 @@ export function createScene(container, options = {}) {
   // A star brings its planets along.
   function towPlanets(star) {
     planetList.forEach(function (p) {
-      if (p.exploding || systemOf(p.data) !== star) return;
+      if (p.exploding || leadOf(p) || systemOf(p.data) !== star) return;
       p.loose = true;
       if (p.tow) return; // still catching up with the last drag
       const offset = arranging > 0 ? p.home.clone().sub(star.home) : p.root.position.clone().sub(star.root.position);
       const pace = 0.88 + 0.24 * hash01(p.id, 'tow');
-      p.tow = { star: star, offset: offset, stiffness: pace * clamp(13 - offset.length() * 0.6 - p.radius * 3, 6, 12) };
+      p.tow = { star: star, offset: offset, near: 0.01, stiffness: pace * clamp(13 - offset.length() * 0.6 - p.radius * 3, 6, 12) };
     });
   }
 
@@ -1729,6 +1962,8 @@ export function createScene(container, options = {}) {
     controls.enabled = true;
     canvas.style.cursor = '';
     if (!d.moved || !e || reducedMotion) d.rec.vel.set(0, 0, 0);
+    const lead = leadOf(d.rec);
+    if (lead) seatTeam(lead, d.rec); // back to the path
   }
 
   // The body under the pointer. A near miss counts for small ones, but never hides one that is hit.
@@ -1752,7 +1987,7 @@ export function createScene(container, options = {}) {
 
   function moveTooltip(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
-    const w = root.clientWidth || rect.width;
+    const w = (root.clientWidth || rect.width) - insetPx; // not under the panel
     const h = root.clientHeight || rect.height;
     let x = clientX - rect.left + 14;
     let y = clientY - rect.top + 14;
@@ -1761,7 +1996,19 @@ export function createScene(container, options = {}) {
     tooltip.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
   }
 
+  function planetUnderMouse(e) {
+    const rec = e.target === canvas && e.button === 2 ? pickAt(e.clientX, e.clientY) : null;
+    return rec && !rec.isStar && !rec.exploding ? rec : null;
+  }
+  function onContextMenu(e) {
+    const rec = planetUnderMouse(e);
+    if (!rec) return;
+    e.preventDefault();
+    setHover(null);
+    onMenu(rec.data, e);
+  }
   function onPointerDown(e) {
+    if (planetUnderMouse(e)) { e.stopPropagation(); return; } // for the menu; OrbitControls would move the view
     if (e.target !== canvas || (e.pointerType === 'mouse' && e.button !== 0)) return;
     if (drag || !e.isPrimary) return; // a second finger zooms
     pointerDown = { x: e.clientX, y: e.clientY, button: e.button };
@@ -1792,7 +2039,7 @@ export function createScene(container, options = {}) {
     if (dx * dx + dy * dy > 36) return; // a drag is not a click
     const rec = held ? held.rec : null;
     if (rec && rec.isStar) {
-      if (onSelect(null) === false) return;
+      if (onSelect({ id: rec.id, name: rec.name, kind: 'system' }) === false) return;
       selectedId = null;
       focus(rec.id);
     } else if (rec && !rec.exploding) {
@@ -1827,6 +2074,7 @@ export function createScene(container, options = {}) {
   canvas.addEventListener('pointerup', onPointerUp);
   canvas.addEventListener('pointercancel', onPointerCancel);
   canvas.addEventListener('pointerleave', onPointerLeave);
+  canvas.addEventListener('contextmenu', onContextMenu);
   controls.addEventListener('start', onControlsStart);
 
   function onVisibility() {
@@ -1876,6 +2124,7 @@ export function createScene(container, options = {}) {
     canvas.removeEventListener('pointerup', onPointerUp);
     canvas.removeEventListener('pointercancel', onPointerCancel);
     canvas.removeEventListener('pointerleave', onPointerLeave);
+    canvas.removeEventListener('contextmenu', onContextMenu);
     controls.removeEventListener('start', onControlsStart);
     controls.dispose();
 
@@ -1910,6 +2159,7 @@ export function createScene(container, options = {}) {
     rearrange: rearrange,
     back: back,
     select: function (id) { selectedId = id == null ? null : String(id); },
+    setInset: setInset,
     explode: explode,
     setPaused: setPaused,
     dispose: dispose,

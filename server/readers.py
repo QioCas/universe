@@ -341,7 +341,7 @@ def scan_opencode(
 
     try:
         rows = conn.execute(
-            "SELECT id, title, directory, model, parent_id, time_created, time_updated FROM session_v2"
+            "SELECT * FROM session_v2"
         ).fetchall()
     except sqlite3.Error:
         conn.close()
@@ -367,6 +367,7 @@ def scan_opencode(
             "parent_id": parent_id,
             "time_created": r["time_created"],
             "time_updated": r["time_updated"],
+            "is_fork": "fork_session_id" in r.keys() and bool(r["fork_session_id"]),
         }
         parent_map[sid] = parent_id
 
@@ -408,6 +409,10 @@ def scan_opencode(
                 created_raw = mr["time_created"]
             ts = parse_timestamp(created_raw)
             if ts is None:
+                continue
+            # A fork starts with copies of the older messages, under new ids: they are counted in the original.
+            own = sessions_raw.get(sid)
+            if own and own["is_fork"] and (begun := parse_timestamp(own["time_created"])) and ts < begun:
                 continue
             time_iso = format_iso(ts)
             day = day_of(ts)
@@ -666,7 +671,7 @@ def scan_agy(
     return stats
 
 
-def _swarm_id(board_dir: Path) -> str:
+def swarm_id(board_dir: Path) -> str:
     digest = hashlib.sha1(str(board_dir.resolve()).encode("utf-8")).hexdigest()[:12]
     return f"swarm:{digest}"
 
@@ -709,9 +714,12 @@ def _read_swarm_posts(board_jsonl: Path) -> list[dict[str, Any]]:
     return posts
 
 
-def _read_swarm_members(state: dict[str, Any]) -> list[dict[str, str]]:
+_SWARM_TOOLS = {"claude": "claude", "antigravity": "agy", "opencode": "opencode"}  # names in Orca -> here
+
+
+def _read_swarm_members(state: dict[str, Any]) -> list[dict[str, str | None]]:
     members_raw = state.get("members")
-    members: list[dict[str, str]] = []
+    members: list[dict[str, str | None]] = []
     if isinstance(members_raw, dict):
         for name, info in members_raw.items():
             if not isinstance(info, dict):
@@ -722,19 +730,19 @@ def _read_swarm_members(state: dict[str, Any]) -> list[dict[str, str]]:
                     "role": str(info.get("role") or ""),
                     "model": str(info.get("model") or ""),
                     "state": str(info.get("state") or ""),
+                    "tool": _SWARM_TOOLS.get(str(info.get("agent"))),
                 }
             )
     return members
 
 
 def scan_swarms(repos_dir: Path, home: Path | None = None) -> dict[str, dict[str, Any]]:
-    """Discover all .swarm/* boards with state.json under repos_dir."""
+    """Discover all .swarm/* boards with state.json under repos_dir and in the worktrees that Orca makes."""
     found: dict[str, dict[str, Any]] = {}
-    if not repos_dir.exists():
-        return found
-
-    for root, dirs, files in os.walk(repos_dir):
-        rel = Path(root).relative_to(repos_dir)
+    # shortcut: Orca's default folder, read its setting if somebody uses another one
+    places = (repos_dir, (home or Path.home()) / "orca" / "workspaces")
+    for place, (root, dirs, files) in ((p, step) for p in places for step in os.walk(p)):
+        rel = Path(root).relative_to(place)
         depth = len(rel.parts)
         dirs[:] = sorted(d for d in dirs if d not in SKIP_SWARM_DIRS)
         if depth >= MAX_SWARM_DEPTH:
@@ -753,7 +761,7 @@ def scan_swarms(repos_dir: Path, home: Path | None = None) -> dict[str, dict[str
                 continue
 
             project_dir = board_dir.parent.parent
-            sid = _swarm_id(board_dir)
+            sid = swarm_id(board_dir)
             started_dt = parse_timestamp(state.get("started"))
             if started_dt is None:
                 try:

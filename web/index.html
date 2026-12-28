@@ -7,7 +7,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>universe</title>
   <link rel="icon" href="./logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./loading.css">
   <script type="importmap">
   {
     "imports": {
@@ -20,21 +22,14 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="topbar">
-    <img class="brand" src="./logo.svg" alt="universe" width="38" height="38">
+    <a class="brand" href="#home" title="Home"><img src="./logo.svg" alt="" width="30" height="30"><span>universe</span></a>
     <nav class="tabs" role="tablist" aria-label="Sections">
       <button type="button" class="tab" role="tab" id="tab-home" data-tab="home" aria-controls="view-home">Home</button>
       <button type="button" class="tab" role="tab" id="tab-stats" data-tab="stats" aria-controls="view-stats">Statistics</button>
       <button type="button" class="tab" role="tab" id="tab-chats" data-tab="chats" aria-controls="view-chats">Chats</button>
-      <button type="button" class="tab" role="tab" id="tab-notes" data-tab="notes" aria-controls="view-notes">Notes</button>
+      <button type="button" class="tab" role="tab" id="tab-notes" data-tab="notes" aria-controls="view-notes" data-notes hidden>Notes</button>
     </nav>
-    <div class="topbar-right">
-      <div class="range-switch" role="group" aria-label="Time range" id="range-switch">
-        <button type="button" class="range-btn" data-range="7d">7 days</button>
-        <button type="button" class="range-btn" data-range="30d">30 days</button>
-        <button type="button" class="range-btn" data-range="all">All</button>
-      </div>
-      <button type="button" class="btn btn-primary" id="add-note-btn">+ Note</button>
-    </div>
+    <button type="button" class="btn btn-primary btn-small" id="add-note-btn" data-notes hidden>+ Note</button>
   </header>
 
   <div class="scan-banner" id="scan-banner" role="status" hidden>Reading your logs for the first time…</div>
@@ -50,21 +45,31 @@
         <span class="legend-item"><span class="dot dot-opencode"></span>opencode</span>
         <span class="legend-item"><span class="dot dot-agy"></span>Antigravity</span>
         <span class="legend-item"><span class="dot dot-swarm"></span>Swarm</span>
-        <span class="legend-item"><span class="dot dot-note"></span>Note</span>
+        <span class="legend-item" data-notes hidden><span class="dot dot-note"></span>Note</span>
         <span class="legend-item"><span class="dot dot-star"></span>Star: project</span>
-        <button type="button" class="legend-restore" id="trash-btn" hidden></button>
       </div>
-      <aside class="side-panel" id="side-panel" aria-label="Planet details" hidden></aside>
+      <aside class="side-panel" id="side-panel" aria-label="Details" hidden></aside>
     </section>
 
     <section class="view view-page" id="view-stats" role="tabpanel" aria-labelledby="tab-stats" hidden></section>
     <section class="view view-chats" id="view-chats" role="tabpanel" aria-labelledby="tab-chats" hidden></section>
     <section class="view view-page" id="view-notes" role="tabpanel" aria-labelledby="tab-notes" hidden></section>
+    <button type="button" class="panel-close focus-exit" id="focus-exit" aria-label="Leave focus mode" title="Leave focus mode (Esc)">✕</button>
   </main>
 
+  <div class="loader" id="loader" role="status" aria-label="Loading the universe">
+    <div class="orbits" aria-hidden="true">
+      <div class="orbits-half is-back"></div>
+      <div class="orbits-planet"></div>
+      <div class="orbits-half"></div>
+      <div class="orbit" style="--size: 74em; --time: 2.6s; --from: 0.55turn; --moon: 7em; --color: #4db1ff"><i></i></div>
+      <div class="orbit" style="--size: 92em; --time: 4.2s; --from: 0.15turn; --moon: 9em; --color: #f08a5d"><i></i></div>
+      <div class="orbit" style="--size: 112em; --time: 6.4s; --from: 0.4turn; --moon: 8em; --color: #3fc79a"><i></i></div>
+    </div>
+  </div>
   <div class="toasts" id="toast-region" role="status" aria-live="polite"></div>
   <div class="modal-root" id="modal-root" hidden></div>
 
-  <script type="module" src="./app.js"></script>
+  <script type="module" src="./app.js" onerror="document.getElementById('loader').textContent = 'The page did not load. Reload it to try again.'"></script>
 </body>
 </html>

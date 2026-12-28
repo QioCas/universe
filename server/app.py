@@ -163,6 +163,7 @@ class UniverseHandler(BaseHTTPRequestHandler):
                 rng = self._parse_range(query)
                 if rng is None:
                     return
+                self.server.store.read_new_name()
                 self._send_json(HTTPStatus.OK, self.server.store.get_universe(rng))
                 return
             if path == "/api/stats":
@@ -177,6 +178,13 @@ class UniverseHandler(BaseHTTPRequestHandler):
                     self._send_error_json(HTTPStatus.NOT_FOUND, "The log of this session is no longer on this computer.")
                     return
                 self._send_json(HTTPStatus.OK, live)
+                return
+            if path.startswith("/api/conversation/") and path.endswith("/commands"):
+                commands = self.server.store.get_commands(unquote(path[len("/api/conversation/") : -len("/commands")]))
+                if commands is None:
+                    self._send_error_json(HTTPStatus.NOT_FOUND, "The log of this session is no longer on this computer.")
+                    return
+                self._send_json(HTTPStatus.OK, {"commands": commands})
                 return
             if path.startswith("/api/conversation/"):
                 before = (query.get("before") or [""])[0]
@@ -229,7 +237,7 @@ class UniverseHandler(BaseHTTPRequestHandler):
         if path == "/api/destroy":
             item_id = payload.get("id")
             if not isinstance(item_id, str) or not item_id.strip():
-                self._send_error_json(HTTPStatus.BAD_REQUEST, "The id to destroy is missing.")
+                self._send_error_json(HTTPStatus.BAD_REQUEST, "The id to delete is missing.")
                 return
             try:
                 in_trash = self.server.store.destroy_item(item_id.strip())
@@ -252,16 +260,22 @@ class UniverseHandler(BaseHTTPRequestHandler):
             return
 
         writing = path.startswith("/api/conversation/") and path.endswith("/message")
-        if path == "/api/open" or writing:
+        if path in ("/api/open", "/api/fork", "/api/new") or writing:
             store = self.server.store
             try:
                 if writing:
                     session = unquote(path[len("/api/conversation/") : -len("/message")])
                     opened = store.post_to_session(session, str(payload.get("text") or ""))
+                elif path == "/api/fork":
+                    self._send_json(HTTPStatus.CREATED, store.fork_session(str(payload.get("id") or "")))
+                    return
+                elif path == "/api/new":
+                    self._send_json(HTTPStatus.CREATED, store.new_session(str(payload.get("system") or ""), str(payload.get("tool") or "")))
+                    return
                 else:
                     opened = store.open_session(str(payload.get("id") or ""))
             except KeyError:
-                self._send_error_json(HTTPStatus.NOT_FOUND, "Session not found.")
+                self._send_error_json(HTTPStatus.NOT_FOUND, "Project not found." if path == "/api/new" else "Session not found.")
                 return
             except orca.OrcaError as exc:
                 status = HTTPStatus.CONFLICT if isinstance(exc, talk.TalkError) else HTTPStatus.BAD_GATEWAY

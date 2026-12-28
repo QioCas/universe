@@ -24,6 +24,10 @@
     background: rgba(6, 10, 22, 0.72); border-radius: 8px; padding: 6px 10px;
     pointer-events: none; white-space: pre-wrap;
   }
+  #panel {
+    position: fixed; right: 0; top: 0; bottom: 0; width: 420px; z-index: 10;
+    background: rgba(12, 18, 36, 0.82); border-left: 1px solid rgba(140, 170, 255, 0.35);
+  }
   #errors {
     position: fixed; right: 12px; top: 12px; z-index: 30; max-width: 46vw; max-height: 40vh;
     overflow: auto; display: none; white-space: pre-wrap;
@@ -42,11 +46,13 @@
 </head>
 <body>
 <div id="scene"></div>
+<div id="panel" hidden></div>
 <div id="bar">
   <button id="btn-focus" type="button">Focus note</button>
   <button id="btn-overview" type="button">Overview</button>
   <button id="btn-explode" type="button">Explode</button>
   <button id="btn-add" type="button">Add planet</button>
+  <button id="btn-inset" type="button">Panel</button>
   <button id="btn-pause" type="button">Pause</button>
 </div>
 <div id="status">Loading…</div>
@@ -81,7 +87,7 @@ let planetCount = 0;
 function refreshStatus() {
   statusEl.textContent =
     'Planets: ' + planetCount +
-    ' · Selected: ' + (selected ? selected.title : 'none') +
+    ' · Selected: ' + (selected ? selected.title || selected.name : 'none') +
     ' · Hover: ' + (hovered ? hovered.title : 'none') +
     ' · State: ' + (paused ? 'paused' : 'running') +
     ' · Last action: ' + lastAction +
@@ -161,6 +167,13 @@ document.getElementById('btn-add').addEventListener('click', () => {
   });
   added = true;
   planetCount = data.planets.length + 1;
+  refreshStatus();
+});
+document.getElementById('btn-inset').addEventListener('click', () => {
+  const panel = document.getElementById('panel');
+  panel.hidden = !panel.hidden;
+  lastAction = 'setInset(' + panel.offsetWidth + ')';
+  scene.setInset(panel.offsetWidth);
   refreshStatus();
 });
 document.getElementById('btn-pause').addEventListener('click', () => {

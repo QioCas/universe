@@ -60,6 +60,9 @@ def main() -> int:
             _open_browser(URL)
         return 0
 
+    # opencode installs itself here and adds it to the PATH of the shell only, not of a desktop launcher.
+    os.environ["PATH"] = f"{os.environ.get('PATH') or os.defpath}{os.pathsep}{Path.home() / '.opencode' / 'bin'}"
+
     try:
         server = create_server(host=DEFAULT_HOST, port=DEFAULT_PORT, start_scan=True)
     except OSError as exc:

@@ -9,15 +9,19 @@ import sqlite3
 import tempfile
 import threading
 import time
+import uuid
 from collections import Counter, defaultdict
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from . import board, limits, orca, removal, talk
 from . import notes as notes_mod
+from .commands import list_commands
 from .config import (
     DEFAULT_TITLE,
     OTHER_SYSTEM,
+    RENAME_SECONDS,
     SCAN_INTERVAL_SECONDS,
     TINY_AGY_STEPS_THRESHOLD,
     TINY_TOKEN_THRESHOLD,
@@ -28,8 +32,10 @@ from .config import (
     format_iso,
     get_paths,
     is_excluded_folder,
+    new_command,
     now_local,
     parse_timestamp,
+    project_folder,
     project_from_folder,
     range_bounds,
     resume_command,
@@ -37,7 +43,10 @@ from .config import (
     token_units,
 )
 from .conversation import claude_log, log_folder, read_conversation, signature
-from .readers import read_swarm_detail, scan_agy, scan_claude, scan_opencode, scan_swarms
+from .readers import read_swarm_detail, scan_agy, scan_claude, scan_opencode, scan_swarms, swarm_id
+
+# In the brief that the swarm skill gives to each member: how to post, with its board and its name.
+_MEMBER = re.compile(r"swarm\.py post (/.+?) --as ([\w-]+)")
 
 _UPSERT_MESSAGE_SQL = """
 INSERT INTO messages (
@@ -81,6 +90,22 @@ def _message_weight(
     return token_units(input_tokens, output_tokens, reasoning_tokens, cache_read_tokens, cache_creation_tokens)
 
 
+NO_LOG = "no log yet"  # "changed" of a session begun here, until its first message
+
+
+@dataclass
+class Begun:
+    """A session that the page started. It is listed from the first moment, for as long as this server runs."""
+
+    id: str  # for the page
+    real: str  # in the logs
+    folder: str
+    title: str
+    command: str  # starts it, as long as it has no log
+    source: str | None  # the session it is a copy of
+    started: str
+
+
 class UniverseStore:
     def __init__(self, paths: dict[str, Path] | None = None):
         self.paths = paths or get_paths()
@@ -96,8 +121,11 @@ class UniverseStore:
         self._is_scanning = False
         self._last_scan_started = 0.0
         self._last_scan_duration = 0.0
+        self._renamed_at = float("-inf")
+        self._begun: dict[str, Begun] = {}  # by the id the page has, and by the one in the logs
         self._swarms: dict[str, dict[str, Any]] = {}
         self._swarms_lock = threading.RLock()
+        self._members: dict[str, tuple[str, str] | None] = {}  # session id -> (id of its swarm, name in the team)
         self._agy_seen: dict[str, tuple[int, ...]] = {}  # conversation -> file signature
         self._removal_lock = threading.Lock()
         self._trashed_notes: dict[str, list[str]] = {}  # note id -> names in the desktop trash, for undo
@@ -540,6 +568,7 @@ class UniverseStore:
             self._save_weekly_limits()
             self._drop_returned(take_in=True)
             swarms = scan_swarms(self.paths["repos_dir"], home=self.paths["home"])
+            self._link_members()
             with self._swarms_lock:
                 self._swarms = swarms
             self._tighten_permissions()
@@ -556,6 +585,26 @@ class UniverseStore:
         finally:
             self._is_scanning = False
             self._scan_lock.release()
+
+    def _link_members(self) -> None:
+        """Find the sessions that a swarm started: the first message tells a member its board and its name.
+
+        That message never changes, so each session is read once.
+        """
+        with self._db_lock:
+            conn = self._connect()
+            try:
+                rows = conn.execute("SELECT tool, session FROM messages UNION SELECT tool, session FROM sessions").fetchall()
+            finally:
+                conn.close()
+        known = self._members.keys() | self._destroyed_ids()
+        for tool, session in rows:
+            if f"{tool}:{session}" in known:
+                continue
+            chat = read_conversation(self.paths, tool, session, 1)
+            if chat and chat["messages"]:
+                told = _MEMBER.search(chat["messages"][0].get("text") or "")
+                self._members[f"{tool}:{session}"] = (swarm_id(Path(told[1])), told[2]) if told and told[2] != "boss" else None
 
     def _save_weekly_limits(self) -> None:
         windows = limits.read_weekly()
@@ -574,14 +623,20 @@ class UniverseStore:
             return
         self._last_scan_started = time.monotonic()
         t = threading.Thread(target=self.scan_once, name="universe-scan", daemon=True)
-        self._scan_thread = t
         t.start()
+        self._scan_thread = t
 
     def maybe_trigger_scan(self) -> None:
         if self._stop_event.is_set() or self._is_scanning:
             return
         if time.monotonic() - self._last_scan_started >= SCAN_INTERVAL_SECONDS:
             self.start_background_scan()
+
+    def read_new_name(self) -> None:
+        """After /rename: read the logs before the page gets its answer, not some time after it."""
+        if time.monotonic() - self._renamed_at < RENAME_SECONDS:
+            self.start_background_scan()
+            self._scan_thread.join(timeout=5.0)
 
     def stop(self) -> None:
         self._stop_event.set()
@@ -738,7 +793,8 @@ class UniverseStore:
             if pid in destroyed:
                 continue
             out_reas = s["tokens"]["output"] + s["tokens"]["reasoning"]
-            if out_reas < TINY_TOKEN_THRESHOLD:
+            # Scripts leave many tiny opencode sessions; a tiny Claude one is a chat that just began.
+            if s["tool"] != "claude" and out_reas < TINY_TOKEN_THRESHOLD:
                 continue
             planets.append(
                 {
@@ -824,6 +880,32 @@ class UniverseStore:
                     "board_path": sw["board_path"],
                     "level": sw["level"],
                     "posts_count": sw["posts_count"],
+                }
+            )
+
+        # A member of a team stands with its swarm, in the project of the swarm.
+        projects = {p["id"]: p["system"] for p in planets if p["kind"] == "swarm"}
+        for p in planets:
+            if p["kind"] == "session":
+                team, name = self._members.get(p["id"]) or (None, None)
+                p["swarm"] = {"id": team, "member": name} if team else None
+                p["system"] = projects.get(team, p["system"])
+
+        listed = {p["id"]: p for p in planets}
+        for page_id, begun in list(self._begun.items()):
+            if page_id != begun.id or (real := self._real(page_id)) in destroyed:
+                continue
+            if real in listed:
+                listed[real]["id"] = begun.id  # the page goes on with the id it got first
+                continue
+            tool, _, session = real.partition(":")
+            title = (self._session_folder(tool, session) or ("", DEFAULT_TITLE))[1]
+            planets.append(
+                {
+                    "id": begun.id, "kind": "session", "title": begun.title if title == DEFAULT_TITLE else title,
+                    "system": project_from_folder(begun.folder, home=home), "started": begun.started, "last": begun.started,
+                    "moons": [], "tool": tool, "cwd": display_cwd(begun.folder, home=home), "model": None, "turns": 0,
+                    "tokens": None, "steps": None, "weight": None, "share": None, "swarm": None,
                 }
             )
 
@@ -927,17 +1009,28 @@ class UniverseStore:
                     ).fetchone()
             finally:
                 conn.close()
+        if row is None and (begun := self._begun.get(f"{tool}:{session}")):
+            return begun.folder, begun.title
         if row is None or is_excluded_folder(row["folder"]):
             return None
         return row["folder"], (title["title"] if title else "") or DEFAULT_TITLE
 
     def get_conversation(self, item_id: str, before: int | None = None) -> dict[str, Any] | None:
+        item_id = self._real(item_id)
         tool, _, session = item_id.partition(":")
         if tool not in TOOLS or self._session_folder(tool, session) is None:
             return None
         changed = signature(self.paths, tool, session)  # first: what is written meanwhile must count as a change
         chat = read_conversation(self.paths, tool, session, before)
+        if chat is None and changed is None and (begun := self._begun.get(item_id)):
+            source = begun.source and read_conversation(self.paths, tool, begun.source, before)  # what the copy will hold
+            return (source or {"messages": [], "start": 0, "total": 0}) | {"changed": NO_LOG}
         return None if chat is None else chat | {"changed": changed}
+
+    def get_commands(self, item_id: str) -> list[dict[str, str]] | None:
+        tool, _, session = self._real(item_id).partition(":")
+        known = self._session_folder(tool, session) if tool in TOOLS else None
+        return None if known is None else list_commands(self.paths, tool, known[0] or str(self.paths["home"]))
 
     def _resume(self, item_id: str) -> tuple[str, str, str, str, str]:
         """(tool, session, folder, title, command) to continue a session. The command never comes from the page."""
@@ -955,22 +1048,91 @@ class UniverseStore:
         folder = folder or str(self.paths["home"])
         if not folder.isprintable():
             raise orca.OrcaError("The folder name of this session has characters that cannot be used in a command.")
-        return tool, session, folder, title, resume_command(tool, folder, session)
+        # Without a log there is nothing to resume: a tab that was closed starts the same way again.
+        command = self._begun[item_id].command if self._is_empty(item_id) else resume_command(tool, folder, session)
+        return tool, session, folder, title, command
 
     def open_session(self, item_id: str) -> str | None:
         """Show a session in Orca; returns the workspace name if a new tab was needed."""
-        return talk.show(*self._resume(item_id))
+        return talk.show(*self._resume(self._real(item_id)))
+
+    def _begin(self, tool: str, session: str, folder: str, title: str, command: str, source: str | None = None,
+               opened: str | None = None) -> dict[str, Any]:
+        """List a session that no scan has found yet. Its tab opens behind the others: the user goes on in the page."""
+        if opened is None:
+            opened, handle = orca.open_terminal(command, folder, title, focus=False)
+            talk.remember(tool, session, handle)
+        begun = Begun(f"{tool}:{session}", f"{tool}:{session}", folder, title, command, source, format_iso(now_local()))
+        self._begun[begun.id] = begun
+        return {"id": begun.id, "opened": opened}
+
+    def _real(self, item_id: str) -> str:
+        """The id in the logs of what the page calls item_id. They differ only for an agy conversation begun here."""
+        begun = self._begun.get(item_id)
+        if begun is None:
+            return item_id
+        tool, _, session = begun.real.partition(":")
+        if session.startswith(talk.UNNAMED) and (shown := talk.agy_in_tab(session)):
+            talk.rename(tool, session, shown)
+            begun.real = f"{tool}:{shown}"
+            self._begun[begun.real] = begun
+        return begun.real
+
+    def _is_empty(self, item_id: str) -> bool:
+        """Begun here, and without a log until its first message."""
+        return item_id in self._begun and signature(self.paths, *item_id.split(":", 1)) is None
+
+    def fork_session(self, item_id: str) -> dict[str, Any]:
+        """Open a copy of a session, which stays as it is; returns {"id", "opened"}: the copy and the workspace name."""
+        item_id = self._real(item_id)
+        tool, source, folder, title, command = self._resume(item_id)
+        if self._is_empty(item_id):
+            raise talk.TalkError("This session has no messages to copy yet.")
+        title = f"{title[:50]} (fork)"
+        if tool == "claude":
+            session = str(uuid.uuid4())
+            command += f" --fork-session --session-id {session}"
+        elif tool == "opencode":
+            session = talk.opencode_session(folder, source)
+            command = resume_command(tool, folder, session)
+        else:
+            session, opened = talk.fork_agy(source, folder, title, command)
+            return self._begin(tool, session, folder, title, resume_command(tool, folder, session), opened=opened)
+        return self._begin(tool, session, folder, title, command, source)
+
+    def new_session(self, system: str, tool: str) -> dict[str, Any]:
+        """Open an empty session in the folder of a project; returns {"id", "opened"}: it and the workspace name."""
+        if tool not in TOOLS or system not in {s["id"] for s in self.get_universe("all")["systems"]}:
+            raise KeyError(system)
+        place = project_folder(system, home=self.paths["home"])
+        if place is None or not place.is_dir() or not str(place).isprintable():
+            raise orca.OrcaError("The folder of this project was not found.")
+        folder = str(place)
+        command = new_command(tool, folder)
+        if tool == "claude":
+            session = str(uuid.uuid4())
+            command += f" --session-id {session}"
+        elif tool == "opencode":
+            session = talk.opencode_session(folder)
+            command = resume_command(tool, folder, session)
+        else:
+            session = talk.UNNAMED + uuid.uuid4().hex
+        return self._begin(tool, session, folder, "New chat", command)
 
     def post_to_session(self, item_id: str, text: str) -> str | None:
         """Write to a session in Orca; returns the workspace name if a new tab was needed."""
-        return talk.send(*self._resume(item_id), text)
+        opened = talk.send(*self._resume(self._real(item_id)), text)
+        if text.startswith("/rename "):
+            self._renamed_at = time.monotonic()
+        return opened
 
     def get_session_state(self, item_id: str) -> dict[str, Any] | None:
         """What changes while a conversation is on the screen: {"changed", "state"}."""
+        item_id = self._real(item_id)
         tool, _, session = item_id.partition(":")
         if tool not in TOOLS or self._session_folder(tool, session) is None:
             return None
-        changed = signature(self.paths, tool, session)
+        changed = signature(self.paths, tool, session) or (NO_LOG if item_id in self._begun else None)
         return None if changed is None else {"changed": changed, "state": talk.state(tool, session)}
 
     def post_to_swarm(self, swarm_id: str, text: str, new_boss: bool = False) -> dict[str, Any]:
@@ -996,11 +1158,20 @@ class UniverseStore:
             detail["live"] = None
         return detail
 
-    def destroy_item(self, item_id: str) -> bool:
-        """Move a note, a session or a swarm run to the desktop trash; False if there was no log left to move."""
+    def destroy_item(self, item_id: str) -> bool | None:
+        """Move a note, a session or a swarm run to the desktop trash.
+
+        False if there was no log left to move, None for a session begun here that has no message yet.
+        """
         if not isinstance(item_id, str) or ":" not in item_id:
             raise ValueError("The id is not valid.")
+        item_id = self._real(item_id)
         kind, _, key = item_id.partition(":")
+        if self._is_empty(item_id):
+            talk.close(kind, key)
+            begun = self._begun[item_id]
+            self._begun = {k: b for k, b in self._begun.items() if b is not begun}
+            return None
         if kind == "note":
             name = notes_mod.destroy_note(self.paths["ideas_dir"], key, self.paths["trash_dir"])
             self._trashed_notes.setdefault(item_id, []).append(name)
@@ -1058,6 +1229,7 @@ class UniverseStore:
     def restore_item(self, item_id: str) -> None:
         if not isinstance(item_id, str) or ":" not in item_id:
             raise ValueError("The id is not valid.")
+        item_id = self._real(item_id)
         if item_id.startswith("note:"):
             stem = item_id[len("note:") :]
             names = self._trashed_notes.get(item_id)
@@ -1073,7 +1245,7 @@ class UniverseStore:
             return
         with self._removal_lock:
             if item_id not in self._destroyed_ids():
-                raise KeyError("This item is not destroyed.")
+                raise KeyError("This item is not deleted.")
             if entries := self._trashed(item_id):
                 removal.put_back(self.paths, item_id.partition(":")[0], entries)
             with self._state_lock:

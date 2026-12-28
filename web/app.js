@@ -3,9 +3,8 @@ import * as panels from './panels.js';
 import { updateConversation } from './chat.js';
 import { closeDay, renderStats } from './stats.js';
 
-const TABS = ['home', 'stats', 'chats', 'notes'];
-const RANGE_LABEL = { '7d': '7 days', '30d': '30 days', all: 'All' };
-const RANGE_PHRASE = { '7d': 'in the last 7 days', '30d': 'in the last 30 days', all: 'so far' };
+const SHOW_NOTES = false; // hidden for now: the tab, the button, the notes in Home
+const TABS = ['home', 'stats', 'chats', ...(SHOW_NOTES ? ['notes'] : [])];
 const REFRESH_MS = 30000;
 const MOCK_MODE = new URLSearchParams(location.search).get('mock') === '1';
 
@@ -19,25 +18,22 @@ const els = {
   sidePanel: document.getElementById('side-panel'),
   legend: document.getElementById('legend'),
   scanBanner: document.getElementById('scan-banner'),
-  rangeSwitch: document.getElementById('range-switch'),
   addNoteBtn: document.getElementById('add-note-btn'),
   toastRegion: document.getElementById('toast-region'),
   modalRoot: document.getElementById('modal-root'),
-  trashBtn: document.getElementById('trash-btn'),
   tabs: Array.from(document.querySelectorAll('.tab')),
 };
 
 const state = {
   mock: MOCK_MODE,
   tab: tabFromHash(),
-  range: '7d',
   universe: null,
   stats: null,
-  trash: null,
-  loading: { universe: true, stats: true, trash: true },
-  loaded: { universe: false, stats: false, trash: false },
-  errors: { universe: null, stats: null, trash: null },
-  selectedId: null,
+  loading: { universe: true, stats: true },
+  loaded: { universe: false, stats: false },
+  errors: { universe: null, stats: null },
+  selectedId: null, // the planet in the side panel
+  starId: null, // the project whose list the side panel shows, or showed before the planet
   refreshing: false,
   refreshQueued: false,
   destroying: new Set(),
@@ -173,20 +169,16 @@ function toast(message, kind, action) {
 }
 
 // ---------------------------------------------------------------------------
-// Mock store (in-memory note / destroy / restore changes)
+// Mock store (changes are kept in memory)
 // ---------------------------------------------------------------------------
 const mock = {
   ready: null,
   baseUniverse: null,
   baseStats: null,
   baseSwarm: null,
-  baseTrash: null,
   removed: new Set(),
   overrides: new Map(),
   extras: [],
-  destroyed: new Map(),
-  trashExtra: [],
-  baseTrashRemoved: new Set(),
   seq: 0,
 };
 
@@ -205,12 +197,10 @@ async function loadMock() {
       fetch('./mock/universe.json').then((r) => r.json()),
       fetch('./mock/stats.json').then((r) => r.json()),
       fetch('./mock/swarm.json').then((r) => r.json()),
-      fetch('./mock/trash.json').then((r) => r.json()),
-    ]).then(([u, s, sw, t]) => {
+    ]).then(([u, s, sw]) => {
       mock.baseUniverse = u;
       mock.baseStats = s;
       mock.baseSwarm = sw;
-      mock.baseTrash = t;
     });
   }
   await mock.ready;
@@ -230,7 +220,7 @@ function mockCurrentPlanets() {
   return planets;
 }
 
-function mockUniverse(range) {
+function mockUniverse() {
   const planets = mockCurrentPlanets();
   const sysMap = new Map();
   for (const s of mock.baseUniverse.systems || []) sysMap.set(s.id, { id: s.id, name: s.name });
@@ -239,7 +229,7 @@ function mockUniverse(range) {
   }
   return {
     generated_at: new Date().toISOString(),
-    range,
+    range: 'all',
     systems: Array.from(sysMap.values()),
     planets,
     scanning: !!(mock.baseUniverse && mock.baseUniverse.scanning),
@@ -254,22 +244,25 @@ function mockSwarm() {
   return JSON.parse(JSON.stringify(mock.baseSwarm));
 }
 
+function mockSession(planet) {
+  const now = new Date().toISOString();
+  const id = planet.tool + ':demo-' + (mock.extras.length + 1);
+  mock.extras.push({ ...planet, id, started: now, last: now });
+  return { id, opened: 'demo' };
+}
+
+const MOCK_COMMANDS = [
+  { name: 'compact', hint: '[what to keep]', about: 'Summarize the conversation to free up context' },
+  { name: 'rename', hint: '<name>', about: 'Rename this session' },
+  { name: 'init', hint: '', about: 'Write a CLAUDE.md for this project' },
+  ...Array.from({ length: 12 }, (_, i) => ({ name: 'demo-plugin:skill-' + (i + 1), hint: '', about: 'A demo skill with a description that is too long for one line of the list, so that its end is cut off' })),
+];
+
 async function mockConversation(before) {
   const all = await fetch('./mock/conversation.json').then((r) => r.json());
   const end = before == null ? all.length : before;
   const start = Math.max(0, end - 40);
   return { messages: all.slice(start, end), start, total: all.length };
-}
-
-function mockTrash() {
-  const items = [];
-  for (const it of mock.baseTrash.items || []) {
-    if (!mock.baseTrashRemoved.has(it.id)) items.push(it);
-  }
-  for (const it of mock.trashExtra) {
-    if (it.kind !== 'note' && !mock.baseTrashRemoved.has(it.id)) items.push(it);
-  }
-  return { items };
 }
 
 function mockNextRev() {
@@ -343,62 +336,18 @@ function mockBumpNoteRev(id, changes) {
   return JSON.parse(JSON.stringify(next));
 }
 
+function mockRename(id, title) {
+  mock.overrides.set(id, { ...mockCurrentPlanets().find((p) => p.id === id), title });
+}
+
 function mockDestroy(id) {
-  const key = String(id);
-  const planet = mockCurrentPlanets().find((p) => String(p.id) === key);
-  if (!planet) throw new Error('Planet not found.');
-  mock.destroyed.set(key, planet);
-  mock.removed.add(key);
-  mock.trashExtra.push({
-    id: planet.id,
-    kind: planet.kind,
-    title: planet.title,
-    destroyed_at: new Date().toISOString(),
-    in_trash: true,
-  });
+  if (!mockCurrentPlanets().some((p) => p.id === id)) throw new Error('Planet not found.');
+  mock.removed.add(id);
   return { ok: true };
 }
 
 function mockRestore(id) {
-  const key = String(id);
-  let item = (mock.baseTrash.items || []).find((x) => String(x.id) === key);
-  if (item) mock.baseTrashRemoved.add(key);
-  const extraIdx = mock.trashExtra.findIndex((x) => String(x.id) === key);
-  if (extraIdx !== -1) {
-    if (!item) item = mock.trashExtra[extraIdx];
-    mock.trashExtra.splice(extraIdx, 1);
-  }
-  mock.baseTrashRemoved.add(key);
-  mock.removed.delete(key);
-
-  const knownDestroyed = mock.destroyed.get(key);
-  const knownBase = (mock.baseUniverse.planets || []).find((p) => String(p.id) === key);
-  const knownExtra = mock.extras.find((p) => String(p.id) === key);
-  if (!knownDestroyed && !knownBase && !knownExtra) {
-    // A base trash item that was never in the visible universe (mock only): synthesize it.
-    const now = new Date().toISOString();
-    const src = item || { id: key, kind: 'note', title: 'Restored' };
-    if (src.kind === 'note') {
-      mock.extras.push({
-        id: key, kind: 'note', title: src.title, system: null,
-        started: src.destroyed_at || now, last: now, moons: [], color: 'gold', done: false, body: '',
-        rev: mockNextRev(),
-      });
-    } else if (src.kind === 'swarm') {
-      mock.extras.push({
-        id: key, kind: 'swarm', title: src.title, system: null,
-        started: src.destroyed_at || now, last: now, moons: [], board_path: '', level: 'high', posts_count: 0,
-      });
-    } else {
-      mock.extras.push({
-        id: key, kind: 'session', title: src.title, system: null,
-        started: src.destroyed_at || now, last: now, moons: [], tool: 'claude', cwd: '~',
-        model: 'claude-sonnet-5-6', turns: 0,
-        tokens: { input: 0, output: 0, reasoning: 0, cache_read: 0, cache_write: 0 },
-        steps: null, weight: 0, share: 0,
-      });
-    }
-  }
+  mock.removed.delete(id);
   return { ok: true };
 }
 
@@ -448,9 +397,9 @@ async function sendJson(method, url, body) {
 }
 
 const api = {
-  async getUniverse(range) {
-    if (MOCK_MODE) return mockUniverse(range);
-    return getJson('/api/universe?range=' + encodeURIComponent(range));
+  async getUniverse() {
+    if (MOCK_MODE) return mockUniverse();
+    return getJson('/api/universe?range=all');
   },
   async getStats() {
     if (MOCK_MODE) return mockStats();
@@ -471,19 +420,35 @@ const api = {
     }
   },
   async getConversation(id, before) {
-    if (MOCK_MODE) return { ...await mockConversation(before), changed: 'demo' };
+    if (MOCK_MODE) return { ...app.findPlanet(id).isEmpty ? { messages: [], start: 0, total: 0 } : await mockConversation(before), changed: 'demo' };
     return getJson('/api/conversation/' + encodeURIComponent(id) + (before == null ? '' : '?before=' + before));
   },
   async openInOrca(id) {
     if (MOCK_MODE) return { opened: 'demo' };
     return sendJson('POST', '/api/open', { id });
   },
+  async forkSession(id) {
+    if (MOCK_MODE) return mockSession({ ...app.findPlanet(id), title: app.findPlanet(id).title + ' (fork)' });
+    return sendJson('POST', '/api/fork', { id });
+  },
+  async newChat(system, tool) {
+    if (MOCK_MODE) return mockSession({ title: 'New chat', system, tool, kind: 'session', moons: [], swarm: null, tokens: null, isEmpty: true });
+    return sendJson('POST', '/api/new', { system, tool });
+  },
+  async getCommands(id) {
+    if (MOCK_MODE) return MOCK_COMMANDS;
+    return (await getJson('/api/conversation/' + encodeURIComponent(id) + '/commands')).commands;
+  },
   async getSessionState(id) {
     if (MOCK_MODE) return { changed: 'demo', state: 'closed' };
     return getJson('/api/conversation/' + encodeURIComponent(id) + '/live');
   },
   async postToSession(id, text) {
-    if (MOCK_MODE) throw new Error('this is a demo.');
+    if (MOCK_MODE) {
+      if (text.startsWith('/rename ')) mockRename(id, text.slice(8));
+      else if (text !== '/compact') throw new Error('this is a demo.');
+      return { opened: null };
+    }
     return sendJson('POST', '/api/conversation/' + encodeURIComponent(id) + '/message', { text });
   },
   async postToSwarm(id, text, newBoss) {
@@ -495,10 +460,6 @@ const api = {
       return { seq: posts.length, to, failed: [], opened: null, resumed: false };
     }
     return sendJson('POST', '/api/swarm/' + encodeURIComponent(id) + '/message', { text, new_boss: !!newBoss });
-  },
-  async getTrash() {
-    if (MOCK_MODE) return mockTrash();
-    return getJson('/api/trash');
   },
   async createNote(payload) {
     if (MOCK_MODE) {
@@ -535,19 +496,49 @@ const api = {
 // ---------------------------------------------------------------------------
 let openingSession = false;
 
+// Asks Orca for a tab. One at a time, so that a double click does not open two.
+async function openTab(request, starting, done) {
+  if (openingSession) return;
+  openingSession = true;
+  toast(starting);
+  try {
+    const answer = await request();
+    toast(done(answer), 'good');
+    return answer;
+  } catch (err) {
+    toast(err.message || 'Could not open Orca.', 'error');
+  } finally {
+    openingSession = false;
+  }
+}
+
+// Starts a session that has no log yet, and shows it.
+async function startChat(request, starting, done) {
+  const made = await openTab(request, starting, done);
+  if (!made) return;
+  await refresh();
+  if (app.findPlanet(made.id)) app.openChat(made.id);
+}
+
+const commands = new Map(); // session id + command -> when it was sent; for as long as the same one must not be sent again
+const commandQueue = new Map(); // session id -> its last command, which the next one waits for
+
 const app = {
   state,
   els,
   mock: MOCK_MODE,
-  get range() { return state.range; },
-  // The range the shown data was loaded for, which may lag behind the switch.
-  rangePhrase() { return RANGE_PHRASE[(state.universe && state.universe.range) || state.range] || ''; },
   fmtNumber, fmtShort, fmtDateTime, fmtWhen, fmtPercent, tokenRows, toolName, swarmStateLabel, swarmLevelLabel,
   el,
   toast,
   keepFocus,
   setPageInert,
+  syncInset,
 
+  getPlanets() { return (state.universe && state.universe.planets) || []; },
+  // The planets of Home. A session that a swarm started circles around that swarm; without it, it stands only in Chats.
+  shownPlanets() {
+    return app.getPlanets().filter((p) => (SHOW_NOTES || p.kind !== 'note') && (!p.swarm || app.findPlanet(p.swarm.id)));
+  },
   getSystems() { return (state.universe && state.universe.systems) || []; },
   findPlanet(id) {
     if (!id || !state.universe) return null;
@@ -555,13 +546,22 @@ const app = {
     return (state.universe.planets || []).find((p) => String(p.id) === key) || null;
   },
 
+  isShown(id) { return app.shownPlanets().some((p) => String(p.id) === String(id)); },
+
+  // A project is a star as long as it has a planet.
+  findStar(id) {
+    if (id == null || !app.shownPlanets().some((p) => p.system === id)) return null;
+    return app.getSystems().find((s) => s.id === id) || null;
+  },
+
   async refresh(opts) { return refresh(opts); },
   async ensureSwarm(id, opts) { return ensureSwarm(id, opts); },
   getSwarmEntry(id) { return state.swarmDetails.get(String(id)) || null; },
   getConversation(id, before) { return api.getConversation(id, before); },
   getSessionState(id) { return api.getSessionState(id); },
+  getCommands(id) { return api.getCommands(id); },
   openChat(id) {
-    panels.openChat(id);
+    panels.openChat(app.findPlanet(id), state.tab === 'home');
     if (location.hash === '#chats') applyTab('chats');
     else location.hash = '#chats';
   },
@@ -594,18 +594,51 @@ const app = {
     return null;
   },
 
-  async openInOrca(planet) {
-    if (openingSession) return;
-    openingSession = true;
-    toast('Opening in Orca…');
-    try {
-      const res = await api.openInOrca(planet.id);
-      toast(res.opened ? 'Opened a new tab in Orca, workspace ' + res.opened + '.' : 'It is already open. Orca shows its tab now.', 'good');
-    } catch (err) {
-      toast(err.message || 'Could not open Orca.', 'error');
-    } finally {
-      openingSession = false;
+  openInOrca(planet) {
+    return openTab(() => api.openInOrca(planet.id), 'Opening in Orca…',
+      ({ opened }) => (opened ? 'Opened a new tab in Orca, workspace ' + opened + '.' : 'It is already open. Orca shows its tab now.'));
+  },
+  forkSession(planet) {
+    return startChat(() => api.forkSession(planet.id), 'Making a copy…', () => 'This is the copy. The original stays as it is.');
+  },
+  newChat(system, name, tool) {
+    return startChat(() => api.newChat(system, tool), 'Starting ' + toolName(tool) + ' in ' + name + '…',
+      () => 'Write the first message. ' + toolName(tool) + ' runs in a tab of Orca behind the others.');
+  },
+
+  isCompacting(id) { return commands.has(id + ' /compact'); },
+  // /compact or /rename <name>. Not through the outbox of the chat: this text never comes back as a message.
+  async sendCommand(planet, text) {
+    const { id } = planet;
+    const key = id + ' ' + text;
+    const [name] = text.split(' ');
+    const to = ' to ' + toolName(planet.tool);
+    if (commands.has(key)) { // a double click, or impatience
+      if (Date.now() - commands.get(key) > 1500) toast('Still sending ' + name + to + '…');
+      return;
     }
+    const mark = (on) => {
+      if (on) commands.set(key, Date.now()); else commands.delete(key);
+      if (state.tab === 'chats') panels.renderChatsTab(app);
+    };
+    mark(true);
+    toast('Sending ' + name + to + '…');
+    const turn = Promise.resolve(commandQueue.get(id)).then(() => api.postToSession(id, text));
+    commandQueue.set(id, turn.catch(() => {}));
+    try {
+      const { opened } = await turn;
+      toast('Sent ' + name + to + '.' + (opened ? ' The session is open again in Orca, workspace ' + opened + '.' : ''), 'good');
+      commands.set(key, Date.now());
+      refresh();
+    } catch (err) {
+      mark(false);
+      toast(name + ' was not sent: ' + (err.message || 'something went wrong.'), 'error');
+      return;
+    }
+    setTimeout(() => { // the second click of a double click comes after a fast answer
+      mark(false);
+      if (name === '/rename') refresh(); // by now the log may have the name
+    }, 1500);
   },
 
   openNoteModal(noteId) { panels.openNoteModal(app, noteId); },
@@ -613,10 +646,13 @@ const app = {
   selectPlanet(id, opts) {
     const key = id == null ? null : String(id);
     if (!key) { closePanel({ overview: false }); return true; }
+    const planet = app.findPlanet(key);
+    if (planet && planet.swarm && !app.isShown(key)) return false; // no planet in Home
     if (state.selectedId !== key) {
       if (!panels.confirmDiscardPanel()) return false;
       panels.resetPanel();
     }
+    if (planet && planet.system !== state.starId) state.starId = null;
     state.selectedId = key;
     if (scene) scene.select(key);
     if (state.tab !== 'home') {
@@ -629,7 +665,19 @@ const app = {
     return true;
   },
 
-  // Both return false when the user keeps an unsaved note.
+  // The list of a project. Returns false when the user keeps an unsaved note.
+  openStar(id, opts) {
+    if (!panels.confirmDiscardPanel()) return false;
+    panels.resetPanel();
+    state.starId = id;
+    state.selectedId = null;
+    if (scene) scene.select(null);
+    panels.renderSidePanel(app);
+    if (opts && opts.focus && scene) scene.focus(id);
+    return true;
+  },
+
+  // Returns false when the user keeps an unsaved note.
   closePanel() {
     if (!panels.confirmDiscardPanel()) return false;
     closePanel({ overview: false });
@@ -668,14 +716,14 @@ const app = {
 
   async destroyPlanet(id) {
     const key = String(id);
-    if (state.destroying.has(key)) return { ok: false, error: 'Already being destroyed.' };
+    if (state.destroying.has(key)) return { ok: false, error: 'It is being deleted already.' };
     state.destroying.add(key);
     try {
       let res;
       try {
         res = await api.destroy(key);
       } catch (err) {
-        const msg = 'Not destroyed: ' + (err.message || 'unknown error');
+        const msg = 'Not deleted: ' + (err.message || 'unknown error');
         toast(msg, 'error');
         return { ok: false, error: msg };
       }
@@ -685,9 +733,10 @@ const app = {
           new Promise((resolve) => setTimeout(resolve, 2000)),
         ]);
       }
-      if (state.selectedId === key) closePanel({ overview: false });
+      if (state.selectedId === key) leavePlanet();
       if (panels.isModalOpenNote && panels.isModalOpenNote(key)) panels.closeModal(app);
       await refresh();
+      if (res && res.in_trash === null) { toast('Closed. It had no messages.', 'good'); return { ok: true }; }
       toast(
         res && res.in_trash === false ? 'Its log was gone already, so it is only hidden now.' : 'Moved to the computer\'s trash.',
         'good',
@@ -716,11 +765,11 @@ const app = {
 // ---------------------------------------------------------------------------
 // Scene wiring
 // ---------------------------------------------------------------------------
-function showSceneFallback(message, isError) {
+function showSceneFallback(message) {
   els.sceneFallback.hidden = false;
   els.sceneFallback.replaceChildren(
     el('div', { class: 'fallback-card' }, [
-      el('h2', { text: isError ? 'The 3D view cannot be shown' : 'Universe' }),
+      el('h2', { text: 'The 3D view cannot be shown' }),
       el('p', { text: message }),
     ])
   );
@@ -737,11 +786,15 @@ async function initScene() {
     scene = mod.createScene(els.sceneHost, {
       onSelect(planet) {
         if (!planet) {
-          // Dropped by new data, not by a click: keep a note that is being edited.
-          if (syncingScene && panels.isEditingNote()) return false;
-          return !state.selectedId || app.closePanel();
+          // Dropped by new data or a deletion, not by a click: doRefresh and destroyPlanet look after the panel.
+          if (syncingScene || state.destroying.has(state.selectedId)) return false;
+          return (!state.selectedId && !state.starId) || app.closePanel();
         }
+        if (planet.kind === 'system') return app.openStar(planet.id);
         return app.selectPlanet(planet.id, { focus: false });
+      },
+      onMenu(planet, ev) {
+        if (planet.kind !== 'note') panels.openChatMenu(app, ev, planet);
       },
     });
     state.sceneReady = true;
@@ -750,21 +803,28 @@ async function initScene() {
       scene.setData(sceneData());
     }
     scene.setPaused(state.tab !== 'home');
+    syncInset();
     updateUniverseOverlay();
+    leaveLoadingScreen();
   } catch (err) {
     state.sceneFailed = true;
-    state.sceneMessage = 'The 3D view did not load. Statistics, Chats and Notes still work.';
-    showSceneFallback(state.sceneMessage, true);
+    state.sceneMessage = 'The 3D view did not load. Statistics and Chats still work.';
+    showSceneFallback(state.sceneMessage);
+    leaveLoadingScreen();
   }
+}
+
+// The scene keeps its middle in the part that the panel on the right leaves free.
+function syncInset() {
+  if (!scene || state.tab !== 'home') return;
+  const { sidePanel, tabHome } = els;
+  const atBottom = window.matchMedia('(max-width: 820px)').matches; // as in style.css
+  scene.setInset(sidePanel.hidden || atBottom ? 0 : tabHome.clientWidth - sidePanel.offsetLeft);
 }
 
 function updateUniverseOverlay() {
   if (state.sceneFailed) {
-    showSceneFallback(state.sceneMessage, true);
-    return;
-  }
-  if (!state.loaded.universe && state.loading.universe && !state.universe) {
-    showSceneFallback('Loading the universe…', false);
+    showSceneFallback(state.sceneMessage);
     return;
   }
   if (state.errors.universe && !state.universe) {
@@ -779,14 +839,14 @@ function updateUniverseOverlay() {
     els.sceneFallback.replaceChildren(box);
     return;
   }
-  if (state.loaded.universe && state.universe && (state.universe.planets || []).length === 0) {
+  if (state.loaded.universe && state.universe && app.shownPlanets().length === 0) {
     // Keep the scene visible; put a small note over it.
     let note = document.getElementById('universe-empty');
     if (!note) {
       note = el('div', { id: 'universe-empty', class: 'scene-note', role: 'status' });
       els.tabHome.append(note);
     }
-    note.textContent = 'No planets in this range. Try another range or add a note.';
+    note.textContent = 'Nothing here yet. Your AI sessions show up as planets.';
     note.hidden = false;
     hideSceneFallback();
     return;
@@ -794,6 +854,16 @@ function updateUniverseOverlay() {
   const emptyNote = document.getElementById('universe-empty');
   if (emptyNote) emptyNote.hidden = true;
   hideSceneFallback();
+}
+
+const firstScan = () => !!state.universe && state.universe.scanning && !state.universe.planets.length;
+
+// The loading screen goes as soon as the open tab has something to show.
+function leaveLoadingScreen() {
+  const loader = document.getElementById('loader');
+  if (!loader || (!state.universe && !state.errors.universe)) return;
+  if (state.tab === 'home' && ((!state.sceneReady && !state.sceneFailed) || firstScan())) return;
+  loader.animate({ opacity: 0 }, { duration: 200, fill: 'forwards' }).onfinish = () => loader.remove();
 }
 
 // ---------------------------------------------------------------------------
@@ -805,20 +875,15 @@ function renderScanBanner() {
   const stale = !!(state.errors.universe && state.universe);
   els.scanBanner.classList.toggle('is-error', stale);
   els.scanBanner.textContent = stale
-    ? 'Cannot reach the server. Showing old data ' + app.rangePhrase() + '.'
+    ? 'Cannot reach the server. Showing old data.'
     : 'Reading your logs for the first time…';
   els.scanBanner.hidden = !scanning && !stale;
 }
 
-// Destroyed sessions and swarm runs that can come back; notes are only in the computer's own trash.
-function renderTrashButton() {
-  const count = ((state.trash && state.trash.items) || []).length;
-  els.trashBtn.hidden = !count;
-  els.trashBtn.textContent = count + ' destroyed';
-}
-
 function sceneData() {
-  return { range: state.universe.range, systems: state.universe.systems || [], planets: state.universe.planets || [] };
+  const planets = app.shownPlanets();
+  const used = new Set(planets.map((p) => p.system));
+  return { range: state.universe.range, systems: app.getSystems().filter((s) => used.has(s.id)), planets };
 }
 
 let syncingScene = false;
@@ -832,12 +897,11 @@ function renderSceneData() {
   syncingScene = false;
 }
 
+let firstScanTimer = 0;
 async function doRefresh() {
-  const range = state.range;
-  const [uRes, sRes, tRes] = await Promise.allSettled([
-    api.getUniverse(range),
+  const [uRes, sRes] = await Promise.allSettled([
+    api.getUniverse(),
     api.getStats(),
-    api.getTrash(),
   ]);
 
   if (uRes.status === 'fulfilled') {
@@ -858,41 +922,29 @@ async function doRefresh() {
   }
   state.loading.stats = false;
 
-  if (tRes.status === 'fulfilled') {
-    state.trash = tRes.value;
-    state.errors.trash = null;
-    state.loaded.trash = true;
-  } else {
-    state.errors.trash = (tRes.reason && tRes.reason.message) || 'The destroyed items did not load.';
-  }
-  state.loading.trash = false;
-
   // Keep the selection only while its planet still exists.
-  if (state.selectedId && !app.findPlanet(state.selectedId)) {
+  if (state.selectedId && !app.isShown(state.selectedId)) {
     if (panels.isEditingNote() || state.destroying.has(state.selectedId)) {
       // Note being edited or destroy in progress: leave the panel alone for now.
     } else {
-      closePanel({ overview: false });
+      leavePlanet();
     }
+  }
+  if (state.starId && !app.findStar(state.starId)) {
+    if (state.selectedId) state.starId = null;
+    else closePanel({ overview: false });
   }
 
   renderSceneData();
   renderTopbar();
   renderScanBanner();
-  renderTrashButton();
   renderActiveView(false);
+  clearTimeout(firstScanTimer);
+  if (firstScan() && !document.hidden) firstScanTimer = setTimeout(refresh, 2000);
 
-  // Refresh open swarm details in the background.
-  const swarmIds = new Set();
-  if (state.selectedId) {
-    const sel = app.findPlanet(state.selectedId);
-    if (sel && sel.kind === 'swarm') swarmIds.add(sel.id);
-  }
-  const openBoard = panels.getOpenBoardId();
-  if (openBoard && state.tab === 'chats') swarmIds.add(openBoard);
-  for (const id of swarmIds) {
-    ensureSwarm(id, { force: true, silent: true });
-  }
+  // Refresh the open swarm board in the background.
+  const board = panels.getOpenBoardId(app);
+  if (board) ensureSwarm(board, { force: true, silent: true });
 }
 
 function refresh() {
@@ -961,11 +1013,6 @@ function renderTopbar() {
     b.setAttribute('aria-selected', active ? 'true' : 'false');
     b.tabIndex = active ? 0 : -1;
   }
-  // The calendar always shows a year, and notes are not tied to a range.
-  els.rangeSwitch.classList.toggle('is-off', state.tab === 'stats' || state.tab === 'notes');
-  for (const b of els.rangeSwitch.querySelectorAll('.range-btn')) {
-    b.setAttribute('aria-pressed', b.dataset.range === state.range ? 'true' : 'false');
-  }
 }
 
 function renderTabVisibility() {
@@ -993,6 +1040,7 @@ function focusKey(node) {
 function keepFocus(host, render) {
   const active = document.activeElement;
   if (!active || active === document.body || !host.contains(active)) { render(); return; }
+  const caret = active.tagName === 'TEXTAREA' ? [active.selectionStart, active.selectionEnd] : null;
   const before = Array.from(host.querySelectorAll(FOCUSABLE));
   const index = Math.max(0, before.indexOf(active));
   const key = focusKey(active);
@@ -1002,6 +1050,7 @@ function keepFocus(host, render) {
   const after = Array.from(host.querySelectorAll(FOCUSABLE));
   const target = after.filter((n) => focusKey(n) === key)[nth] || after[Math.min(index, after.length - 1)];
   if (target) target.focus({ preventScroll: true });
+  if (caret && target && target.tagName === 'TEXTAREA') target.setSelectionRange(...caret);
 }
 
 function activeHost() {
@@ -1010,17 +1059,14 @@ function activeHost() {
 
 function renderActiveView(forcePanel) {
   keepFocus(activeHost(), () => renderActiveViewNow(forcePanel));
+  leaveLoadingScreen();
 }
 
 function renderActiveViewNow(forcePanel) {
   renderScanBanner();
   if (state.tab === 'home') {
     updateUniverseOverlay();
-    if (state.selectedId) {
-      if (forcePanel || !panels.isEditingNote()) panels.renderSidePanel(app);
-    } else {
-      panels.renderSidePanel(app);
-    }
+    if (forcePanel || !panels.isEditingNote()) panels.renderSidePanel(app);
   } else if (state.tab === 'stats') {
     renderStats(els.tabStats, app);
   } else if (state.tab === 'chats') {
@@ -1033,21 +1079,28 @@ function renderActiveViewNow(forcePanel) {
 function applyTab(tab) {
   const next = TABS.includes(tab) ? tab : 'home';
   state.tab = next;
+  if (next !== 'chats') document.body.classList.remove('focus-mode');
   renderTopbar();
   renderTabVisibility();
   if (scene && state.sceneReady) {
     try { scene.setPaused(next !== 'home'); } catch (e) { /* ignore */ }
   }
   if (next === 'home') {
-    const sel = app.findPlanet(state.selectedId);
-    if (state.selectedId && !sel && !panels.isEditingNote()) closePanel({ overview: false });
+    if (state.selectedId && !app.isShown(state.selectedId) && !panels.isEditingNote()) leavePlanet();
   }
   renderActiveView(true);
+}
+
+// From a planet to the list of its project if the user came from there, else out of the panel.
+function leavePlanet(opts) {
+  if (app.findStar(state.starId)) app.openStar(state.starId, { focus: true });
+  else closePanel(opts);
 }
 
 function closePanel(opts) {
   const hadFocus = els.sidePanel.contains(document.activeElement);
   state.selectedId = null;
+  state.starId = null;
   if (scene) scene.select(null);
   panels.resetPanel();
   panels.renderSidePanel(app);
@@ -1082,30 +1135,24 @@ for (const b of els.tabs) {
   });
 }
 
-els.rangeSwitch.addEventListener('click', (ev) => {
-  const btn = ev.target.closest('.range-btn');
-  if (!btn) return;
-  const r = btn.dataset.range;
-  if (!RANGE_LABEL[r] || r === state.range) return;
-  state.range = r;
-  renderTopbar();
-  state.loading.stats = true;
-  state.loading.universe = true;
-  if (state.tab === 'home') renderActiveView(true);
-  refresh();
-});
-
 document.getElementById('rearrange-btn').addEventListener('click', () => { if (scene) scene.rearrange(); });
 
-els.trashBtn.addEventListener('click', () => panels.openTrash(app));
+document.getElementById('focus-exit').addEventListener('click', () => panels.leaveFocus(app));
 
 els.addNoteBtn.addEventListener('click', () => panels.openNoteModal(app, null));
+
+window.addEventListener('resize', syncInset);
 
 window.addEventListener('hashchange', () => {
   applyTab(tabFromHash());
 });
 
 document.addEventListener('keydown', (ev) => {
+  if (state.tab === 'chats' && ev.ctrlKey && !ev.shiftKey && !ev.altKey && !ev.metaKey && ev.key.toLowerCase() === 'b') {
+    ev.preventDefault();
+    if (!ev.repeat && !document.querySelector('dialog[open], .focus-mode')) panels.toggleList(app);
+    return;
+  }
   if (ev.key !== 'Escape' || ev.isComposing) return;
   if (document.querySelector('dialog[open]')) return; // the browser closes it
   if (panels.isModalOpen()) {
@@ -1113,16 +1160,17 @@ document.addEventListener('keydown', (ev) => {
     panels.requestCloseModal(app);
     return;
   }
-  if (panels.cancelConfirm(app, state.tab)) {
-    ev.preventDefault();
-    return;
-  }
   if (state.tab === 'home' && state.selectedId) {
     ev.preventDefault();
-    if (panels.confirmDiscardPanel()) closePanel({ overview: true });
+    if (panels.confirmDiscardPanel()) leavePlanet({ overview: true });
+  } else if (state.tab === 'home' && state.starId) {
+    ev.preventDefault();
+    closePanel({ overview: true });
   } else if (state.tab === 'home' && scene && scene.back()) {
     ev.preventDefault();
   } else if (state.tab === 'stats' && closeDay(app, els.tabStats)) {
+    ev.preventDefault();
+  } else if (state.tab === 'chats' && panels.leaveFocus(app)) {
     ev.preventDefault();
   } else if (state.tab === 'chats' && panels.leaveChat()) {
     ev.preventDefault();
@@ -1150,13 +1198,13 @@ setInterval(() => {
   if (document.visibilityState === 'visible') refresh();
 }, REFRESH_MS);
 
-// A chat with a team at work should not lag behind: every 4 seconds, or 2 while an answer is awaited.
+// The chat on the screen, in Home or in Chats, should not lag behind: every 4 seconds, or 2 while an answer is awaited.
 let boardTick = 0;
 setInterval(() => {
   boardTick += 1;
-  if (state.tab !== 'chats' || document.visibilityState !== 'visible') return;
+  if (document.visibilityState !== 'visible') return;
   updateConversation(app, boardTick);
-  const id = panels.getOpenBoardId();
+  const id = panels.getOpenBoardId(app);
   const entry = id && app.getSwarmEntry(id);
   if (!entry || entry.loading || !panels.isLive(app, id)) return;
   if (boardTick % 2 === 0 || panels.isWaiting(app, id)) ensureSwarm(id, { force: true, silent: true });
@@ -1176,6 +1224,7 @@ async function boot() {
       },
     };
   }
+  for (const node of document.querySelectorAll('[data-notes]')) node.hidden = !SHOW_NOTES;
   renderTopbar();
   renderTabVisibility();
   renderScanBanner();
